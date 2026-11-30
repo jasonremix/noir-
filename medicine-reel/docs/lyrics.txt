@@ -1,0 +1,20 @@
+# Medicine (Jason Remix) preview, bars 89-120. Times in seconds of the preview.
+# Word times: Whisper on the original vocal, mapped through the remix arrangement, corrected against pitch changes + onsets of the rendered vocal.
+@ 1.49 4.97 breakdown
+when you met me
+@ 4.97 8.30 breakdown
+when I met you
+@ 10.40 17.90 breakdown
+you, you, you, you, you
+@ 22.36 25.12 build
+you've got a warm heart
+@ 25.12 27.25 build
+you've got a beautiful brain
+@ 27.30 31.20 build
+but it's disintegrating
+@ 35.12 39.35 drop
+from all the medicine
+@ 41.83 46.40 drop
+from all the medicine
+@ 49.71 54.00 drop
+from all the medicine

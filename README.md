@@ -21,3 +21,10 @@ motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), B
 
 Emotionaler 125-BPM-Rework von „Medicine“ (Daughter), komplett aus Code gebaut: Stems getrennt, Tempo und Akkorde
 gemessen, alle Synths und Drums synthetisiert. Details, Aufbau und Pipeline in [`medicine-techno/`](medicine-techno/README.md).
+
+### TikTok-Preview-Video
+
+`medicine-reel/`: 61-Sekunden-Video (9:16) zur Preview (Breakdown → Drop 1), gebaut mit dem motion-reel-Workflow.
+Eine rote EKG-Linie schlägt mit der Musik: langsam im Breakdown, rasend im Snare-Roll, Nulllinie in der
+Atempause, 125 BPM ab dem Drop. Jedes Wort steht auf seiner gesungenen Silbe. Shotlist und Critique-Log in
+`medicine-reel/docs/`. Das Video liegt in `out/medicine-reel/final.mp4` (nicht im Repo, wie der Ton).

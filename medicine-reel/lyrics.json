@@ -1,0 +1,304 @@
+{
+ "lines": [
+  {
+   "text": "when you met me",
+   "section": "breakdown",
+   "t0": 1.49,
+   "t1": 4.97,
+   "words": [
+    {
+     "w": "when",
+     "t0": 1.49,
+     "t1": 2.88,
+     "score": null
+    },
+    {
+     "w": "you",
+     "t0": 2.88,
+     "t1": 3.56,
+     "score": null
+    },
+    {
+     "w": "met",
+     "t0": 3.56,
+     "t1": 4.19,
+     "score": null
+    },
+    {
+     "w": "me",
+     "t0": 4.19,
+     "t1": 4.97,
+     "score": null
+    }
+   ]
+  },
+  {
+   "text": "when I met you",
+   "section": "breakdown",
+   "t0": 4.97,
+   "t1": 8.3,
+   "words": [
+    {
+     "w": "when",
+     "t0": 4.97,
+     "t1": 5.47,
+     "score": null
+    },
+    {
+     "w": "I",
+     "t0": 5.47,
+     "t1": 6.76,
+     "score": null
+    },
+    {
+     "w": "met",
+     "t0": 6.76,
+     "t1": 7.39,
+     "score": null
+    },
+    {
+     "w": "you",
+     "t0": 7.39,
+     "t1": 8.3,
+     "score": null
+    }
+   ]
+  },
+  {
+   "text": "you, you, you, you, you",
+   "section": "breakdown",
+   "t0": 10.4,
+   "t1": 17.9,
+   "words": [
+    {
+     "w": "you,",
+     "t0": 10.4,
+     "t1": 11.92,
+     "score": null
+    },
+    {
+     "w": "you,",
+     "t0": 11.92,
+     "t1": 13.25,
+     "score": null
+    },
+    {
+     "w": "you,",
+     "t0": 13.25,
+     "t1": 15.23,
+     "score": null
+    },
+    {
+     "w": "you,",
+     "t0": 15.23,
+     "t1": 16.88,
+     "score": null
+    },
+    {
+     "w": "you",
+     "t0": 16.88,
+     "t1": 17.9,
+     "score": null
+    }
+   ]
+  },
+  {
+   "text": "you've got a warm heart",
+   "section": "build",
+   "t0": 22.36,
+   "t1": 25.12,
+   "words": [
+    {
+     "w": "you've",
+     "t0": 22.36,
+     "t1": 23.2,
+     "score": null
+    },
+    {
+     "w": "got",
+     "t0": 23.2,
+     "t1": 23.42,
+     "score": null
+    },
+    {
+     "w": "a",
+     "t0": 23.42,
+     "t1": 24.04,
+     "score": null
+    },
+    {
+     "w": "warm",
+     "t0": 24.04,
+     "t1": 24.52,
+     "score": null
+    },
+    {
+     "w": "heart,",
+     "t0": 24.52,
+     "t1": 25.12,
+     "score": null
+    }
+   ]
+  },
+  {
+   "text": "you've got a beautiful brain",
+   "section": "build",
+   "t0": 25.12,
+   "t1": 27.25,
+   "words": [
+    {
+     "w": "you've",
+     "t0": 25.12,
+     "t1": 25.41,
+     "score": null
+    },
+    {
+     "w": "got",
+     "t0": 25.41,
+     "t1": 25.62,
+     "score": null
+    },
+    {
+     "w": "a",
+     "t0": 25.62,
+     "t1": 25.86,
+     "score": null
+    },
+    {
+     "w": "beautiful",
+     "t0": 25.86,
+     "t1": 26.56,
+     "score": null
+    },
+    {
+     "w": "brain",
+     "t0": 26.56,
+     "t1": 27.25,
+     "score": null
+    }
+   ]
+  },
+  {
+   "text": "but it's disintegrating",
+   "section": "build",
+   "t0": 27.3,
+   "t1": 31.2,
+   "words": [
+    {
+     "w": "but",
+     "t0": 27.3,
+     "t1": 27.57,
+     "score": null
+    },
+    {
+     "w": "it's",
+     "t0": 27.57,
+     "t1": 28.45,
+     "score": null
+    },
+    {
+     "w": "disintegrating",
+     "t0": 28.45,
+     "t1": 31.2,
+     "score": null
+    }
+   ]
+  },
+  {
+   "text": "from all the medicine",
+   "section": "drop",
+   "t0": 35.12,
+   "t1": 39.35,
+   "words": [
+    {
+     "w": "from",
+     "t0": 35.12,
+     "t1": 36.48,
+     "score": null
+    },
+    {
+     "w": "all",
+     "t0": 36.48,
+     "t1": 37.15,
+     "score": null
+    },
+    {
+     "w": "the",
+     "t0": 37.15,
+     "t1": 37.62,
+     "score": null
+    },
+    {
+     "w": "medicine",
+     "t0": 37.62,
+     "t1": 39.35,
+     "score": null
+    }
+   ]
+  },
+  {
+   "text": "from all the medicine",
+   "section": "drop",
+   "t0": 41.83,
+   "t1": 46.4,
+   "words": [
+    {
+     "w": "from",
+     "t0": 41.83,
+     "t1": 43.06,
+     "score": null
+    },
+    {
+     "w": "all",
+     "t0": 43.06,
+     "t1": 44.28,
+     "score": null
+    },
+    {
+     "w": "the",
+     "t0": 44.28,
+     "t1": 45.33,
+     "score": null
+    },
+    {
+     "w": "medicine",
+     "t0": 45.33,
+     "t1": 46.4,
+     "score": null
+    }
+   ]
+  },
+  {
+   "text": "from all the medicine",
+   "section": "drop",
+   "t0": 49.71,
+   "t1": 54.0,
+   "words": [
+    {
+     "w": "from",
+     "t0": 49.71,
+     "t1": 50.46,
+     "score": null
+    },
+    {
+     "w": "all",
+     "t0": 50.46,
+     "t1": 52.14,
+     "score": null
+    },
+    {
+     "w": "the",
+     "t0": 52.14,
+     "t1": 53.1,
+     "score": null
+    },
+    {
+     "w": "medicine",
+     "t0": 53.1,
+     "t1": 54.0,
+     "score": null
+    }
+   ]
+  }
+ ]
+}

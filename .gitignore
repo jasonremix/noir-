@@ -13,3 +13,5 @@ medicine-techno/analysis/lyrics.json
 medicine-techno/analysis/f0.npy
 medicine-techno/analysis/sep_fast.log
 __pycache__/
+# Medicine TikTok reel: the preview audio (remix with the original vocal) stays out of the repo
+medicine-reel/audio/
