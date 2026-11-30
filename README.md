@@ -16,3 +16,8 @@ Der Film ist Code (`heldenzeit-teaser/film.js`, jedes Frame ist eine reine Funkt
 motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), Beat-Raster aus dem Song gemessen
 (180 BPM, `beats.json`), Shotlist und Critique-Log in `heldenzeit-teaser/docs/`.
 `heldenzeit-teaser-outnow/` ist derselbe Film mit der Endkarte „Jetzt überall“ (`film.json` → `"version": "outnow"`).
+
+## Medicine (Jason Remix) – Melodic Techno
+
+Emotionaler 125-BPM-Rework von „Medicine“ (Daughter), komplett aus Code gebaut: Stems getrennt, Tempo und Akkorde
+gemessen, alle Synths und Drums synthetisiert. Details, Aufbau und Pipeline in [`medicine-techno/`](medicine-techno/README.md).

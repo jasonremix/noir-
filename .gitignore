@@ -3,3 +3,13 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Medicine rework: original audio, stems, renders and the finished mix stay out of the repo (unreleased, uncleared)
+medicine-techno/src/
+medicine-techno/stems/
+medicine-techno/stems_fast/
+medicine-techno/out/
+medicine-techno/exports/
+medicine-techno/analysis/lyrics.json
+medicine-techno/analysis/f0.npy
+medicine-techno/analysis/sep_fast.log
+__pycache__/
