@@ -5,7 +5,12 @@ Uptempo-Festival-Version von „Schlechter Einfluss“ (LEZA), gebaut aus dem Or
 Der Remix ist Code: jede Stelle im Arrangement, jeder Effekt und jede Kick-Stimmung steht in `render.py`.
 Audio (Original, Stems, Master) bleibt außerhalb des Repos (`.gitignore`).
 
-**Ergebnis:** 200 BPM · F-Moll · 2:19 · −7,7 LUFS integriert · −1,0 dBTP · WAV 24 bit + MP3 320 kbit/s
+**Ergebnis** (F-Moll, WAV 24 bit + MP3 320 kbit/s, True-Peak −1,0 dBTP):
+
+| Version | Länge | Loudness | Stretch-Engine |
+|---|---|---|---|
+| 200 BPM | 2:19 | −7,7 LUFS | Rubber Band R3 (pedalboard), Drift linear korrigiert |
+| 217 BPM (Tempo des Kick-Loops) | 2:09 | −7,9 LUFS | Rubber Band R2 (ffmpeg), Versatz korrigiert |
 
 ![Arrangement](docs/arrangement_200bpm.png)
 
@@ -44,9 +49,12 @@ Audio (Original, Stems, Master) bleibt außerhalb des Repos (`.gitignore`).
 - **Uptempo-Kick** (Loop, 217 BPM) für die Vocal-Teile, **Horns-Kick** für Drops und Hook 2 (2 dB lauter).
   **Feedback-Kick** +1,95 HT als Screech: das Pfeifen (Fis6 → As6) ist Terz von Fm.
 - **Original-Drums und 808 raus** (Demucs htdemucs_ft), damit die Kick den Bass macht; Bass-Stem nur dort, wo keine Kick läuft (Intro, Break, Anfang Build-up).
-- **Time-Stretch** 151 → 200 BPM mit Rubber Band (Formanten erhalten). Rubber Band driftet hier um ~380 ppm
-  (nach 100 s ≈ 38 ms zu spät = Flams zwischen Kick und Synths). `stretch.py` misst den Drift und korrigiert ihn
-  per Resampling um (1 + k) – Rest-Drift < 1 ppm, Tonhöhenänderung < 1 Cent.
+- **Time-Stretch** mit Rubber Band (Formanten erhalten). Die R3-Engine („high quality“) quantisiert ihr
+  Hop-Verhältnis: bei 151 → 200 BPM läuft der Inhalt linear ~380 ppm zu langsam (nach 100 s ≈ 38 ms = Flams
+  zwischen Kick und Synths), bei 151 → 217 BPM als Sägezahn (bis 19 ms neben jeder Geraden, nicht korrigierbar).
+  `stretch.py` misst die Verzögerung gegen eine exakt skalierte Referenz und korrigiert Drift (Resampling um
+  (1 + k), < 1 Cent) und Versatz. 200 BPM: R3, Rest < 1 ms. 217 BPM: R2 über ffmpeg (zeitlich exakt, nur
+  konstanter Versatz von ~5 ms), Rest auf Synth- und Vocal-Stem ±3 ms.
 - **Master:** Glue-Kompressor, Soft-Clip vor dem Limiter, Ceiling per 4×-Oversampling → True-Peak −1,0 dBTP.
 
 ## Neu rendern
@@ -60,12 +68,13 @@ cp <horns-kick C-Moll>.wav        in/horns_kick.wav
 cp <feedback-kick one-shot>.wav   in/feedback_kick.wav
 
 python3 sep.py              # Stems (Demucs, ~4 min CPU)
-python3 stretch.py 200      # Stretch + Drift-Korrektur
+python3 stretch.py 200      # Stretch + Drift-/Versatz-Korrektur (217 BPM: python3 stretch.py 217 r2)
 python3 render.py 200       # Arrangement, Kicks, FX, Mix -> work/mix_200.npy (+ Bus-Stems)
 python3 master.py 200 -7    # Master + MP3 -> out/
 python3 review.py 200       # Spektrogramm + Pegel je Takt -> work/review_200.png
 ```
 
-Anderes Tempo (z. B. 180 wie „Heldenzeit“, oder 217 wie der Kick-Loop): `stretch.py 180`, `render.py 180`,
-`master.py 180 -7`. Das Arrangement ist in Takten definiert und skaliert mit.
+Anderes Tempo (z. B. 180 wie „Heldenzeit“): `stretch.py 180`, `render.py 180`, `master.py 180 -7`. Das Arrangement
+ist in Takten definiert und skaliert mit. Meldet `stretch.py` eine Restabweichung > 4 ms, mit `r2` neu stretchen.
+Arrangement-Karte der 217er-Version: `docs/arrangement_217bpm.png`.
 `measure_grid.py` misst das Beat-Raster neu; für diesen Song gilt das validierte Raster in `grid.json`.
