@@ -250,6 +250,37 @@ def kick_hard(tail_hz=46.25, length=0.33, style="tekk", seed=1):
     return k * 0.95
 
 
+def kick_hardstyle(tail_hz=46.25, length=0.39, seed=2):
+    """Euphoric hardstyle kick: click + clean punch + short 'tok' + a long, heavily distorted tonal tail
+    that glides down onto tail_hz (the kick is the bass: tune tail_hz to the chord root)."""
+    n = ns(length)
+    t = tv(n)
+    r = rng(seed)
+    f = tail_hz + 3200 * np.exp(-t / 0.0018) + 380 * np.exp(-t / 0.012) + 0.9 * tail_hz * np.exp(-t / 0.05)
+    body = sine_f(f)
+    amp = np.where(t < 0.03, 1.0, 0.86 + 0.14 * np.exp(-(t - 0.03) / 0.03))
+    f0 = length * 0.62
+    amp *= np.where(t < f0, 1.0, np.cos(np.clip((t - f0) / (length - f0), 0, 1) * np.pi / 2) ** 1.5)
+    d = np.tanh(body * amp * 9.0)
+    d = peq(d, 900, 6.0, 0.9)
+    d = peq(d, 2500, 4.0, 1.2)
+    d = peq(d, 250, -4.0, 0.8)
+    d = np.tanh(d * 2.2)
+    d = foldback(d * 1.15, 0.92)
+    d = butter(d, "lowpass", 8000, 2)
+    d = butter(d, "highpass", 30, 2)
+    d *= amp > 1e-3
+    tok = np.tanh(sine_f(180 + 1500 * np.exp(-t / 0.004)) * np.exp(-t / 0.025) * 6)
+    tok = butter(tok, "bandpass", [600, 4000], 2)
+    punch = sine_f(55 + 120 * np.exp(-t / 0.02)) * np.exp(-t / 0.08)
+    cn = ns(0.005)
+    click = np.zeros(n)
+    click[:cn] = butter(r.standard_normal(cn) * np.exp(-np.linspace(0, 6, cn)), "highpass", 3500, 2)
+    k = 0.6 * d + 0.35 * tok + 0.5 * punch + 0.3 * click
+    k *= np.clip((length - t) / 0.006, 0, 1)
+    return np.tanh(k * 1.25) / np.tanh(1.25) * 0.95
+
+
 def clap(seed=3, length=0.35):
     n = ns(length)
     r = rng(seed)
