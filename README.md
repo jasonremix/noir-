@@ -16,3 +16,25 @@ Der Film ist Code (`heldenzeit-teaser/film.js`, jedes Frame ist eine reine Funkt
 motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), Beat-Raster aus dem Song gemessen
 (180 BPM, `beats.json`), Shotlist und Critique-Log in `heldenzeit-teaser/docs/`.
 `heldenzeit-teaser-outnow/` ist derselbe Film mit der Endkarte „Jetzt überall“ (`film.json` → `"version": "outnow"`).
+
+## Lasst uns froh und munter sein (Jason Remix) – Kinder Hardtekk · Remix + TikTok-Teaser
+
+Kinder-Hardtekk-Version des Kinderlieds: 176 BPM, Des-Dur, 2:03. Kindergesang aus der gelieferten Aufnahme
+(per Demucs getrennt, +3 Halbtöne / 176÷148 beschleunigt), alles andere im Code synthetisiert
+(`froh-munter-hardtekk/audio/remix.py`): Hardtekk-Kick, Rolling Bass, Supersaw-Lead auf der Melodie,
+Glockenspiel, Schellen. Melodie, Akkorde und Strophenraster wurden aus der Aufnahme gemessen
+(`froh-munter-hardtekk/docs/remix_notes.md`).
+
+Fertige Dateien in `exports/`:
+
+| Datei | Inhalt |
+|---|---|
+| `Lasst_uns_froh_und_munter_sein_Kinder_Hardtekk_Teaser_9x16.mp4` | TikTok-Teaser, 21 s, 1080×1920, 60 fps, −14 LUFS |
+| `Lasst_uns_froh_und_munter_sein_Kinder_Hardtekk_Remix.mp3` / `.flac` | voller Track, −9 LUFS |
+| `Lasst_uns_froh_und_munter_sein_Kinder_Hardtekk_Remix_Instrumental.mp3` / `.flac` | ohne Gesang |
+| `Lasst_uns_froh_und_munter_sein_Kinder_Hardtekk_Remix.mid` | Lead, Glockenspiel, Bass, Pad als MIDI (176 BPM) |
+| `Lasst_uns_froh_und_munter_sein_Kinder_Hardtekk_Teaser_Poster.png` | Standbild der Endkarte |
+
+Der Teaser ist Code (`froh-munter-hardtekk/film.js`, motion-reel-Workflow): Build 1 („Lus-tig! Lus-tig!“) in
+Drop 1, Liedtext wortgenau auf dem Gesang, ein Nikolausstiefel als Figur, der sich mit Leckereien füllt.
+Shotlist und Critique-Log in `froh-munter-hardtekk/docs/`.
