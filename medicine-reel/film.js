@@ -576,10 +576,58 @@ function shotEnd(ctx, u, t) {
   ctx.save(); ctx.globalAlpha = clamp(ck);
   riseGlyphs(ctx, CL, W / 2 - CL.width / 2, H * 0.31, cf, C.paper, u, 113.5, 52, 0.02);
   ctx.restore();
+  if (VERSION() === 'youtube') { youtubeCTA(ctx, u, t); return; }
   const sub = 'MELODIC TECHNO · 125 BPM';
   const sf = font(42, 600, UI);
   const SL = layout(ctx, sub, sf, 0.2 * 42);
   riseGlyphs(ctx, SL, W / 2 - SL.width / 2, H * 0.70, sf, 'rgba(242,240,236,0.8)', u, 120, 42, 0.02);
+}
+
+// ================================================================== version "youtube" (medicine-reel-youtube/)
+// Same film; film.json "version": "youtube" adds the announcement on frame 0 and the CTA end card.
+const VERSION = () => (M.CFG && M.CFG.version) || 'teaser';
+const CX = SAFE.x + SAFE.w / 2;                // centre of the safe area (keeps clear of TikTok's right-hand buttons)
+// a generic play mark (circle + triangle), drawn, not a platform logo
+function playMark(ctx, cx, cy, r, k, color = C.red) {
+  if (k <= 0.001) return;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.lineWidth = r * 0.14; ctx.strokeStyle = color; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-r * 0.32, -r * 0.45); ctx.lineTo(r * 0.5, 0); ctx.lineTo(-r * 0.32, r * 0.45); ctx.closePath();
+  ctx.fillStyle = color; ctx.fill();
+  ctx.restore();
+}
+// frame 0: "DAS MUSIKVIDEO IST ONLINE / JETZT AUF YOUTUBE" under the trace, gone before the build
+function youtubeBanner(ctx, u, t) {
+  if (t > 7.2) return;
+  const out = E.inCubic(prog(t, 6.2, 7.0));
+  const l1 = 'DAS MUSIKVIDEO IST ONLINE', l2 = 'JETZT AUF YOUTUBE';
+  const s1 = Math.min(66, fitSize(ctx, l1, 600, UI, SAFE.w * 0.98, 66, 0.08)), f1 = font(s1, 600, UI), L1 = layout(ctx, l1, f1, 0.08 * s1);
+  const s2 = Math.min(90, fitSize(ctx, l2, 600, UI, SAFE.w * 0.8, 90, 0.04)), f2 = font(s2, 600, UI), L2 = layout(ctx, l2, f2, 0.04 * s2);
+  const r = s2 * 0.62, gap = r * 0.9, w2 = 2 * r + gap + L2.width;
+  const y1 = H * 0.695, y2 = y1 + s2 * 1.35;
+  ctx.save(); ctx.globalAlpha = 1 - out; ctx.translate(0, out * 120);
+  // already on screen at frame 0 (the hook), settling in a touch
+  const k1 = 0.94 + 0.06 * E.outCubic(prog(t, 0, 0.5)), k2 = springU(u, -0.6, SPRING.snappy);
+  L1.glyphs.forEach((gl) => glyph(ctx, gl.ch, CX - L1.width / 2 + gl.cx, y1, f1, C.paper, k1, k1));
+  const x2 = CX - w2 / 2;
+  playMark(ctx, x2 + r, y2 - s2 * 0.36, r, k2);
+  riseGlyphs(ctx, L2, x2 + 2 * r + gap, y2, f2, C.red, u, -0.6, s2, 0.02, SPRING.snappy);
+  ctx.restore();
+}
+function youtubeCTA(ctx, u, t) {
+  const l1 = 'DAS MUSIKVIDEO', l2 = 'JETZT AUF YOUTUBE', l3 = 'LINK IN BIO';
+  const f1 = font(56, 600, UI), L1 = layout(ctx, l1, f1, 0.16 * 56);
+  const s2 = Math.min(90, fitSize(ctx, l2, 600, UI, SAFE.w * 0.8, 90, 0.04)), f2 = font(s2, 600, UI), L2 = layout(ctx, l2, f2, 0.04 * s2);
+  const f3 = font(48, 600, UI), L3 = layout(ctx, l3, f3, 0.26 * 48);
+  riseGlyphs(ctx, L1, CX - L1.width / 2, H * 0.675, f1, 'rgba(242,240,236,0.85)', u, 114, 56, 0.02);
+  const r = s2 * 0.62, gap = r * 0.9, w2 = 2 * r + gap + L2.width, x2 = CX - w2 / 2, y2 = H * 0.722;
+  playMark(ctx, x2 + r, y2 - s2 * 0.36, r, springU(u, 114.6, SPRING.bouncy));
+  riseGlyphs(ctx, L2, x2 + 2 * r + gap, y2, f2, C.red, u, 114.6, s2, 0.02, SPRING.snappy);
+  // "link in bio" nudges on every bar so the eye goes there
+  const nudge = u >= 116 ? 1 + 0.06 * Math.max(0, wobble(((u - 116) % 4) * 0.48, 2.6, 6)) : 1;
+  ctx.save(); ctx.globalAlpha = clamp(springU(u, 116, SPRING.gentle));
+  L3.glyphs.forEach((gl) => glyph(ctx, gl.ch, CX + (gl.cx - L3.width / 2) * nudge, H * 0.768, f3, C.paper, nudge, nudge));
+  ctx.restore();
 }
 
 // ================================================================== film
@@ -595,7 +643,8 @@ M.film({
   // sub-frame blur: more samples where things move fast (the drop, stamps, flights)
   samples: (t) => (t > 30.5 && t < 31.6) || (t > 53.6 && t < 55) ? 10 : 6,
   async init(ctx) {
-    [LYR, EV] = await Promise.all([fetch('lyrics.json').then((r) => r.json()), fetch('assets/music_events.json').then((r) => r.json())]);
+    // absolute paths: medicine-reel-youtube/ runs this same file from its own page
+    [LYR, EV] = await Promise.all([fetch('/medicine-reel/lyrics.json').then((r) => r.json()), fetch('/medicine-reel/assets/music_events.json').then((r) => r.json())]);
     buildPaper();
     buildEvents();
     await document.fonts.load(font(100, 400, SERIF));
@@ -617,6 +666,7 @@ M.film({
     else if (u < 112) shotColumn(ctx, u, t);
     else shotEnd(ctx, u, t);
     if (u < 19) lyricsA(ctx, u, t);
+    if (VERSION() === 'youtube') youtubeBanner(ctx, u, t);
     vignette(ctx, 0.55);
   },
   post(ctx, u, t) {
