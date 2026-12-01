@@ -3,3 +3,10 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Einmal um die Welt (Hardstyle Remix): the repo is public, so the audio (contains CRO's original vocal)
+# and the full lyric sheet stay local; see einmal-um-die-welt/README.md to restore them
+einmal-um-die-welt/audio/
+einmal-um-die-welt/lyrics.json
+einmal-um-die-welt/lipsync.json
+einmal-um-die-welt/docs/lyrics.txt
+einmal-um-die-welt/docs/candidates.txt
