@@ -209,8 +209,9 @@ def main():
     drums.add(crash(2.0), 96, 0.22)
     bass.add(sub_drop(1.4, 80, 32), 64, 0.8)
 
-    # stabs: syncopated, on 1.5 and 3 of each bar (beat offsets 1.5, 3.0); in the cities section one
-    # stab per bar lands on the bar's downbeat (a city appears on it), the rest drop out
+    # stabs: syncopated, on 1.5 and 3 of each bar in the drop. In the cities section a stab lands on
+    # every second beat, b96-118: twelve stabs, one per city; b120 one long stab (the whole list lit),
+    # then only the roll into the end card.
     for bar in range(16, 32):
         b0 = bar * 4
         ch = prog_bars[(bar - 16) % 4]
@@ -218,9 +219,11 @@ def main():
         if bar < 24:
             music.add(stab(up, 0.3), b0 + 1.5, 0.5, pan=-0.15)
             music.add(stab(up, 0.22), b0 + 3.0, 0.42, pan=0.15)
-        else:
-            music.add(stab(up, 0.5, 3400), b0, 0.55)
-            music.add(stab(up, 0.2), b0 + 2.5, 0.3, pan=0.2)
+        elif b0 < 120:
+            music.add(stab(up, 0.42, 3400), b0, 0.55, pan=-0.1)
+            music.add(stab(up, 0.42, 3000), b0 + 2, 0.5, pan=0.1)
+        elif b0 == 120:
+            music.add(stab(up, 1.1, 3800), b0, 0.6)
     # the lead: a four-note dark riff, b80-96 (under "2027 TOUR")
     riff = [("F4", 0, 0.5, None), ("Ab4", 0.75, 0.5, "F4"), ("C5", 1.5, 0.75, "Ab4"), ("Db5", 2.5, 1.2, "C5")]
     for rep, b0 in enumerate(range(80, 96, 4)):

@@ -30,6 +30,36 @@ objs = ndimage.find_objects(lab)
 # letter assignment by x position, parts sorted top to bottom
 LETTERS = [("Z", 120, 230), ("A", 250, 370), ("E1", 400, 500), ("V", 520, 650), ("E2", 670, 770), ("N", 800, 910)]
 
+
+def refine(pts, approx):
+    """Straight edges, sharp corners: refit each edge of the simplified polygon to the contour points
+    between its two vertices (total least squares, ends trimmed off the rounded corners), then put each
+    corner at the intersection of its two fitted edges. Removes the anti-aliasing wobble of the trace."""
+    idx = [int(np.argmin(((pts - a) ** 2).sum(1))) for a in approx]
+    order = np.argsort(idx)
+    idx = [idx[i] for i in order]
+    n, m = len(pts), len(idx)
+    lines = []
+    for i in range(m):
+        a, b = idx[i], idx[(i + 1) % m]
+        seg = pts[a:b + 1] if b > a else np.concatenate([pts[a:], pts[:b + 1]])
+        trim = int(len(seg) * 0.18)
+        core = seg[trim:len(seg) - trim] if len(seg) - 2 * trim >= 3 else seg
+        c0 = core.mean(0)
+        _, _, vt = np.linalg.svd(core - c0)
+        lines.append((c0, vt[0]))
+    out = []
+    for i in range(m):
+        (p1, d1), (p2, d2) = lines[i - 1], lines[i]
+        den = d1[0] * d2[1] - d1[1] * d2[0]
+        if abs(den) < np.sin(np.radians(4)):
+            out.append(pts[idx[i]])
+            continue
+        tt = ((p2[0] - p1[0]) * d2[1] - (p2[1] - p1[1]) * d2[0]) / den
+        out.append(p1 + tt * d1)
+    return np.array(out)
+
+
 polys = {}
 for name, x0, x1 in LETTERS:
     parts = []
@@ -45,12 +75,11 @@ for name, x0, x1 in LETTERS:
         comp = mask & subbig
         cs, _ = cv2.findContours(comp, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         c = max(cs, key=cv2.contourArea)
+        ap = refine(c[:, 0, :].astype(float), cv2.approxPolyDP(c, 0.85 * K, True)[:, 0, :]) / K
         if name.startswith("E"):
-            # the E is three plain bars: a rectangle is the exact shape (no anti-aliasing wobble)
-            x, y, w, h = cv2.boundingRect(c)
-            ap = np.array([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], float) / K
-        else:
-            ap = cv2.approxPolyDP(c, 0.85 * K, True)[:, 0, :].astype(float) / K
+            # the E is three plain bars: square the refined outline (drops sub-pixel corner chamfers)
+            (x0_, y0_), (x1_, y1_) = ap.min(0), ap.max(0)
+            ap = np.array([[x0_, y0_], [x1_, y0_], [x1_, y1_], [x0_, y1_]])
         parts.append((ys.start, ap))
     parts.sort(key=lambda p: p[0])
     polys[name] = [p[1] for p in parts]

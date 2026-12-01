@@ -26,7 +26,7 @@ Schrift: Inter Display (groß) + Inter (klein).
 | 17 | 80–84 | 33,3–35,0 | **„2027“** | „2027“ riesig zwischen zwei Linien (Inter Display Thin) | per Glyph aus der Grundlinie, Lead-Riff startet | – | thud @b80 |
 | 18 | 84–88 | 35,0–36,7 | „**DIE ERSTE TOURNEE**“ | Zeile unter „2027“ | per Wort auf den Beats | – | tick ×3 |
 | 19 | 88–96 | 36,7–40,0 | **„ZAEVEN 2027 TOUR“** | Lockup: Logo über „2027 TOUR“ | Logo baut sich in ½ Beat auf, „TOUR“ landet @b90 | Lockup fährt nach oben, untere Linie wird zur ersten Zeile der Städteliste | impact (mittel) @b88, whoosh @b94 |
-| 20 | 96–128 | 40,0–53,3 | **Die Städte** | Tourliste: Stadt links, Datum rechts, unter jeder Zeile zeichnet sich eine Linie | eine Stadt pro Takt auf dem Stab (bei 8 Städten); Liste baut sich nach unten auf | Liste gleitet nach oben raus, b124–128 Snare-Fill | thud + Stab auf jedem Takt |
+| 20 | 96–128 | 40,0–53,3 | **Die 12 Städte** | Tourliste, 01–12: BERLIN · MÜNCHEN · LEIPZIG · HAMBURG · KIEL · GELSENKIRCHEN · MAGDEBURG · KÖLN · SAARBRÜCKEN · FRANKFURT AM MAIN · COTTBUS · POTSDAM. Keine Daten (stehen noch nicht fest) | eine Stadt alle 2 Beats (0,83 s) auf dem Stab, b96–118; die aktuelle Zeile weiß, die vorigen grau, unter jeder zeichnet sich eine Linie. b120: alle 12 leuchten auf | b124–128 gleitet die Liste zeilenweise nach links raus, Snare-Fill | click + Stab je Stadt, Stab @b120, whoosh @b124 |
 | 21 | 128–144 | 53,3–60,0 | **Endkarte** | Logo (oberes Drittel), „2027 TOUR“, Linie, „TICKETS AB FEBRUAR / VORBESTELLBAR“ | Logo + „2027 TOUR“ @b128, Ticket-Zeile @b132; Herzschlag-Puls auf dem Logo @b132/136/140 | steht bis zum letzten Frame (6,7 s) | impact @b128, Drone + Herzschlag bis Ende |
 
 ## Hinweise
@@ -36,7 +36,5 @@ Schrift: Inter Display (groß) + Inter (klein).
   Endkarte im oberen Drittel, wo rechts noch keine App-Buttons liegen.
 - Schreibweise: überall **ZAEVEN** (wie im Logo).
 
-## Offen: die Städte (Shot 20)
-Platz ist für 4–12 Stationen. Bei 8 Städten kommt eine pro Takt (1,67 s), bei 4 eine alle 2 Takte,
-bei 12 eine alle 2⅔ Beats. Pro Zeile: **Stadt** und optional **Datum** (z. B. „14.03.“) oder
-**Venue**. Umlaute (München, Köln, Zürich …) sind in Inter enthalten.
+## Städte
+Reihenfolge wie vom Künstler genannt. Ohne Daten. Die Daten kommen, sobald sie feststehen (in `film.js` → `CITIES`).
