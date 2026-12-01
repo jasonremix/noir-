@@ -9,10 +9,15 @@ Alternativen:
 - `ZAEVEN 2027 TOUR – Die erste Tournee (ehemals Jason Remix)`
 - `Jason Remix ist Geschichte. Das ist ZAEVEN.`
 
-## Beschreibung (Fassung 2, komplett neu)
-Die Links sind Platzhalter in eckigen Klammern. Eine Online-Suche (Spotify, TikTok, Instagram, YouTube, Google)
-hat am 01.12.2026 kein Profil gefunden, das eindeutig zu ZAEVEN gehört. Vor dem Veröffentlichen die echten Links
-einsetzen und Zeilen ohne Link löschen.
+## Beschreibung (Fassung 2, komplett neu, mit echten Links)
+Links geprüft am 01.12.2026. Zuordnung über die eigenen Profiltexte:
+- YouTube @ZAEVENmusic (5.610 Abos, Kanaltitel noch „Jason Remix“), verlinkt selbst Spotify, WhatsApp-Kanal und Topic-Kanal.
+- Instagram @zaevenmusic („Jason Remix gets a new name. 01.01.2027“), Bio-Link: HyperFollow „Hol mich“.
+- TikTok @zaevenmusic („Jason Remix is changing… 01.01.2027“).
+- Spotify-Artist 1cju97ujLqS7hgwqnHCM1p (Top-Track „Hol mich“, vom YouTube-Kanal verlinkt).
+- Apple-Music-Artist 1660954667 (per UPC der Single „Hol mich“).
+Spotify und Apple Music laufen über die Artist-ID: Die Links bleiben gültig, wenn DistroKid den Namen auf ZAEVEN ändert.
+Nicht übernommen: der Snapchat-Link vom YouTube-Kanal (liefert 404) sowie Sponsor- und Fremdlinks.
 
 ```
 Ein Strich. Ein neuer Name. Die erste Tour.
@@ -36,17 +41,21 @@ ZAEVEN 2027 TOUR
 11  Cottbus
 12  Potsdam
 
-Termine folgen. Tickets ab Februar vorbestellbar.
-Tickets → [TICKET-LINK, sobald der Vorverkauf startet]
+Termine folgen. Tickets ab Februar vorbestellbar – Ticket-Link folgt hier und auf Instagram.
 
 ━━━━━━━━━━━━━━━━
 
-ZAEVEN
-Spotify → [SPOTIFY-LINK]
-Apple Music → [APPLE-MUSIC-LINK]
-Instagram → [INSTAGRAM-LINK]
-TikTok → [TIKTOK-LINK]
-YouTube → [YOUTUBE-KANAL-LINK]?sub_confirmation=1
+ZAEVEN ÜBERALL
+YouTube abonnieren → https://www.youtube.com/@ZAEVENmusic?sub_confirmation=1
+Instagram → https://www.instagram.com/zaevenmusic/
+TikTok → https://www.tiktok.com/@zaevenmusic
+WhatsApp-Kanal → https://whatsapp.com/channel/0029Va7ZMph1t90iYifkg10h
+
+MUSIK
+Spotify → https://open.spotify.com/artist/1cju97ujLqS7hgwqnHCM1p
+Apple Music → https://music.apple.com/de/artist/1660954667
+YouTube Music → https://www.youtube.com/channel/UCbv_s1dJc_-aVCYisXT9TjQ
+Aktuelle Single „Hol mich“ → https://distrokid.com/hyperfollow/jasonremix/hol-mich/
 
 ━━━━━━━━━━━━━━━━
 
