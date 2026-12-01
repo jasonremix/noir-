@@ -28,3 +28,11 @@ gemessen, alle Synths und Drums synthetisiert. Details, Aufbau und Pipeline in [
 Eine rote EKG-Linie schlägt mit der Musik: langsam im Breakdown, rasend im Snare-Roll, Nulllinie in der
 Atempause, 125 BPM ab dem Drop. Jedes Wort steht auf seiner gesungenen Silbe. Shotlist und Critique-Log in
 `medicine-reel/docs/`. Das Video liegt in `out/medicine-reel/final.mp4` (nicht im Repo, wie der Ton).
+
+### Musikvideo (16:9, ganzer Song)
+
+`medicine-video/`: das komplette Musikvideo (6:34, 1920×1080, 60 fps) in derselben Herzmonitor-Welt, erzählt über
+den ganzen Song: Nulllinie im Intro, Wiederbelebung auf „start again“, wenn die Kick einsetzt, Kapseln und
+Monitore in den Grooves, der TikTok-Teil im Breakdown, eine Wand aus neun Monitoren im Drop 2, am Ende wieder die
+Nulllinie. Shotlist und Critique-Log in `medicine-video/docs/`. Das Video liegt in `out/medicine-video/final.mp4`
+(nicht im Repo).

@@ -1,0 +1,119 @@
+# Medicine (Jason Remix), full track. Line A confirmed by the user: "pick it up, pick it all up, and start again".
+@ 23.90 25.30 A1
+pick it up
+@ 25.33 27.00 A2
+pick it all up
+@ 27.01 30.60 A3
+and start again
+@ 37.68 42.25 B1
+you’ve got a second chance, you could go home
+@ 42.31 46.80 B2
+escape it all, it’s just irrelevant
+@ 69.10 73.40 C1
+you could still be what you want to
+@ 73.42 79.50 C2
+what you said you were when I met you
+@ 83.80 86.56 D1
+you’ve got a warm heart
+@ 86.56 88.69 D2
+you’ve got a beautiful brain
+@ 88.74 92.64 D3
+but it’s disintegrating
+@ 96.56 100.79 E
+from all the medicine
+@ 103.27 107.84 E
+from all the medicine
+@ 111.15 115.44 E
+from all the medicine
+@ 123.97 125.37 CALL
+medicine
+@ 127.81 129.21 CALL
+medicine
+@ 131.65 133.05 CALL
+medicine
+@ 135.49 136.89 CALL
+medicine
+@ 145.63 149.68 G1
+you could still be what you want to be
+@ 149.68 155.00 G2
+what you said you were when you met me
+@ 160.75 164.58 H1
+you could still be what you want to
+@ 164.58 167.20 H2
+what you said you were
+@ 167.23 170.40 H3
+when I met you
+@ 170.45 173.93 H4
+when you met me
+@ 173.93 177.26 H5
+when I met you
+@ 179.36 186.86 I
+you, you, you, you, you
+@ 191.32 194.08 D1
+you’ve got a warm heart
+@ 194.08 196.21 D2
+you’ve got a beautiful brain
+@ 196.26 200.16 D3
+but it’s disintegrating
+@ 204.08 208.31 E
+from all the medicine
+@ 210.79 215.36 E
+from all the medicine
+@ 218.67 222.96 E
+from all the medicine
+@ 238.06 242.36 C1
+you could still be what you want to
+@ 242.38 248.46 C2
+what you said you were when I met you
+@ 250.69 252.09 CALL
+medicine
+@ 254.53 255.93 CALL
+medicine
+@ 258.37 259.77 CALL
+medicine
+@ 268.51 272.56 G1
+you could still be what you want to be
+@ 272.56 277.88 G2
+what you said you were when you met me
+@ 279.49 280.89 CALL
+medicine
+@ 283.33 284.73 CALL
+medicine
+@ 287.17 288.57 CALL
+medicine
+@ 288.96 289.36 ME
+me
+@ 289.44 289.84 ME
+me
+@ 289.92 290.32 ME
+me
+@ 290.40 290.80 ME
+me
+@ 291.01 292.41 CALL
+medicine
+@ 298.99 302.82 H1
+you could still be what you want to
+@ 302.82 305.44 H2
+what you said you were
+@ 305.47 308.64 H3
+when I met you
+@ 308.69 312.17 H4
+when you met me
+@ 312.17 315.50 H5
+when I met you
+@ 317.60 325.10 I
+you, you, you, you, you
+@ 346.46 347.86 A1
+pick it up
+@ 347.89 349.56 A2
+pick it all up
+@ 349.57 353.16 A3
+and start again
+@ 360.28 363.04 D1
+you’ve got a warm heart
+@ 363.04 365.17 D2
+you’ve got a beautiful brain
+@ 365.22 369.12 D3
+but it’s disintegrating
+@ 373.04 377.27 E
+from all the medicine
