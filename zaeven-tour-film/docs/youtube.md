@@ -9,14 +9,46 @@ Alternativen:
 - `ZAEVEN 2027 TOUR – Die erste Tournee (ehemals Jason Remix)`
 - `Jason Remix ist Geschichte. Das ist ZAEVEN.`
 
-## Beschreibung
-```
-Jason Remix ist Geschichte. Ab jetzt heiße ich ZAEVEN – und 2027 geht's zum ersten Mal auf Tour.
-Tickets für die ZAEVEN 2027 TOUR sind ab Februar vorbestellbar.
+## Beschreibung (Fassung 2, komplett neu)
+Die Links sind Platzhalter in eckigen Klammern. Eine Online-Suche (Spotify, TikTok, Instagram, YouTube, Google)
+hat am 01.12.2026 kein Profil gefunden, das eindeutig zu ZAEVEN gehört. Vor dem Veröffentlichen die echten Links
+einsetzen und Zeilen ohne Link löschen.
 
-DIE STÄDTE
-Berlin · München · Leipzig · Hamburg · Kiel · Gelsenkirchen · Magdeburg · Köln · Saarbrücken · Frankfurt am Main · Cottbus · Potsdam
-Termine folgen.
+```
+Ein Strich. Ein neuer Name. Die erste Tour.
+Aus Jason Remix wird ZAEVEN – und 2027 geht es live auf die Bühne: die ZAEVEN 2027 TOUR. Tickets ab Februar vorbestellbar.
+
+Sechs Minuten, ein Wechsel: Eine einzige Linie streicht den alten Namen durch und wird zum Z. Aus dem Z entsteht ZAEVEN, Buchstabe für Buchstabe – und aus ZAEVEN die Tour durch zwölf Städte.
+
+━━━━━━━━━━━━━━━━
+
+ZAEVEN 2027 TOUR
+01  Berlin
+02  München
+03  Leipzig
+04  Hamburg
+05  Kiel
+06  Gelsenkirchen
+07  Magdeburg
+08  Köln
+09  Saarbrücken
+10  Frankfurt am Main
+11  Cottbus
+12  Potsdam
+
+Termine folgen. Tickets ab Februar vorbestellbar.
+Tickets → [TICKET-LINK, sobald der Vorverkauf startet]
+
+━━━━━━━━━━━━━━━━
+
+ZAEVEN
+Spotify → [SPOTIFY-LINK]
+Apple Music → [APPLE-MUSIC-LINK]
+Instagram → [INSTAGRAM-LINK]
+TikTok → [TIKTOK-LINK]
+YouTube → [YOUTUBE-KANAL-LINK]?sub_confirmation=1
+
+━━━━━━━━━━━━━━━━
 
 KAPITEL
 00:00 Jason Remix
@@ -30,7 +62,7 @@ KAPITEL
 04:53 Finale
 05:33 Tickets ab Februar
 
-In welcher Stadt bist du dabei? Schreib's in die Kommentare.
+Welche Stadt ist deine? Schreib sie in die Kommentare – und abonnier den Kanal, damit du den Ticketstart nicht verpasst.
 
 #ZAEVEN #ZAEVEN2027 #JasonRemix
 ```
