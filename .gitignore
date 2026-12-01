@@ -7,3 +7,5 @@ node_modules/
 # only the code, the analysis and the 30 s TikTok excerpt are in the repo
 julia-hardtekk/remix/src/
 __pycache__/
+# finished deliverables (full remix MP3 with the original's vocals, 87 MB TikTok encode) are handed over directly
+exports/
