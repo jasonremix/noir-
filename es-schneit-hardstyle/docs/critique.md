@@ -63,3 +63,7 @@ Remaining (not blocking): the planet section (u 21-27) is calm compared to the r
 (u 60) is strong (one of the two allowed structural flashes, the drop is a cut).
 Checks failed: none.
 Verdict: READY
+
+## Credit fix (after round 3)
+The remix is by **ZAEVEN**, not Jason Remix: the hook/end-card line now reads „ZAEVEN REMIX"
+(fitSize-guarded, one glyph longer). Re-rendered; layout otherwise unchanged.

@@ -1,4 +1,4 @@
-# Es schneit – Kinder-Hardstyle (Jason Remix): TikTok preview shot list
+# Es schneit – Kinder-Hardstyle (ZAEVEN Remix): TikTok preview shot list
 26.8 s · 150 bpm · beat 0 = first sung „schneit" (t = 0.8 s) · format: 9x16 only
 Music: score.py remix, beats 18–80 of the full remix + end hit · VO: none · SFX: none (the score carries every accent)
 
@@ -14,8 +14,8 @@ u = beats (0.4 s). Kicks on every integer u from 12 to 59. Sung „schneit": u 0
 | 6 | 20–28 | 8.8–12.0 | „die Welt … gepudert" | tiny planet with the houses on top; snow powder sifts down, the white cap grows a step on every downbeat until the planet is all white | planet turns a notch per kick | the planet's white fills the frame → snowflake shot | cap steps on u 20/24, full at 27 |
 | 7 | 28–36 | 12.0–15.2 | „Es schneit, es schneit" | kaleidoscope of six snowflakes blooming; „SCHNEIT" as a vertical column, letters popping on 16ths at u 28, second bloom u 30 | flakes rotate, scale pulse per kick | camera pushes into the centre flake → white | u 28, 30 |
 | 8 | 36–44 | 15.2–18.4 | „rodeln gehen" | side view: snowman + 2 kids on an orange sled racing down a hill, trees whip past, snow spray | sled hops on kicks, camera tracks; at u 43 a ramp launches them | they fly up out of frame → sky | u 36, 43 |
-| 9 | 44–60 | 18.4–24.8 | Hook: DJ in the sky | snowman DJ again (wide), every lead note pops a snowflake at its pitch height and drifts up; title lockup builds: „ES SCHNEIT!" (u 44), „KINDER HARDSTYLE REMIX" (u 48), „JASON REMIX" (u 52) | kicks bounce, notes spring in on their beat | — | lead notes |
-| 10 | 60–65 | 24.8–26.8 | End card | final „SCHNEIT!" slam, snowman waves; title + „Kinder Hardstyle Remix · Jason Remix" + small „Original: Rolf Zuckowski – Es schneit" | one flash on u 60, then settle | hold ≥ 1.5 s | u 60 |
+| 9 | 44–60 | 18.4–24.8 | Hook: DJ in the sky | snowman DJ again (wide), every lead note pops a snowflake at its pitch height and drifts up; title lockup builds: „ES SCHNEIT!" (u 44), „KINDER HARDSTYLE REMIX" (u 48), „ZAEVEN REMIX" (u 52) | kicks bounce, notes spring in on their beat | — | lead notes |
+| 10 | 60–65 | 24.8–26.8 | End card | final „SCHNEIT!" slam, snowman waves; title + „Kinder Hardstyle Remix · ZAEVEN Remix" + small „Original: Rolf Zuckowski – Es schneit" | one flash on u 60, then settle | hold ≥ 1.5 s | u 60 |
 
 Format: 9x16 only (TikTok). All type inside FORMAT.safe (x 72–930, y 250–1490).
 Longest gap without a new event: beats 20–28 (planet) has cap steps every 4 beats → max 1.6 s.

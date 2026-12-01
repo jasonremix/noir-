@@ -1,4 +1,4 @@
-// Es schneit – Kinder-Hardstyle (Jason Remix), TikTok preview 9:16. A pure function of time:
+// Es schneit – Kinder-Hardstyle (ZAEVEN Remix), TikTok preview 9:16. A pure function of time:
 // window.seek(t) paints frame t (lib/motion.js). Timing in beats u on the remix grid (150 bpm):
 // u = 0 is the first sung "schneit", the kick runs on every integer u from 12 to 59.
 // docs/shotlist.md is the plan; docs/style_guide.md the look. Everything is drawn here.
@@ -16,7 +16,7 @@ const HITS = [
   [12, 'DROP: snowman DJ'], [14, 'SCHNEIT swap'], [16, 'door 1 / houses'], [17, 'door 2'], [18, 'door 3'],
   [20, 'zoom out: planet'], [24, 'powder step'], [28, 'flakes bloom + SCHNEIT column'], [30, 'second bloom'],
   [32, 'flake turn'], [36, 'sled ride'], [43, 'ramp launch'], [44, 'hook: DJ in the sky'],
-  [48, 'KINDER HARDSTYLE REMIX'], [52, 'JASON REMIX'], [56, 'push in'], [60, 'end: SCHNEIT!'],
+  [48, 'KINDER HARDSTYLE REMIX'], [52, 'ZAEVEN REMIX'], [56, 'push in'], [60, 'end: SCHNEIT!'],
 ];
 
 // Lead hook notes (score.py HOOK bars 1-4) as [u, beats, midi], u relative to 44.
@@ -664,8 +664,8 @@ function titleBlock(ctx, u, { y0 = 330, big = false, end = false, main = true } 
     if (kj <= 0) return null;
     return { s: 1, dy: (1 - kj) * 60, sy: kj, color: C.ice };
   }, s2 * 0.16, UI, 900, 9);
-  const s3 = 82;
-  word(ctx, 'JASON REMIX', W / 2, y0 + size + 200, s3, (j) => {
+  const s3 = Math.min(82, fitSize(ctx, 'ZAEVEN REMIX', 1000, UI, S.w * 0.92, 400, 0.14));
+  word(ctx, 'ZAEVEN REMIX', W / 2, y0 + size + 200, s3, (j) => {
     const kj = springU(u, 51.9 + j * 0.05, SPRING.bouncy);
     if (kj <= 0) return null;
     return { s: kj, color: C.carrot };

@@ -1,4 +1,4 @@
-# Style guide – „Es schneit" (Kinder-Hardstyle, Jason Remix)
+# Style guide – „Es schneit" (Kinder-Hardstyle, ZAEVEN Remix)
 
 No visual reference was supplied; the look is written for this remix: a winter-night picture book
 that starts to rave when the kick comes in. Everything is drawn in code (no stock, no photos, no
@@ -26,7 +26,7 @@ likeness of the original artist).
 ## Type
 - Display: **Lilita One** (chunky, rounded, reads at phone size) – the title words only.
 - UI: **Nunito** ExtraBold/Black, caps, tracked – credits.
-- Only on screen: „ES SCHNEIT!", „KINDER HARDSTYLE", „JASON REMIX", and the original credit
+- Only on screen: „ES SCHNEIT!", „KINDER HARDSTYLE", „ZAEVEN REMIX", and the original credit
   („Original: Rolf Zuckowski – Es schneit"). No other lyric text.
 - Type in 9:16 stays inside the safe area (top 250 px, bottom 430 px, right 150 px clear).
 

@@ -17,16 +17,16 @@ motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), B
 (180 BPM, `beats.json`), Shotlist und Critique-Log in `heldenzeit-teaser/docs/`.
 `heldenzeit-teaser-outnow/` ist derselbe Film mit der Endkarte „Jetzt überall“ (`film.json` → `"version": "outnow"`).
 
-## Es schneit (Jason Remix) – Kinder-Hardstyle · Remix + TikTok-Preview
+## Es schneit (ZAEVEN Remix) – Kinder-Hardstyle · Remix + TikTok-Preview
 
 Kinder-Hardstyle-Version von „Es schneit" (Original: Rolf Zuckowski) aus dem gelieferten MP3, plus
 ein 9:16-Preview-Video (26,8 s) für TikTok. Projekt: `es-schneit-hardstyle/`.
 
 | Datei (in `exports/`, nicht im Repo) | Inhalt |
 |---|---|
-| `Es_schneit_Kinder_Hardstyle_Jason_Remix.mp3` | kompletter Remix, 2:46, 150 BPM, C-Dur, −9 LUFS |
-| `Es_schneit_Kinder_Hardstyle_TikTok_9x16.mp4` | TikTok-Preview 1080×1920, 60 fps, −14 LUFS |
-| `Es_schneit_Kinder_Hardstyle_Cover.png` | Poster-/Cover-Frame |
+| `Es_schneit_Kinder_Hardstyle_ZAEVEN_Remix.mp3` | kompletter Remix, 2:46, 150 BPM, C-Dur, −9 LUFS |
+| `Es_schneit_Kinder_Hardstyle_ZAEVEN_Remix_TikTok_9x16.mp4` | TikTok-Preview 1080×1920, 60 fps, −14 LUFS |
+| `Es_schneit_Kinder_Hardstyle_ZAEVEN_Remix_Cover.png` | Poster-/Cover-Frame |
 
 Wie es gebaut ist:
 - **Audio** (`audio/score.py`): Demucs trennt die Vocals vom Original (`audio/tools/separate.py`),

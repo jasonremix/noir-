@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["librosa>=0.10", "numpy", "scipy", "soundfile"]
 # ///
-"""Es schneit – Kinder-Hardstyle-Remix (Jason Remix). 150 BPM, C-Dur, Vocals +3 Halbtöne.
+"""Es schneit – Kinder-Hardstyle-Remix (ZAEVEN Remix). 150 BPM, C-Dur, Vocals +3 Halbtöne.
 
     MOTION_REEL_SKILL=<skill> uv run es-schneit-hardstyle/audio/score.py
 
@@ -763,7 +763,7 @@ def main():
         "fit_inliers": 0, "fit_residual_ms": 0.0,
         "sections": [{"name": "tag", "beat": 0}, {"name": "build", "beat": 5}, {"name": "drop", "beat": 12},
                      {"name": "hook", "beat": 44}, {"name": "end", "beat": 60}],
-        "source": "Es schneit (Kinder-Hardstyle, Jason Remix) – score.py, remix beats 18..80 + tail; grid exact (synthesized)",
+        "source": "Es schneit (Kinder-Hardstyle, ZAEVEN Remix) – score.py, remix beats 18..80 + tail; grid exact (synthesized)",
         "duration": round(dur, 3),
     }
     mono = cut.mean(axis=0)
