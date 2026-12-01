@@ -2,7 +2,18 @@
 // textures are built once in initChalk() from seeded noise and never change afterwards.
 import * as M from './lib/motion.js';
 
-const { W, H, lerp, clamp, mulberry32, hash01, noise1, TAU } = M;
+const { lerp, clamp, mulberry32, hash01, noise1, TAU } = M;
+// The film is drawn on a portrait board (world 1080x1920). For 9:16 that is the frame; for 16:9 the stage's
+// safe band (y 240..1500) is scaled to the frame height and centred, and the board simply runs on at the sides.
+export const W = 1080, H = 1920;
+export const SCR_W = M.W, SCR_H = M.H;
+export const FMT = (() => {
+  const m = new DOMMatrix();
+  if (SCR_W === W && SCR_H === H) return m;
+  const [b0, b1] = [240, 1500], s = SCR_H / (b1 - b0);
+  m.translateSelf(SCR_W / 2, SCR_H / 2); m.scaleSelf(s, s); m.translateSelf(-W / 2, -(b0 + b1) / 2);
+  return m;
+})();
 
 export const C = {
   board: '#1E2723',
@@ -95,13 +106,13 @@ export let CAM = new DOMMatrix();
 export function setCamera(ctx, { x = 0, y = 0, s = 1, r = 0, cx = W / 2, cy = H / 2 } = {}) {
   const m = new DOMMatrix();
   m.translateSelf(cx, cy); m.rotateSelf(r * 180 / Math.PI); m.scaleSelf(s, s); m.translateSelf(-cx + x, -cy + y);
-  CAM = m;
-  ctx.setTransform(m);
+  CAM = FMT.multiply(m);
+  ctx.setTransform(CAM);
 }
 // the board, tiled with mirrored copies (no seams) over whatever part of the world the camera sees
 export function drawBoard(ctx) {
   const inv = CAM.inverse();
-  const pts = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => inv.transformPoint(new DOMPoint(x, y)));
+  const pts = [[0, 0], [SCR_W, 0], [0, SCR_H], [SCR_W, SCR_H]].map(([x, y]) => inv.transformPoint(new DOMPoint(x, y)));
   const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x));
   const y0 = Math.min(...pts.map((p) => p.y)), y1 = Math.max(...pts.map((p) => p.y));
   const TW = TEX.board.width, TH = TEX.board.height;

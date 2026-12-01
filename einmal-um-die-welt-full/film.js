@@ -6,7 +6,7 @@
 import * as M from './lib/motion.js';
 import {
   C, STATE, initChalk, loadGlyphs, setCamera, drawBoard, chalk, chalkSet, tipOf, dustTrail, dustBurst,
-  anton, drawAnton, script, scriptWidth, ellipsePts, linePts, transformPts, pointAt, rrectPts, polyPts,
+  anton, drawAnton, script, scriptWidth, ellipsePts, linePts, transformPts, pointAt, rrectPts, polyPts, W, H, SCR_W, SCR_H, FMT,
 } from './chalk.js';
 import {
   globe, plane, bill, suitcase, toothbrush, dashes, hand, priceTag, flatMap, mapXY, pin, house, figure,
@@ -14,7 +14,7 @@ import {
   cup, croissant, bag, card, car, heel, boxes, check, tub, cart, phone, note, moon, circ2,
 } from './drawings.js';
 
-const { W, H, E, prog, lerp, clamp, springU, SPRING, wobble, hash01, noise1, TS, U, TAU } = M;
+const { E, prog, lerp, clamp, springU, SPRING, wobble, hash01, noise1, TS, U, TAU } = M;
 
 let LY = null;                                         // lyrics.json lines (full-video time)
 // The active scene instance: its beat shift (full beat = scene beat + SH), section map and options.
@@ -116,7 +116,7 @@ function flash(ctx, u, u0) {
   if (u < u0 || u > u0 + 1.2) return;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = `rgba(239,236,227,${0.85 * Math.exp(-(u - u0) * 4.5)})`;
-  ctx.fillRect(0, 0, W, H); ctx.restore();
+  ctx.fillRect(0, 0, SCR_W, SCR_H); ctx.restore();
 }
 
 // ================================================================= S1 teaser   (u 0..8)
@@ -194,7 +194,7 @@ const countin = {
 };
 
 // ================================================================= karaoke (hook 1)
-const TX = 505;                                   // text centre: clear of TikTok's right-hand buttons
+const TX = M.FORMAT.portrait ? 505 : 540;                                   // text centre: clear of TikTok's right-hand buttons
 const kCache = new Map(), chunkCache = new Map();
 // a long sung line is shown in two halves (each up to two rows), so the type can stay big
 function chunksOf(ln) {
@@ -520,9 +520,9 @@ const pre = {
 // the gap (u 79..80): chalk dust hanging in the air
 function hangingDust(ctx, u) {
   if (u < 79 || u >= 80) return;
-  ctx.save(); ctx.fillStyle = C.chalk;
-  for (let i = 0; i < 140; i++) {
-    const x = hash01(i, 7) * W, y = hash01(i, 8) * H, s = 1 + hash01(i, 9) * 3;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C.chalk;
+  for (let i = 0; i < 140 * (SCR_W * SCR_H) / (1080 * 1920); i++) {
+    const x = hash01(i, 7) * SCR_W, y = hash01(i, 8) * SCR_H, s = 1 + hash01(i, 9) * 3;
     ctx.globalAlpha = 0.25 + 0.5 * hash01(i, 10);
     ctx.fillRect(x, y + (u - 79) * 6 * hash01(i, 11), s, s);
   }
@@ -1096,6 +1096,53 @@ const outro1 = {
   },
 };
 
+// ================================================================= 16:9 side wings
+const WING = Array.from({ length: 12 }, (_, i) => {
+  const side = i % 2 ? 1 : -1, k = Math.floor(i / 2);
+  return { x: side < 0 ? -120 - hash01(i, 61) * 400 : W + 120 + hash01(i, 61) * 400, y: 290 + k * 200 + (hash01(i, 62) - 0.5) * 150, kind: (i * 3 + 1) % 5, seed: 1500 + i * 7 };
+});
+function sideWings(ctx, u, t) {
+  if (SCR_W <= SCR_H) return;
+  ctx.save(); ctx.setTransform(FMT);
+  const kp = kickPulse(u);
+  WING.forEach((d, i) => {
+    const k = springU(u, 0.5 + i * 0.6, SPRING.bouncy) * (1 + 0.1 * kp);
+    if (k <= 0) return;
+    const a = 0.35 + 0.25 * Math.sin(t * 1.7 + i * 2.1);
+    const sz = 0.55 * k;
+    const strokes = d.kind === 0 ? plane(d.x, d.y, 0.55 * k, -0.4 + 0.08 * Math.sin(t + i))
+      : d.kind === 1 ? heart(d.x, d.y, 1.4 * k)
+      : d.kind === 2 ? note(d.x, d.y, 0.9 * k)
+      : d.kind === 3 ? star(d.x, d.y, 26 * k, t * 0.3 + i)
+      : asterisk(d.x, d.y, 18 * k);
+    chalkSet(ctx, strokes, 1, { w: 4, alpha: a, col: i % 4 === 1 ? 'accent' : 'chalk', seed: d.seed });
+  });
+  ctx.restore();
+}
+
+// ================================================================= YouTube thumbnail (16:9 screen space)
+function thumbnail(ctx) {
+  setCamera(ctx, {});
+  drawBoard(ctx);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const sx = SCR_W / 1920, sy = SCR_H / 1080; ctx.scale(sx, sy);
+  const g = globe(500, 560, 360, 15, 18);
+  chalkSet(ctx, g.grid, 1, { w: 4, alpha: 0.35, seed: 1601 });
+  chalkSet(ctx, g.land, 1, { w: 7, seed: 1602 });
+  chalkSet(ctx, g.outline, 1, { w: 13, seed: 1603 });
+  const orb = ellipsePts(490, 560, 430, 140, Math.PI * 0.95, Math.PI * 0.95 + TAU, 160, -0.26);
+  dashes(orb, 24, 18).forEach((d, i) => chalk(ctx, d, { w: 7, col: 'accent', alpha: 0.9, seed: 1610 + i }));
+  const [px, py, an] = pointAt(orb, 0.08);
+  chalkSet(ctx, plane(px, py, 2.0, an), 1, { w: 8, col: 'accent', seed: 1690 });
+  const col = (str, size, y, c, track = 4) => { const L = anton(str, size, track); drawAnton(ctx, L, 1410 - L.width / 2, y, { trace: 1, fill: 1, col: c, w: size * 0.04, seed: 1700 + y }); return L; };
+  col('CRO', 110, 250, 'chalk', 14);
+  col('EINMAL UM', 205, 500, 'chalk');
+  col('DIE WELT', 250, 790, 'accent');
+  script(ctx, 'Hardstyle Remix', 1410, 960, 140, 1, { align: 'center' });
+  [[120, 140], [1830, 140], [1060, 1010], [90, 960], [1860, 1000], [980, 120]].forEach(([x, y], i) => chalkSet(ctx, asterisk(x, y, 20), 1, { w: 4, alpha: 0.7, col: i % 2 ? 'accent' : 'chalk', seed: 1720 + i }));
+  ctx.restore();
+}
+
 // ================================================================= sequencing + camera
 const OX8 = 8 * W;
 const introI = inst(intro, 0, { teaser: 'chop1' });
@@ -1154,6 +1201,7 @@ M.film({
     LY = (await fetch('lyrics.json').then((r) => r.json())).lines;
   },
   draw(ctx, u, t) {
+    if (t > 160.55) { thumbnail(ctx); return; }      // a still beyond the end: the YouTube thumbnail (render --poster 161)
     const build = (u >= 144 && u < 159) || (u >= 288 && u < 303);
     STATE.boil = build ? Math.floor(t * 12) * 7 : 0;
     STATE.wob = u >= 144 && u < 159 ? 1 + 1.5 * prog(u, 144, 159) : u >= 288 && u < 303 ? 1 + 1.5 * prog(u, 288, 303) : 1;
@@ -1163,11 +1211,11 @@ M.film({
     if (wipe) {
       const [a, b, A, B] = wipe;
       const q = E.inOutCubic(prog(u, a, b));
-      const yb = lerp(-260, H + 260, q), tilt = 0.12;
+      const yb = lerp(-260, SCR_H + 260, q), tilt = 0.12;
       const clip = (above) => {
         ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath();
-        if (above) { ctx.moveTo(-10, -10); ctx.lineTo(W + 10, -10); ctx.lineTo(W + 10, yb + tilt * W / 2); ctx.lineTo(-10, yb - tilt * W / 2); }
-        else { ctx.moveTo(-10, yb - tilt * W / 2); ctx.lineTo(W + 10, yb + tilt * W / 2); ctx.lineTo(W + 10, H + 10); ctx.lineTo(-10, H + 10); }
+        if (above) { ctx.moveTo(-10, -10); ctx.lineTo(SCR_W + 10, -10); ctx.lineTo(SCR_W + 10, yb + tilt * SCR_W / 2); ctx.lineTo(-10, yb - tilt * SCR_W / 2); }
+        else { ctx.moveTo(-10, yb - tilt * SCR_W / 2); ctx.lineTo(SCR_W + 10, yb + tilt * SCR_W / 2); ctx.lineTo(SCR_W + 10, SCR_H + 10); ctx.lineTo(-10, SCR_H + 10); }
         ctx.closePath(); ctx.clip();
       };
       ctx.save(); clip(false); drawScene(ctx, A, u, t); ctx.restore();
@@ -1175,26 +1223,28 @@ M.film({
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       const g = ctx.createLinearGradient(0, yb - 220, 0, yb);
       g.addColorStop(0, 'rgba(239,236,227,0)'); g.addColorStop(1, 'rgba(239,236,227,0.16)');
-      ctx.fillStyle = g; ctx.fillRect(0, yb - 300, W, 300);
-      const er = eraser(W / 2, yb - 40, 1260, tilt);
+      ctx.fillStyle = g; ctx.fillRect(0, yb - 300, SCR_W, 300);
+      const er = eraser(SCR_W / 2, yb - 40, SCR_W * 1.17, tilt);
       ctx.beginPath(); er[0].forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
       ctx.fillStyle = '#121714'; ctx.fill();
-      ctx.save(); ctx.clip(); ctx.translate(W / 2, yb - 40); ctx.rotate(tilt);
-      ctx.fillStyle = '#8f8b80'; ctx.fillRect(-700, 1260 * 0.26 * 0.18, 1400, 1260 * 0.26 * 0.4);
+      ctx.save(); ctx.clip(); ctx.translate(SCR_W / 2, yb - 40); ctx.rotate(tilt);
+      ctx.fillStyle = '#8f8b80'; ctx.fillRect(-SCR_W * 0.65, SCR_W * 1.17 * 0.26 * 0.18, SCR_W * 1.3, SCR_W * 1.17 * 0.26 * 0.4);
       ctx.restore();
       chalkSet(ctx, er, 1, { w: 9, seed: 900 });
       ctx.restore();
     } else {
       drawScene(ctx, sceneAt(u)[2], u, t);
     }
+    sideWings(ctx, u, t);
     setCamera(ctx, { x: 0, y: 0, s: 1 });
     hangDust(ctx, u);
     flash(ctx, u, 304);
     flash(ctx, u, 416);
   },
   post(ctx) {
-    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.32, W / 2, H / 2, H * 0.78);
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const R0 = Math.max(SCR_W, SCR_H);
+    const g = ctx.createRadialGradient(SCR_W / 2, SCR_H / 2, R0 * 0.32, SCR_W / 2, SCR_H / 2, R0 * 0.78);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${SCR_W > SCR_H ? 0.5 : 0.45})`);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SCR_W, SCR_H);
   },
 });
