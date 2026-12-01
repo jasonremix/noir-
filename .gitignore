@@ -12,3 +12,4 @@ es-schneit-hardstyle/audio/remix/*.wav
 
 # finished renders are delivered, not committed (see README)
 exports/
+es-schneit-hardstyle-full/audio/*.wav

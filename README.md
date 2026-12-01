@@ -41,3 +41,15 @@ Wie es gebaut ist:
 - Das Original-MP3, die Stems, das Transkript und alle WAVs mit Original-Vocals bleiben lokal
   (`.gitignore`). Neu bauen: MP3 nach `audio/src/original.wav` dekodieren → `separate.py` →
   `MOTION_REEL_SKILL=<skill> uv run es-schneit-hardstyle/audio/score.py` → motion-reel `render.mjs`.
+
+### YouTube-Musikvideo (ganzer Remix, 16:9)
+
+`es-schneit-hardstyle-full/` – das komplette Musikvideo zum Remix (2:46, 1920×1080, 60 fps, −14 LUFS),
+gleiche Welt und Figuren wie die TikTok-Preview (`lib/cast.js`), Szenen fürs Breitbild neu komponiert:
+Schneeballschlacht, Schneekugel-Break, Conga, Schneemann bauen, Bridge mit Sonnenaufgang, Schlussrefrain
+bei Tag. Shotlist + Critique in `es-schneit-hardstyle-full/docs/`.
+
+| Datei (in `exports/`, nicht im Repo) | Inhalt |
+|---|---|
+| `Es_schneit_Kinder_Hardstyle_ZAEVEN_Remix_YouTube_16x9.mp4` | Musikvideo 1920×1080, 60 fps, −14 LUFS |
+| `Es_schneit_Kinder_Hardstyle_ZAEVEN_Remix_YouTube_Thumbnail.png` | Thumbnail 1280×720 |
