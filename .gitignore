@@ -3,3 +3,5 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# the 6-minute film's audio stems are ~100 MB each; audio/score.py + sfx.mjs + mix.mjs regenerate them exactly
+zaeven-tour-film/audio/*.wav

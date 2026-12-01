@@ -154,7 +154,7 @@ def drone(notes, length, cutoff, attack=1.2):
 
 
 def pad(notes, length, cutoff):
-    return pad_chord(notes, length, cutoff, attack=0.6, release=0.9, voices=6, detune=0.14)
+    return pad_chord(notes, length, cutoff, attack=0.6, release=0.9, voices=5, detune=0.14)   # pad_chord pans assume 5 voices
 
 
 def sine(note, length, a=0.5, r=0.5):
@@ -397,9 +397,14 @@ def main():
     bed[:, -fade:] *= np.linspace(1, 0, fade) ** 2
     sf.write(HERE / "music.wav", bed.T.astype(np.float32), SR, subtype="PCM_24")
 
-    # ---- the grid
-    grid = measure_beats(grid_bus.x[:, :N].mean(axis=0), SR, BPM, n_beats=TOTAL + 1)
+    # ---- the grid: free the stems first (6 min of stereo float64 buses is several GB), then measure the
+    # tick stem at half rate (the ticks sit at 3-7 kHz, well inside 12 kHz)
+    import gc
     mono = bed.mean(axis=0)
+    grid_src = signal.resample_poly(grid_bus.x[:, :N].mean(axis=0), 1, 2)
+    del drums, bass, music, fx, grid_bus, wet, wet_src, pump, pump_soft, bed
+    gc.collect()
+    grid = measure_beats(grid_src, SR // 2, BPM, n_beats=TOTAL + 1)
     bar_s = 4 * grid["period"]
     grid.update({
         "designed_bpm": BPM,
