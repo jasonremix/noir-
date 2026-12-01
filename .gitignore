@@ -9,3 +9,6 @@ es-schneit-hardstyle/audio/src/
 es-schneit-hardstyle/audio/stems/
 es-schneit-hardstyle/audio/*.wav
 es-schneit-hardstyle/audio/remix/*.wav
+
+# finished renders are delivered, not committed (see README)
+exports/
