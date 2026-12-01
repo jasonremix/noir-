@@ -1,0 +1,63 @@
+{
+ "remix_beat_seconds": 0.4,
+ "preview_start_beat": 18,
+ "schneit_full": [
+  20,
+  22,
+  24,
+  32,
+  34,
+  48,
+  50,
+  96,
+  98,
+  112,
+  114,
+  224,
+  226,
+  240,
+  242,
+  320,
+  322,
+  336,
+  338,
+  352,
+  354,
+  356
+ ],
+ "chops_full": [
+  144,
+  160,
+  176,
+  376,
+  392
+ ],
+ "schneit_preview_filmbeats": [
+  0,
+  2,
+  4,
+  12,
+  14,
+  28,
+  30,
+  60
+ ],
+ "sections_full": {
+  "intro": 0,
+  "tag": 19,
+  "refrain1": 32,
+  "hook": 64,
+  "verse1": 80,
+  "break": 96,
+  "drop1": 128,
+  "breather": 192,
+  "verse2": 208,
+  "refrain3": 224,
+  "bridge": 256,
+  "final": 320,
+  "tag2": 352,
+  "drop2": 360,
+  "outro": 392,
+  "end": 408
+ }
+}

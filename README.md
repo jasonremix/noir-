@@ -16,3 +16,28 @@ Der Film ist Code (`heldenzeit-teaser/film.js`, jedes Frame ist eine reine Funkt
 motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), Beat-Raster aus dem Song gemessen
 (180 BPM, `beats.json`), Shotlist und Critique-Log in `heldenzeit-teaser/docs/`.
 `heldenzeit-teaser-outnow/` ist derselbe Film mit der Endkarte „Jetzt überall“ (`film.json` → `"version": "outnow"`).
+
+## Es schneit (Jason Remix) – Kinder-Hardstyle · Remix + TikTok-Preview
+
+Kinder-Hardstyle-Version von „Es schneit" (Original: Rolf Zuckowski) aus dem gelieferten MP3, plus
+ein 9:16-Preview-Video (26,8 s) für TikTok. Projekt: `es-schneit-hardstyle/`.
+
+| Datei (in `exports/`, nicht im Repo) | Inhalt |
+|---|---|
+| `Es_schneit_Kinder_Hardstyle_Jason_Remix.mp3` | kompletter Remix, 2:46, 150 BPM, C-Dur, −9 LUFS |
+| `Es_schneit_Kinder_Hardstyle_TikTok_9x16.mp4` | TikTok-Preview 1080×1920, 60 fps, −14 LUFS |
+| `Es_schneit_Kinder_Hardstyle_Cover.png` | Poster-/Cover-Frame |
+
+Wie es gebaut ist:
+- **Audio** (`audio/score.py`): Demucs trennt die Vocals vom Original (`audio/tools/separate.py`),
+  ein Beat-Tracker misst das handgespielte ~120-BPM-Raster (`audio/tools/track_bars.py` →
+  `audio/orig_bars.json`). Die Vocals werden +3 Halbtöne verschoben und Schlag für Schlag auf ein
+  starres 150-BPM-Raster gewarpt (Rubberband R3 mit Time-Map). Kick, Reverse-Bass, Clap, Hats,
+  Supersaw-Lead, Glockenspiel, Schlittenglocken, Pads und FX sind im Code synthetisiert; die Lead-Hook
+  ist eine eigene Melodie über F–C–G–Am. Die Bridge nutzt die Original-Band (gepitcht + gewarpt).
+- **Video** (`film.js`): alles im Code gezeichnet (Schneemann-DJ, Schneekinder, Häuser auf einem
+  Mini-Planeten, Schlittenfahrt). Jeder Frame ist eine reine Funktion der Zeit; Shotlist,
+  Styleguide und Critique-Log in `es-schneit-hardstyle/docs/`. Schriften: Lilita One + Nunito (OFL).
+- Das Original-MP3, die Stems, das Transkript und alle WAVs mit Original-Vocals bleiben lokal
+  (`.gitignore`). Neu bauen: MP3 nach `audio/src/original.wav` dekodieren → `separate.py` →
+  `MOTION_REEL_SKILL=<skill> uv run es-schneit-hardstyle/audio/score.py` → motion-reel `render.mjs`.

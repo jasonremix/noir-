@@ -3,3 +3,9 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Es schneit: the supplied original recording, its Demucs stems, the lyric transcript and every
+# render that contains the original vocal stay local (third-party recording)
+es-schneit-hardstyle/audio/src/
+es-schneit-hardstyle/audio/stems/
+es-schneit-hardstyle/audio/*.wav
+es-schneit-hardstyle/audio/remix/*.wav
