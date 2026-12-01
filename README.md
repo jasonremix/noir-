@@ -16,3 +16,24 @@ Der Film ist Code (`heldenzeit-teaser/film.js`, jedes Frame ist eine reine Funkt
 motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), Beat-Raster aus dem Song gemessen
 (180 BPM, `beats.json`), Shotlist und Critique-Log in `heldenzeit-teaser/docs/`.
 `heldenzeit-teaser-outnow/` ist derselbe Film mit der Endkarte „Jetzt überall“ (`film.json` → `"version": "outnow"`).
+
+## Julia ruf mich an! (Jason Remix) – Hardstyle × Hardtekk · TikTok-Cut
+
+Remix von „Julia ruf mich an!“ (luisa schweig): 170 BPM, Fis-Dur (Original 118 BPM, E-Dur), 2:35.
+Fertige Dateien in `exports/` (nicht im Repo):
+
+| Datei | Inhalt |
+|---|---|
+| `Julia_ruf_mich_an_Jason_Remix_Hardtekk_170bpm.mp3` | kompletter Remix, 320 kbps, -9,5 LUFS |
+| `Julia_ruf_mich_an_Jason_Remix_TikTok_9x16.mp4` | 30 s TikTok-Video (1080×1920, 60 fps, -14 LUFS) |
+
+- **Remix** (`julia-hardtekk/remix/remix.py` + `hardsynth.py`): Vocals per Demucs aus dem Original getrennt,
+  mit Rubberband auf 170 BPM / +2 Halbtöne gestreckt; Kick, Tekk-Offbeat-Bass, Hardstyle-Reverse-Bass,
+  Supersaw-Lead und -Pads, Drums und FX sind in Python synthetisiert. Aufbau: Intro → Strophe → Build → Drop
+  (Refrain) → Telefon-Break → Strophe 2 (Reverse Bass) → Drop 2 → Bridge → „Julia, bitte ruf mich an!“-Break →
+  Finale mit Lead → Post-Drop mit Vocal-Chops → Outro. Stems, Original-Spuren und Master liegen in
+  `julia-hardtekk/remix/src/` (gitignored); `python remix.py` baut alles neu.
+- **TikTok-Video** (`julia-hardtekk/film.js`): Ausschnitt Remix-Takt 82–103 (115,6–145,8 s): Titelzeile, Drop ins
+  Finale, Post-Drop, Stopp-Schlag. Nur das Release-Cover (4x hochskaliert), Kamerafahrten und Schnitte im Beat,
+  Marker-Lyrics (nur die sicher erkannten Hook-Wörter, `lyrics.json`) und handgezeichnete Akzente.
+  Shotlist, Style Guide und Critique-Log in `julia-hardtekk/docs/`.

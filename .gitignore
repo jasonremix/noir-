@@ -3,3 +3,7 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Julia ruf mich an! (Jason Remix): stems of the original, the full remix master and its stems stay out;
+# only the code, the analysis and the 30 s TikTok excerpt are in the repo
+julia-hardtekk/remix/src/
+__pycache__/

@@ -1,0 +1,281 @@
+{
+ "source": "word onsets from Whisper large-v3 on the remix vocal stem, refined to the nearest onset peak (+-120 ms); only hook words that matched in every transcription pass are shown",
+ "words": [
+  {
+   "w": "JULIA,",
+   "t": 0.052,
+   "approx": 0.04,
+   "line": 0
+  },
+  {
+   "w": "BITTE",
+   "t": 0.778,
+   "approx": 0.76,
+   "line": 1
+  },
+  {
+   "w": "RUF",
+   "t": 0.958,
+   "approx": 1.08,
+   "line": 1
+  },
+  {
+   "w": "MICH",
+   "t": 1.329,
+   "approx": 1.31,
+   "line": 2
+  },
+  {
+   "w": "AN!",
+   "t": 1.43,
+   "approx": 1.43,
+   "line": 2
+  },
+  {
+   "w": "WANN",
+   "t": 2.426,
+   "approx": 2.55,
+   "line": 3
+  },
+  {
+   "w": "WIRD’S",
+   "t": 3.001,
+   "approx": 2.92,
+   "line": 3
+  },
+  {
+   "w": "BEI",
+   "t": 3.181,
+   "approx": 3.12,
+   "line": 4
+  },
+  {
+   "w": "DIR",
+   "t": 3.281,
+   "approx": 3.18,
+   "line": 4
+  },
+  {
+   "w": "FUNKEN?",
+   "t": 3.396,
+   "approx": 3.38,
+   "line": 5
+  },
+  {
+   "w": "ZWISCHEN",
+   "t": 8.179,
+   "approx": 8.3,
+   "line": 6
+  },
+  {
+   "w": "UNS",
+   "t": 8.818,
+   "approx": 8.94,
+   "line": 6
+  },
+  {
+   "w": "SIND",
+   "t": 9.108,
+   "approx": 9.16,
+   "line": 7
+  },
+  {
+   "w": "KEINE",
+   "t": 9.445,
+   "approx": 9.34,
+   "line": 7
+  },
+  {
+   "w": "ZEITZONEN",
+   "t": 9.545,
+   "approx": 9.5,
+   "line": 8
+  },
+  {
+   "w": "TELEFON-",
+   "t": 12.098,
+   "approx": 12.08,
+   "line": 9
+  },
+  {
+   "w": "LEITUNG",
+   "t": 12.533,
+   "approx": 12.5,
+   "line": 10
+  },
+  {
+   "w": "RUF",
+   "t": 13.311,
+   "approx": 13.4,
+   "line": 11
+  },
+  {
+   "w": "MICH",
+   "t": 13.909,
+   "approx": 13.9,
+   "line": 11
+  },
+  {
+   "w": "MAL",
+   "t": 14.042,
+   "approx": 14.04,
+   "line": 12
+  },
+  {
+   "w": "AN",
+   "t": 14.205,
+   "approx": 14.24,
+   "line": 12
+  },
+  {
+   "w": "NOKIA",
+   "t": 14.646,
+   "approx": 14.64,
+   "line": 13
+  },
+  {
+   "w": "RUF",
+   "t": 16.405,
+   "approx": 16.36,
+   "line": 14
+  },
+  {
+   "w": "MICH",
+   "t": 16.898,
+   "approx": 16.82,
+   "line": 14
+  },
+  {
+   "w": "MAL",
+   "t": 16.998,
+   "approx": 16.9,
+   "line": 15
+  },
+  {
+   "w": "AN",
+   "t": 17.098,
+   "approx": 17.08,
+   "line": 15
+  },
+  {
+   "w": "NOKIA",
+   "t": 17.467,
+   "approx": 17.44,
+   "line": 16
+  },
+  {
+   "w": "RUF",
+   "t": 20.712,
+   "approx": 20.6,
+   "line": 17
+  },
+  {
+   "w": "MICH",
+   "t": 20.991,
+   "approx": 20.98,
+   "line": 17
+  },
+  {
+   "w": "MAL",
+   "t": 21.148,
+   "approx": 21.14,
+   "line": 18
+  },
+  {
+   "w": "AN",
+   "t": 21.281,
+   "approx": 21.32,
+   "line": 18
+  },
+  {
+   "w": "NOKIA",
+   "t": 21.74,
+   "approx": 21.76,
+   "line": 19
+  },
+  {
+   "w": "RUF",
+   "t": 23.371,
+   "approx": 23.36,
+   "line": 20
+  },
+  {
+   "w": "MICH",
+   "t": 23.615,
+   "approx": 23.74,
+   "line": 20
+  },
+  {
+   "w": "MAL",
+   "t": 23.969,
+   "approx": 23.98,
+   "line": 21
+  },
+  {
+   "w": "AN",
+   "t": 24.102,
+   "approx": 24.14,
+   "line": 21
+  },
+  {
+   "w": "NOKIA",
+   "t": 24.561,
+   "approx": 24.54,
+   "line": 22
+  },
+  {
+   "w": "JULIA,",
+   "t": 25.466,
+   "approx": 25.45,
+   "line": 23
+  },
+  {
+   "w": "BITTE",
+   "t": 26.186,
+   "approx": 26.17,
+   "line": 24
+  },
+  {
+   "w": "RUF",
+   "t": 26.372,
+   "approx": 26.49,
+   "line": 24
+  },
+  {
+   "w": "MICH",
+   "t": 26.738,
+   "approx": 26.72,
+   "line": 25
+  },
+  {
+   "w": "AN!",
+   "t": 26.85,
+   "approx": 26.85,
+   "line": 25
+  },
+  {
+   "w": "RUF",
+   "t": 29.193,
+   "approx": 29.2,
+   "line": 26
+  },
+  {
+   "w": "MICH",
+   "t": 29.46,
+   "approx": 29.45,
+   "line": 26
+  },
+  {
+   "w": "MAL",
+   "t": 29.617,
+   "approx": 29.55,
+   "line": 27
+  },
+  {
+   "w": "AN",
+   "t": 29.751,
+   "approx": 29.68,
+   "line": 27
+  }
+ ]
+}
