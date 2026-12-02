@@ -1,0 +1,17 @@
+{
+ "source": "the-other-side/board/template.html (storyboard pages) – no website; the film's world is its storyboard",
+ "colors": {
+  "ground": "#0d1113",
+  "black": "#050607",
+  "ink": "#e8e4dc",
+  "muted": "#a4acaf",
+  "accent": "#c4543f",
+  "sepia": "#7a6a52",
+  "sign_yellow": "#f2c200"
+ },
+ "fonts": {
+  "display": "Cormorant Garamond (roman 600 for titles, italic 500 for dialogue) – fonts/display*.woff2, OFL",
+  "ui": "Inter Medium – fonts/ui.otf"
+ },
+ "rules": "One accent (oxblood #c4543f) marks the other side: doubles, the lag. The sign yellow appears only on the Ziesar Ortsschild, as in the storyboard."
+}
