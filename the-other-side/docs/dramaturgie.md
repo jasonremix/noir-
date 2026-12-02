@@ -1,7 +1,7 @@
 # The Other Side – dramaturgische Durchsicht
 
 Grundlage: `storyboard.md` (33 Szenen, 138 min). Alle Vorschläge sind Angebote; die Fassung des Storyboards
-bleibt unverändert, bis du entscheidest.
+bleibt unverändert. Umgesetzt sind sie in `storyboard-fassung-2.md`.
 
 **Kurzfazit.** Das Konzept trägt: starke Klammer (Prolog ↔ Ende über „Du weißt doch, wer ich bin.“ und das
 dreimalige Klopfen), ein klares Bildmotiv (Spiegel, Rückspiegel, Fotos) und eine Hauptfigur, deren Blick wir

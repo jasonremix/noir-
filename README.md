@@ -9,8 +9,10 @@ Konzept für einen psychologischen Horrorfilm (ca. 138 min, Schauplatz Ziesar, B
 | `the-other-side/docs/storyboard.md` | Das Storyboard selbst, unverändert. Quelle für alles andere |
 | `the-other-side/docs/dramaturgie.md` | Dramaturgische Durchsicht: fünf Baustellen, Regeln des Wesens, Setup und Payoff, Prüfung gegen die eigenen Vorgaben, Vorschlag für Stammbaum und Figuren, Timing v2 |
 | `the-other-side/index.html` | Visuelles Storyboard: Zeitstrahl mit Akten, Szenen und Motiven (v1 und Vorschlag v2 umschaltbar), zu jeder Szene ein schematisches Schlüsselbild mit Einstellung, Kamera, Licht und Ton |
+| `the-other-side/docs/storyboard-fassung-2.md` | Fassung 2: die Vorschläge der Durchsicht umgesetzt, mit Änderungsliste und offenen Entscheidungen am Ende |
+| `the-other-side/fassung-2.html` | Visuelles Storyboard von Fassung 2, Zeitstrahl umschaltbar zwischen der Lage in Fassung 1 und Fassung 2 |
 
-Nach Änderungen am Storyboard oder an `the-other-side/board/keyframes.json` neu bauen:
+Nach Änderungen an einer der beiden Fassungen oder an `the-other-side/board/keyframes.json` neu bauen:
 `python3 the-other-side/board/build.py`. Das Skript prüft dabei, dass die Zeiten lückenlos sind und jede Szene ein
 Schlüsselbild hat.
 

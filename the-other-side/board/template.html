@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Other Side Storyboard</title>
+<title>{{TITLE}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -88,6 +88,7 @@ figcaption{font-size:15px;margin:12px 0 10px}
 .note{background:var(--panel);border-radius:6px;padding:12px 14px;margin:16px 0 0;font-size:15px}
 .note b{font-weight:600}
 .note span{color:var(--mut);white-space:nowrap}
+.note.neu{background:color-mix(in srgb,var(--acc) 14%,var(--panel))}
 #durchsicht{border-top:1px solid var(--line);background:var(--band);margin-top:48px}
 .lede{color:var(--mut);margin:10px 0 20px;max-width:70ch}
 .ds{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 56px;margin-top:24px}
@@ -209,7 +210,7 @@ footer p{max-width:80ch;margin:0 0 6px}
   <div class="wrap">
     <div>
       <h1>The Other Side</h1>
-      <p class="sub">Die andere Seite. Storyboard in 33 Szenen</p>
+      <p class="sub">{{SUB}}</p>
     </div>
 {{META}}
   </div>
@@ -220,13 +221,13 @@ footer p{max-width:80ch;margin:0 0 6px}
     <div class="tlhead">
       <h2 id="tl-h">138 Minuten, 33 Szenen</h2>
       <div class="seg" role="group" aria-label="Fassung">
-        <button type="button" id="btn-v1" data-v="v1" aria-pressed="true">Storyboard v1</button>
-        <button type="button" id="btn-v2" data-v="v2" aria-pressed="false">Vorschlag v2</button>
+        <button type="button" id="btn-v1" data-v="v1" aria-pressed="true">{{BTN1}}</button>
+        <button type="button" id="btn-v2" data-v="v2" aria-pressed="false">{{BTN2}}</button>
       </div>
     </div>
     <div class="kpi" id="kpi" aria-live="polite"></div>
     <div class="tl" id="tl"></div>
-    <p class="legend">Gestrichelt: Mitte des Films (69:00) und Beginn des letzten Drittels (92:00). Ein Punkt markiert eine Szene, in der das Motiv vorkommt. Ein Klick auf Szene oder Punkt springt zum Storyboard. „Vorschlag v2“ zeigt das umgebaute Timing aus der Durchsicht: Akt I kürzer, Akt V länger, Szene 30 nach Szene 31.</p>
+    <p class="legend">{{LEGEND}}</p>
   </div>
 </section>
 
@@ -244,8 +245,7 @@ footer p{max-width:80ch;margin:0 0 6px}
 
 <footer class="band">
   <div class="wrap">
-    <p>Der Szenentext steht unverändert so im Storyboard (the-other-side/docs/storyboard.md). Schlüsselbilder, Kamera, Licht, Ton, Motive, Hinweise und das Timing v2 sind Vorschläge aus der dramaturgischen Durchsicht (the-other-side/docs/dramaturgie.md).</p>
-    <p>Die Schlüsselbilder sind schematisch: Sie zeigen Einstellungsgröße und Bildaufbau, keine fertige Illustration. Gestrichelte rote Figuren sind Doppelgänger.</p>
+{{FOOTER}}
   </div>
 </footer>
 
@@ -309,8 +309,8 @@ const scEls=D.scenes.map(s=>{const e=mk('clip sc',`#sz-${s.n}`,s.n,`Szene ${s.n}
 const dots=[];D.scenes.forEach(s=>s.motive.forEach(k=>{const e=mk('dot',`#sz-${s.n}`,null,`${lbl[k]} in Szene ${s.n}: ${s.title}`,$('#t-'+k));e.dataset.n=s.n;dots.push([e,s])}));
 $('#ov').innerHTML=`<i style="left:${pct(69)}%"></i><i style="left:${pct(92)}%"></i>`;
 $('#mk').innerHTML=`<span style="left:${pct(69)}%">Mitte</span><span style="left:${pct(92)}%">letztes Drittel</span>`;
-let V='v1';
-try{const s=localStorage.getItem('tos-version');if(s==='v1'||s==='v2')V=s}catch(e){}
+let V=D.start;
+try{const s=localStorage.getItem(D.key);if(s==='v1'||s==='v2')V=s}catch(e){}
 const place=(el,[a,b])=>{el.style.left=`calc(${pct(a)}% + 1px)`;el.style.width=`calc(${pct(b-a)}% - 2px)`};
 function labels(){const tw=$('#t-sc').clientWidth;D.scenes.forEach((s,i)=>{const[a,b]=s[V];scEls[i].classList.toggle('tiny',tw*(b-a)/T<(s.n<10?15:21))});D.acts.forEach((a,i)=>{const[x,y]=a[V];actEls[i].classList.toggle('tiny',tw*(y-x)/T<50)})}
 function setV(v){V=v;
@@ -319,10 +319,10 @@ function setV(v){V=v;
  dots.forEach(([e,s])=>{const[a,b]=s[v];e.style.left=pct((a+b)/2)+'%'});
  const s10=D.scenes[9][v][0],s26=D.scenes[25][v][0],a5=D.acts[5][v];
  $('#kpi').innerHTML=`<div><b>${pad(s10)}</b><span>Erstes Ereignis im Haus (Sz. 10)</span></div><div><b>${a5[1]-a5[0]} min</b><span>Länge von Akt V, dem Finale</span></div><div><b>${pad(s26)}</b><span>Das Wesen wird erklärt (Sz. 26)</span></div>`;
- document.querySelectorAll('.when[data-n]').forEach(e=>{const s=D.scenes[+e.dataset.n-1],[a,b]=s[v];e.textContent=(v==='v2'?'v2: ':'')+pad(a)+'–'+pad(b)});
+ document.querySelectorAll('.when[data-n]').forEach(e=>{const s=D.scenes[+e.dataset.n-1],[a,b]=s[v];e.textContent=(D.pre[v]||'')+pad(a)+'–'+pad(b)});
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
  labels();
- try{localStorage.setItem('tos-version',v)}catch(e){}}
+ try{localStorage.setItem(D.key,v)}catch(e){}}
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.v)));
 function axis(){const tw=$('#ax').clientWidth,step=tw<420?30:15;let s='';for(let m=0;m<=T;m+=step){const p=pct(m),tr=m===0?'translateX(0)':p>95?'translateX(-100%)':'translateX(-50%)';s+=`<span style="left:${p}%;transform:${tr}">${m}</span>`}$('#ax').innerHTML=s;labels()}
 const ro=new ResizeObserver(axis);ro.observe(tl);

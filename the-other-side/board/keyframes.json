@@ -1375,5 +1375,254 @@
    "label": "Akt V",
    "title": "Die andere Seite"
   }
+ ],
+ "fassung2": [
+  {
+   "n": 1,
+   "von": 1,
+   "neu": "Dreimal Klopfen schon 1945. Johann öffnet die Tür selbst (Regel 2). Johann Müller statt Miller."
+  },
+  {
+   "n": 2,
+   "von": 2,
+   "neu": "Die Drehung in einer Einstellung, ohne Schnitt."
+  },
+  {
+   "n": 3,
+   "von": 3,
+   "neu": "Offen, wer den letzten Satz spricht."
+  },
+  {
+   "n": 4,
+   "von": 4,
+   "neu": "Ethans Satz „Ihr würdet doch nicht mal merken …“ und das Ritual „Bleibst du?“ – „Bis der Mond umfällt.“"
+  },
+  {
+   "n": 5,
+   "von": 5,
+   "neu": "Die Verzögerung als Signatur: Das Spiegelbild kommt ein paar Frames zu spät, das Triebwerk verstummt."
+  },
+  {
+   "n": 6,
+   "von": 6,
+   "neu": "Auf zwei Minuten verdichtet. Neu: „Hier darfst du nicht fahren.“"
+  },
+  {
+   "n": 7,
+   "von": 7,
+   "neu": "Das Haus am Straßenrand bekommt ein rotes Tor, damit man es in Sz. 30 wiedererkennt."
+  },
+  {
+   "n": 8,
+   "von": 8,
+   "neu": "Elizabeth macht ein Sofortbild der Familie. In der Scheune steht ihr alter Wagen.",
+   "over": {
+    "bild": "Die Villa in der blauen Stunde. Elizabeth hebt eine Sofortbildkamera, die Familie steht vor dem Haus."
+   }
+  },
+  {
+   "n": 9,
+   "von": 9,
+   "neu": "Ethan verbindet Johann mit Uropa John."
+  },
+  {
+   "n": 10,
+   "von": 10,
+   "neu": ""
+  },
+  {
+   "n": 11,
+   "von": 11,
+   "neu": "Ethan und Noah sagen ihren Satz vor der Kellertür. Elizabeth wacht im Flur."
+  },
+  {
+   "n": 12,
+   "von": 12,
+   "neu": "Elizabeth weicht aus: „Alte Frauen schlafen schlecht.“"
+  },
+  {
+   "n": 13,
+   "von": 13,
+   "neu": ""
+  },
+  {
+   "n": 14,
+   "von": 14,
+   "neu": "Die eigene Stimme kommt einen Hauch zu spät."
+  },
+  {
+   "n": 15,
+   "von": 15,
+   "neu": ""
+  },
+  {
+   "n": 16,
+   "von": 16,
+   "neu": "Der Dorfbewohner heißt Albrecht Krüger und hat 1945 zwei Johanns gesehen."
+  },
+  {
+   "n": 17,
+   "von": 17,
+   "neu": "„Vermisst seit April 1945“ und ein Brief von John Miller aus Amerika, 1947."
+  },
+  {
+   "n": 18,
+   "von": 18,
+   "neu": "Noah hat die Kellertür geöffnet, er wurde darum gebeten."
+  },
+  {
+   "n": 19,
+   "von": 19,
+   "neu": "Daniel geht in den Keller statt zu Besorgungen. Danach ist er der wärmste Vater, den die Familie je hatte."
+  },
+  {
+   "n": 20,
+   "von": 20,
+   "neu": "„Seit vierzig Jahren.“ Elizabeth hat gewacht."
+  },
+  {
+   "n": 21,
+   "von": 21,
+   "neu": "Das Sofortbild aus Sz. 8 hängt an der Wand, mit einem zweiten Ethan im Fenster."
+  },
+  {
+   "n": 22,
+   "von": 22,
+   "neu": "Bewegungsfolge geklärt. Die echte Sarah hat nicht gerufen."
+  },
+  {
+   "n": 23,
+   "von": 23,
+   "neu": ""
+  },
+  {
+   "n": 24,
+   "von": 24,
+   "neu": "Der Dorfbewohner hat jetzt einen Namen."
+  },
+  {
+   "n": 25,
+   "von": 25,
+   "neu": "Endet wie Sz. 2: Das Licht flackert, beide Noahs sind weg.",
+   "over": {
+    "bild": "Zwei identische Noahs nebeneinander. Gleich flackert das Licht, und beide sind weg."
+   }
+  },
+  {
+   "n": 26,
+   "von": 26,
+   "neu": "Die drei Regeln, ausgesprochen. Elizabeth gibt Ethan den Wagenschlüssel."
+  },
+  {
+   "n": 27,
+   "von": 27,
+   "neu": ""
+  },
+  {
+   "n": 28,
+   "von": 28,
+   "neu": "Der falsche Daniel fährt mit Sarah davon. Ethan findet den echten Daniel hinter dem Spiegel.",
+   "over": {
+    "ort": "Keller, vor dem Spiegel",
+    "bild": "Hinter dem Spiegel steht der echte Daniel. Ethan legt die Hand an das Glas und muss ihn zurücklassen.",
+    "kamera": "Ethan vorn von hinten, Daniel im Spiegel; die Handkamera kommt zur Ruhe",
+    "licht": "Taschenlampe, kaltes Licht hinter dem Glas",
+    "ton": "Daniels Uhr tickt, sonst Stille",
+    "frame": [
+     {
+      "t": "photos"
+     },
+     {
+      "t": "mirror",
+      "x": 0.6,
+      "w": 0.28,
+      "h": 0.82
+     },
+     {
+      "t": "fig",
+      "s": "HT",
+      "x": 0.6,
+      "k": 0.64,
+      "fy": 0.86,
+      "cl": 1
+     },
+     {
+      "t": "fig",
+      "s": "HN",
+      "x": 0.26,
+      "f": 1
+     }
+    ],
+    "motive": [
+     "stimme",
+     "keller",
+     "spiegel",
+     "zeit"
+    ]
+   }
+  },
+  {
+   "n": 29,
+   "von": 29,
+   "neu": "Der Satz aus Sz. 4. Offen, ob dieser Noah echt ist."
+  },
+  {
+   "n": 30,
+   "von": 31,
+   "neu": "War Sz. 31. Ethan fährt Elizabeths Wagen, das Haus mit dem roten Tor kündigt die Schleife an."
+  },
+  {
+   "n": 31,
+   "von": 30,
+   "neu": "War Sz. 30. Elizabeth sieht die Scheinwerfer zurückkommen und bleibt bewusst."
+  },
+  {
+   "n": 32,
+   "von": 32,
+   "neu": "Ethan erinnert sich an Sz. 11. Das Spiegelbild ist pünktlich."
+  },
+  {
+   "n": 33,
+   "von": 33,
+   "neu": "Sarah und der falsche Daniel lachen in der Küche. Die Kamera bleibt hinter Ethan.",
+   "over": {
+    "bild": "Ethan von hinten im Sessel, vor ihm der dunkle Flur. Aus der Küche das Lachen von Sarah und Daniel.",
+    "ton": "Lachen aus der Küche, zwei Noah-Stimmen aus dem Flur, Ethans Stimme, Schwarz, dreimal Klopfen"
+   }
+  }
+ ],
+ "vorgaben_stand_f2": [
+  [
+   "umgesetzt",
+   "Dazu ein Thema: „Ihr würdet doch nicht mal merken …“ (Sz. 4), eingelöst in Sz. 22 und 33."
+  ],
+  [
+   "umgesetzt",
+   "Sz. 11, 18, 25, 29, 32, 33. Er öffnet die Tür (Sz. 18)."
+  ],
+  [
+   "umgesetzt",
+   "Sie wacht nachts im Flur (Sz. 11), gibt Ethan den Schlüssel (Sz. 26) und bleibt (Sz. 31)."
+  ],
+  [
+   "umgesetzt",
+   "Sz. 20 (75:00) deutet an, Sz. 26 (104:00) erklärt die drei Regeln, nach Beginn des letzten Drittels (92:00)."
+  ],
+  [
+   "umgesetzt",
+   "Die zweite Sarah ist geduldiger (Sz. 22), der falsche Daniel der wärmere Vater (Sz. 19)."
+  ],
+  [
+   "umgesetzt",
+   "Elizabeth, Daniel, der Kindheitssatz (Sz. 11, 29, 32)."
+  ],
+  [
+   "umgesetzt",
+   "Eltern, Anruf und Uhr sind beantwortet. Neu offen: Wer sitzt hinten? Stammen die Millers vom echten Johann ab?"
+  ],
+  [
+   "umgesetzt",
+   "Alle Familienfäden enden. Die Tür ist offen, Johann ist frei."
+  ]
  ]
 }
