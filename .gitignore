@@ -3,3 +3,17 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Magische Zeit (ZAEVEN Remix): the repo is public, so the source song, stems, renders and the lyric sheet stay local;
+# magische-zeit-hardstyle/README.md and magische-zeit-tiktok/tools/prep.py + align.py restore them
+magische-zeit-hardstyle/in/
+magische-zeit-hardstyle/work/
+magische-zeit-hardstyle/out/
+magische-zeit-hardstyle/**/*.wav
+magische-zeit-hardstyle/**/*.mp3
+magische-zeit-hardstyle/**/*.npy
+magische-zeit-hardstyle/__pycache__/
+magische-zeit-tiktok/audio/
+magische-zeit-tiktok/lyrics.json
+magische-zeit-tiktok/lipsync.json
+magische-zeit-tiktok/docs/lyrics.txt
+exports/

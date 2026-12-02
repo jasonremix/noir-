@@ -1,0 +1,5 @@
+{
+ "pulse_s": 0.379761,
+ "pulse0_s": 0.330,
+ "comment": "Original: 6/8 on a steady pulse of 157.994 BPM (drum-stem onsets 40-140 s, linear fit, residual 6 ms rms, no drift); bars of 6 pulses start at pulse0 + 6k*pulse (kick on pulse 0, snare/hat on pulse 3). Key G# minor. Chorus G#m - F# - Fm - E (one chord per bar); verse 1 G#m F# | E G#m/D# (per half bar)."
+}

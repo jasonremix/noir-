@@ -1,0 +1,216 @@
+"""Instruments for the winter hardstyle remix, all synthesized (no samples): hardstyle kick tuned to a root,
+supersaw (chords, lead), glockenspiel / music box, sleigh bells, church bell, choir pad, wind, ice shimmer, screech."""
+import numpy as np
+import pedalboard as pb
+from fxlib import SR, svf, zeros, to_stereo, fade, db, pbproc, env_exp
+
+_rng = np.random.default_rng(20261202)
+
+
+def mhz(m):
+    return 440.0 * 2 ** ((np.asarray(m, dtype=np.float64) - 69) / 12)
+
+
+def tv(n):
+    return np.arange(int(n)) / SR
+
+
+# ----------------------------------------------------------------------------- kick
+def hardkick(root_midi, length, drive=7.0, punch=1.0, seed=0):
+    """Euphoric hardstyle kick: click + pitched punch + distorted tail on the root (one beat long).
+
+    root_midi: the tail's fundamental (E1..D#2 window). The tail keeps a slight downward bend, its
+    low end stays clean (sine) while the mids carry the distortion, and a lowpass closes over the beat."""
+    rng = np.random.default_rng(1000 + seed)
+    n = int(length * SR)
+    t = tv(n)
+    f0 = float(mhz(root_midi))
+    # pitch: click (fast) -> punch (~ 220 Hz) -> tail (f0, slight bend down over the beat)
+    f = (f0 * (1.0 + 0.035 * np.exp(-t / 0.12)) * (1.0 - 0.025 * t / max(length, 1e-3))
+         + 2600 * np.exp(-t / 0.0021) + 260 * np.exp(-t / 0.024) * punch)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = np.sin(ph)
+    # amplitude: instant attack, punch bump, sustained tail, release at the end of the beat
+    rel = np.clip((length - t) / 0.035, 0, 1) ** 1.5
+    amp = (1 - np.exp(-t / 0.0003)) * (0.78 + 0.22 * np.exp(-t / 0.05)) * rel
+    body = s * amp
+    # distortion path: asymmetric drive -> mid band (the "hoo" of the tail)
+    d = np.tanh(drive * body + 0.35 * drive * body ** 2)
+    mids = svf(d, 95, "hp", poles=2)[:, 0]
+    mids = svf(mids, 9000 * np.exp(-t / 0.12) + 2600, "lp", q=0.9, poles=2)[:, 0]   # darker as the tail runs
+    formant = svf(d, 520, "bp", q=2.2, poles=2)[:, 0] * 0.55          # tonal growl
+    hard = np.sign(body) * np.abs(np.tanh(3 * drive * body)) ** 0.7
+    crunch = svf(hard, 1100.0, "hp", poles=2)[:, 0]
+    crunch = svf(crunch, 3400 + 2500 * np.exp(-t / 0.05), "lp", poles=2)[:, 0] * 0.22 * np.clip(t / 0.01, 0, 1)
+    sub = np.sin(ph) * amp * np.clip(t / 0.004, 0, 1)                 # clean low end
+    sub = svf(sub, 110, "lp", poles=2)[:, 0]
+    click = svf(rng.standard_normal(n), 2500, "hp", poles=2)[:, 0] * np.exp(-t / 0.0011) * 0.5
+    octave = np.tanh(2.5 * np.sin(2 * ph + 0.6) * amp) * np.clip(t / 0.006, 0, 1) * 0.42   # even harmonic: body of the tone
+    x = 0.95 * sub + 0.62 * mids + formant + 2.8 * crunch + octave + click
+    x = np.tanh(1.3 * x) / np.tanh(1.3)
+    x *= rel
+    x = fade(to_stereo(x), 0.0, 0.004)
+    return x / (np.abs(x).max() + 1e-9)
+
+
+# ----------------------------------------------------------------------------- saws
+def supersaw(freq, n, voices=7, detune=0.16, seed=0):
+    """Supersaw from a per-sample frequency curve (Hz): stereo spread, random phases (seeded)."""
+    rng = np.random.default_rng(seed)
+    out = zeros(n)
+    freq = np.broadcast_to(np.asarray(freq, dtype=np.float64), (int(n),))
+    for v in range(voices):
+        d = (v - (voices - 1) / 2) / ((voices - 1) / 2) * detune
+        ph = (np.cumsum(freq * 2 ** (d / 12) / SR) + rng.uniform()) % 1.0
+        s = 2 * ph - 1
+        pan = v / (voices - 1)
+        out[:, 0] += s * (1 - 0.75 * pan)
+        out[:, 1] += s * (0.25 + 0.75 * pan)
+    return out / voices
+
+
+def saw_chord(notes, length, voices=7, detune=0.17, attack=0.004, release=0.03, seed=0):
+    n = int(length * SR)
+    x = zeros(n)
+    for j, m in enumerate(notes):
+        x += supersaw(mhz(m), n, voices, detune, seed=seed * 31 + j)
+    return fade(x / len(notes), attack, release)
+
+
+def pluck_chord(notes, length, cutoff=5200, decay=0.16, seed=0):
+    n = int(length * SR)
+    t = tv(n)
+    x = zeros(n)
+    for j, m in enumerate(notes):
+        x += supersaw(mhz(m), n, 5, 0.12, seed=seed * 17 + j)
+    fc = 300 + cutoff * np.exp(-t / decay)
+    x = svf(x, fc, "lp", q=1.1, poles=2) * np.exp(-t / (decay * 2.2))[:, None]
+    return fade(x / len(notes), 0.001, 0.02)
+
+
+# ----------------------------------------------------------------------------- winter colours
+def bell(m, dur=1.4, bright=1.0, decay=0.6):
+    """Glockenspiel / music box: FM tine + inharmonic bar partials (mono)."""
+    n = int(dur * SR)
+    t = tv(n)
+    f = float(mhz(m))
+    mod = bright * 1.8 * np.exp(-t / 0.08) * np.sin(2 * np.pi * f * 3.5 * t)
+    x = np.sin(2 * np.pi * f * t + mod) * np.exp(-t / decay)
+    x += 0.32 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t / 0.14)
+    x += 0.14 * np.sin(2 * np.pi * f * 5.40 * t) * np.exp(-t / 0.05)
+    x += 0.06 * np.sin(2 * np.pi * f * 8.93 * t) * np.exp(-t / 0.03)
+    return x * (1 - np.exp(-t / 0.0005)) * np.clip((dur - t) / 0.05, 0, 1)
+
+
+def music_box(m, dur=1.8):
+    """Softer, longer comb tine (pure partials + a little detune)."""
+    n = int(dur * SR)
+    t = tv(n)
+    f = float(mhz(m))
+    x = np.sin(2 * np.pi * f * t) * np.exp(-t / 0.9)
+    x += 0.4 * np.sin(2 * np.pi * f * 1.003 * 2 * t) * np.exp(-t / 0.35)
+    x += 0.12 * np.sin(2 * np.pi * f * 4.2 * t) * np.exp(-t / 0.06)
+    return x * (1 - np.exp(-t / 0.0008)) * np.clip((dur - t) / 0.06, 0, 1)
+
+
+def sleigh(accent=1.0, dur=0.28, k=14, seed=0):
+    """Sleigh bells: a cluster of tiny jingles + a noise shake (stereo)."""
+    rng = np.random.default_rng(5000 + seed)
+    n = int(dur * SR)
+    t = tv(n)
+    x = zeros(n)
+    for _ in range(k):
+        t0 = abs(rng.normal(0, 0.009))
+        f = rng.uniform(4200, 10500)
+        m = t >= t0
+        tt = t[m] - t0
+        s = np.sin(2 * np.pi * f * tt + rng.uniform(0, 6)) * np.exp(-tt / rng.uniform(0.02, 0.08)) * rng.uniform(0.3, 1)
+        p = rng.uniform(0.15, 0.85)
+        x[m, 0] += s * (1 - p)
+        x[m, 1] += s * p
+    nz = svf(_rng.standard_normal((n, 2)), 6500, "hp", poles=2) * np.exp(-t / 0.02)[:, None] * 0.35
+    return (x / np.sqrt(k) + nz) * accent
+
+
+def church_bell(m, dur=6.0, seed=0):
+    """Tuned church bell: hum, prime, minor third, fifth, nominal + upper partials, long decays (stereo)."""
+    rng = np.random.default_rng(7000 + seed)
+    n = int(dur * SR)
+    t = tv(n)
+    f = float(mhz(m))
+    parts = [(0.5, 0.3, 4.5), (1.0, 0.9, 3.2), (1.2, 0.6, 2.4), (1.5, 0.35, 1.8), (2.0, 0.75, 2.0),
+             (2.5, 0.25, 1.1), (2.67, 0.2, 0.9), (3.0, 0.22, 0.8), (4.2, 0.14, 0.5), (5.4, 0.08, 0.3)]
+    x = zeros(n)
+    for r, a, d in parts:
+        beat = rng.uniform(0.4, 1.6)                       # slow beating of the split partials
+        ph = rng.uniform(0, 2 * np.pi, 2)
+        x[:, 0] += a * np.sin(2 * np.pi * f * r * t + ph[0]) * np.exp(-t / d) * (1 + 0.15 * np.sin(2 * np.pi * beat * t))
+        x[:, 1] += a * np.sin(2 * np.pi * f * r * 1.0007 * t + ph[1]) * np.exp(-t / d) * (1 + 0.15 * np.cos(2 * np.pi * beat * t))
+    strike = svf(rng.standard_normal((n, 2)), 1800, "bp", q=0.8, poles=2) * np.exp(-t / 0.012)[:, None] * 0.6
+    x = (x + strike) * (1 - np.exp(-t / 0.002))[:, None]
+    return x / (np.abs(x).max() + 1e-9)
+
+
+FORMANTS_A = [(800, 1.0, 6), (1150, 0.6, 7), (2900, 0.25, 9), (3900, 0.12, 10)]
+FORMANTS_O = [(450, 1.0, 6), (800, 0.45, 7), (2830, 0.12, 9)]
+
+
+def choir(notes, length, vowel="a", attack=0.35, release=0.6, seed=0):
+    """Choir pad: vibrato saw ensemble through vowel formants (stereo)."""
+    n = int(length * SR)
+    t = tv(n)
+    src = zeros(n)
+    for j, m in enumerate(notes):
+        for v in range(4):
+            vib = 1 + 0.006 * np.sin(2 * np.pi * (4.6 + 0.37 * v + 0.2 * j) * t + v * 1.7)
+            src += supersaw(mhz(m) * vib * 2 ** ((v - 1.5) * 0.08 / 12), n, 3, 0.05, seed=seed * 101 + j * 7 + v)
+    src /= len(notes) * 2
+    out = zeros(n)
+    for fc, g, q in (FORMANTS_A if vowel == "a" else FORMANTS_O):
+        out += g * svf(src, fc, "bp", q=q, poles=2)
+    out = svf(out, 120, "hp", poles=2)
+    return fade(out / (np.abs(out).max() + 1e-9), attack, release)
+
+
+def wind(length, seed=0, lo=250, hi=1400):
+    """Winter wind: two band-passed noise layers with slow seeded gusts (stereo)."""
+    rng = np.random.default_rng(9000 + seed)
+    n = int(length * SR)
+    t = tv(n)
+    gust = np.zeros(n)
+    for k in range(4):
+        gust += np.sin(2 * np.pi * rng.uniform(0.05, 0.23) * t + rng.uniform(0, 6)) / (k + 1)
+    gust = (gust - gust.min()) / (gust.max() - gust.min() + 1e-9)
+    fc = lo * (hi / lo) ** gust
+    x = svf(rng.standard_normal((n, 2)), fc, "bp", q=3.5, poles=2)
+    x += 0.5 * svf(rng.standard_normal((n, 2)), fc * 2.7, "bp", q=6.0, poles=2)
+    x *= (0.35 + 0.65 * gust)[:, None]
+    return x / (np.abs(x).max() + 1e-9)
+
+
+def ice_shimmer(length, notes, seed=0, g0=-30, g1=-8):
+    """Rising cloud of tiny high bells (ice crystals) - a winter riser."""
+    rng = np.random.default_rng(11000 + seed)
+    n = int(length * SR)
+    x = zeros(n)
+    k = int(length * 26)
+    for i in range(k):
+        p = (i / k) ** 0.6
+        a = int(p * (n - 1))
+        m = rng.choice(notes) + 12 * rng.integers(1, 3)
+        b = bell(m, 0.5, 0.6, 0.15)
+        pan = rng.uniform(0.1, 0.9)
+        L = min(len(b), n - a)
+        x[a:a + L, 0] += b[:L] * (1 - pan)
+        x[a:a + L, 1] += b[:L] * pan
+    x /= np.abs(x).max() + 1e-9
+    return x * db(np.linspace(g0, g1, n))[:, None]
+
+
+def screech(midi_curve, n, seed=0):
+    """Frosty screech: hard-synced, distorted saw stack with a vowel-ish band (for the lead drop)."""
+    f = mhz(midi_curve)
+    x = supersaw(f, n, 5, 0.25, seed=seed) + 0.6 * supersaw(f * 2.01, n, 3, 0.3, seed=seed + 1)
+    x = pbproc(x, pb.Pedalboard([pb.Distortion(drive_db=22), pb.HighpassFilter(500)]))
+    x = svf(x, 2600, "bp", q=1.6, poles=2) * 1.5 + svf(x, 6000, "lp", poles=2) * 0.4
+    return x / (np.abs(x).max() + 1e-9)
