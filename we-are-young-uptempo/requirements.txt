@@ -1,0 +1,10 @@
+numpy
+scipy
+soundfile
+soxr
+librosa
+numba
+pedalboard
+matplotlib
+torch          # CPU build is enough: pip install torch --index-url https://download.pytorch.org/whl/cpu
+demucs

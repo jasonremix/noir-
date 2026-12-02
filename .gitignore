@@ -3,3 +3,8 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+
+# We Are Young (ZAEVEN Remix): the supplied original, its stems and every render with the original
+# vocal stay local (third-party recording); finished files are delivered, not committed
+exports/
+we-are-young-tiktok/audio/*.wav
