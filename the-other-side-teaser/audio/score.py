@@ -172,7 +172,31 @@ def low_bell(f=146.83, length=4.0):
     t = tvec(n)
     x = sum(g * np.sin(2 * np.pi * f * r * t) * np.exp(-t / tau)
             for r, g, tau in ((1, 1, 2.2), (2.01, 0.35, 1.2), (3.02, 0.12, 0.6)))
-    return x * (1 - np.exp(-t / 0.006))
+    strike = filt(rng.standard_normal(n), "bandpass", [1500, 6000]) * np.exp(-t / 0.004) * 0.6
+    return (x + strike) * (1 - np.exp(-t / 0.002))
+
+
+def creak(length=0.55, f0=210, f1=150):
+    """A floorboard under weight: a stick-slip buzz, pitch sagging."""
+    n = int(length * SR)
+    t = tvec(n)
+    p = np.linspace(0, 1, n)
+    f = f0 + (f1 - f0) * p
+    rate = 38 + 20 * np.sin(2 * np.pi * 3 * t)
+    pulses = (np.sin(2 * np.pi * np.cumsum(rate) / SR) > 0.9).astype(float)
+    x = filt(pulses * rng.standard_normal(n), "bandpass", [300, 1800])
+    x += np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.4 * pulses
+    return x * np.sin(np.pi * p) ** 0.6 * 0.8
+
+
+def buzz(length=0.6):
+    """A phone vibrating on wood: 170 Hz rattle in bursts."""
+    n = int(length * SR)
+    t = tvec(n)
+    gate = ((t % 0.17) < 0.12).astype(float)
+    gate = np.convolve(gate, np.ones(200) / 200, mode="same")
+    x = np.sign(np.sin(2 * np.pi * 170 * t)) * 0.5 + np.sin(2 * np.pi * 340 * t) * 0.3
+    return filt(x, "lowpass", 1400) * gate
 
 
 def guide_click():
@@ -224,7 +248,9 @@ def main():
     fx.add(breath(0.8), 0, 0.25, at=T(20.4))
     fx.add(reverse_swell(T(1.5)), 0, 0.35, at=T(22) - T(1.5))
     fx.add(boom(), 22, 1.0)
-    fx.add(low_bell(), 25, 0.3)                               # "Bald."
+    fx.add(low_bell(), 25, 0.6)                               # "Bald."
+    fx.add(creak(), 12.5, 0.35, pan=-0.2)                     # the head tilt
+    fx.add(buzz(0.62), 18, 0.3, pan=0.1)                      # the phone
 
     # guide click on every beat for the grid measurement (not in the mix)
     for b in range(N_BEATS + 1):

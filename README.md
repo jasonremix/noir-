@@ -16,6 +16,14 @@ Nach Änderungen an einer der beiden Fassungen oder an `the-other-side/board/key
 `python3 the-other-side/board/build.py`. Das Skript prüft dabei, dass die Zeiten lückenlos sind und jede Szene ein
 Schlüsselbild hat.
 
+### TikTok-Teaser (20 s, 9:16)
+
+`exports/TheOtherSide_Teaser_TikTok_9x16.mp4` (1080 × 1920, 60 fps, −14 LUFS) und das Cover
+`exports/TheOtherSide_Teaser_Cover_9x16.png`. Der Film ist Code (`the-other-side-teaser/film.js`), gebaut mit dem
+motion-reel-Workflow: eigene Klangspur in `audio/score.py` (90 BPM, Raster in `beats.json`), Shotlist,
+Stilleitfaden und drei Kritik-Runden in `the-other-side-teaser/docs/`. Keine Stimme, Dialog als Untertitel,
+Endkarte „Bald.“, kein Credit.
+
 ## Heldenzeit (Jason Remix) – Uptempo · Release-Teaser
 
 15-Sekunden-Motion-Graphic zur Ankündigung von „Heldenzeit (Jason Remix) – Uptempo“ von WELLLO × Jason Remix

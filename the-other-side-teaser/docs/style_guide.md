@@ -14,8 +14,9 @@ Klopfer auf Achteln.
   (kurzer Shake, schnell gedämpft).
 - Untertitel: wortweise aus einer Grundlinien-Maske, `SPRING.gentle`; sie verschwinden nicht durch Ausblenden,
   sondern werden von der nächsten Zeile ersetzt (harter Wechsel auf dem Beat).
-- Signatur: **die Verzögerung.** Was zur anderen Seite gehört, kommt 8 Frames zu spät: das Spiegelbild, die rote
-  Kopie der letzten Zeile, die rote Kopie des Titels. Im Ton genauso (Glaston-Echo +8 Frames).
+- Signatur: **die Verzögerung.** Was zur anderen Seite gehört, kommt zu spät: die rote Kopie der letzten Zeile
+  und des Titels um 8 Frames, das Spiegelbild um einen halben Beat (sonst auf dem Telefon nicht lesbar). Im Ton
+  genauso (Glaston-Echo +8 Frames).
 
 ## Komposition
 9:16, Zentralperspektive für Flur und Spiegel, Motiv in der Bildmitte, Untertitel im unteren Drittel über der
