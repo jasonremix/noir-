@@ -1,0 +1,8 @@
+# source audio, stems and renders stay out of the repo (the master is unreleased)
+in/
+work/
+out/
+*.wav
+*.mp3
+*.npy
+__pycache__/

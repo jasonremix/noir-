@@ -16,3 +16,8 @@ Der Film ist Code (`heldenzeit-teaser/film.js`, jedes Frame ist eine reine Funkt
 motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), Beat-Raster aus dem Song gemessen
 (180 BPM, `beats.json`), Shotlist und Critique-Log in `heldenzeit-teaser/docs/`.
 `heldenzeit-teaser-outnow/` ist derselbe Film mit der Endkarte „Jetzt überall“ (`film.json` → `"version": "outnow"`).
+
+## Geister (ZAEVEN Remix) – Emotional Uptempo
+
+Remix-Pipeline in `geister-uptempo/` (6/8-Original → 200-BPM-Uptempo, Stimme in Originalgeschwindigkeit,
+vocal-gesteuerter Dynamic-EQ). Audio bleibt außerhalb des Repos; Details und Neu-Rendern: `geister-uptempo/README.md`.

@@ -1,0 +1,14 @@
+{
+ "note": "Geister: 6/8, constant pulse (eighth) 149.0 BPM. Pulse n at pulse0_s + n * pulse_s; bar k (6 pulses, kick on 0, snare on 3) starts at pulse 1 + 6k. Pulse 0 is the pickup 'Viel'. Measured on the drum-stem onsets (51 onsets, residual 2.8 ms rms, no drift).",
+ "pulse_s": 0.4026725,
+ "pulse0_s": 0.00449,
+ "pulse_to_beat": [0, 1.5, 3],
+ "key": "Eb minor (written D#m below)",
+ "chords_per_half_bar": {
+  "verse": "D#m A#m | D#m A#m | D#m A#m(G#m) ... (one chord per bar)",
+  "pre": "D#m A#m | B C# | D#m A#m",
+  "chorus": "D#m A#m | B C#  (x4 / x8)"
+ },
+ "form_original_bars": {"pickup": -1, "verse1": [0, 8], "pre1": [8, 11], "stop1": [11, 12], "chorus1": [12, 20],
+                        "verse2": [20, 28], "pre2": [28, 31], "stop2": [31, 32], "chorus2": [32, 48], "end": 48}
+}
