@@ -3,3 +3,10 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Geister (ZAEVEN Remix) TikTok: the repo is public, so the audio (remix with the original vocal) and the
+# lyric sheet stay local; geister-tiktok/tools/prep.py + align.py restore them (see geister-tiktok/README.md)
+geister-tiktok/audio/
+geister-tiktok/lyrics.json
+geister-tiktok/lipsync.json
+geister-tiktok/docs/lyrics.txt
+geister-tiktok/docs/candidates.txt
