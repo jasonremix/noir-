@@ -1,0 +1,1379 @@
+{
+ "_info": "Schlüsselbilder, Motive, Hinweise und v2-Timing je Szene. Der Szenentext kommt aus docs/storyboard.md. Alles hier ist ein Vorschlag (siehe docs/dramaturgie.md).",
+ "motive": [
+  [
+   "klopfen",
+   "Klopfen"
+  ],
+  [
+   "stimme",
+   "Stimme"
+  ],
+  [
+   "spiegel",
+   "Spiegel"
+  ],
+  [
+   "foto",
+   "Fotos, Video"
+  ],
+  [
+   "keller",
+   "Keller"
+  ],
+  [
+   "zeit",
+   "Zeit"
+  ],
+  [
+   "doppel",
+   "Doppelgänger"
+  ]
+ ],
+ "acts_v2": [
+  [
+   0,
+   7
+  ],
+  [
+   7,
+   26
+  ],
+  [
+   26,
+   56
+  ],
+  [
+   56,
+   86
+  ],
+  [
+   86,
+   112
+  ],
+  [
+   112,
+   138
+  ]
+ ],
+ "scenes": [
+  {
+   "n": 1,
+   "ort": "Villa, Flur zur Kellertür",
+   "zeit": "Nacht, 1945",
+   "light": "nacht45",
+   "shot": "HT",
+   "bild": "Johann rennt von der Kamera weg auf die Kellertür zu und blickt über die Schulter zurück.",
+   "kamera": "Handkamera, dicht hinter ihm, Weitwinkel",
+   "licht": "Flak-Blitze durch die Fenster, sonst Dunkel; körniges Material",
+   "ton": "Atem, Sirene, ferne Detonationen, dann drei Schläge von innen",
+   "frame": [
+    {
+     "t": "corridor"
+    },
+    {
+     "t": "flak"
+    },
+    {
+     "t": "door",
+     "x": 0.5,
+     "w": 0.09,
+     "h": 0.42,
+     "by": 0.74
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.42
+    }
+   ],
+   "motive": [
+    "klopfen",
+    "keller",
+    "stimme"
+   ],
+   "hinweis": "Das Klopfen schon hier dreimal setzen. Dann rahmt das Motiv den Film: Sz. 1, 10, 33.",
+   "ref": "3.5",
+   "v2": [
+    0,
+    2
+   ]
+  },
+  {
+   "n": 2,
+   "ort": "Keller",
+   "zeit": "Nacht, 1945",
+   "light": "nacht45",
+   "shot": "HN",
+   "bild": "Der Mann am Fuß der Treppe dreht sich um: Johanns eigenes Gesicht. In einer Einstellung, ohne Schnitt.",
+   "kamera": "Statisch, leicht untersichtig von der Treppe",
+   "licht": "Eine nackte Glühbirne, die flackert",
+   "ton": "Brummen der Birne, das Lächeln ohne Musik",
+   "frame": [
+    {
+     "t": "bulb",
+     "x": 0.5
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.28,
+     "f": 1
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.7,
+     "d": 1
+    }
+   ],
+   "motive": [
+    "doppel",
+    "keller",
+    "stimme"
+   ],
+   "hinweis": "Die Drehung ohne Schnitt auflösen (Doppelaufnahme, Motion Control). Das wirkt glaubwürdiger als jeder Effekt.",
+   "ref": "",
+   "v2": [
+    2,
+    5
+   ]
+  },
+  {
+   "n": 3,
+   "ort": "Villa, Haustür",
+   "zeit": "Nacht, 1945",
+   "light": "nacht45",
+   "shot": "A",
+   "bild": "Symmetrisch durch die offene Haustür: vorn Johann von hinten, draußen im Türrahmen der zweite Johann vor Feuerschein.",
+   "kamera": "Zentralperspektive, langsame Fahrt auf die Tür",
+   "licht": "Feuerschein von außen, Johann vorn als Silhouette",
+   "ton": "Schritte hinter ihm, dann Stille. Der letzte Satz aus dem Off",
+   "frame": [
+    {
+     "t": "door",
+     "x": 0.56,
+     "w": 0.2,
+     "h": 0.8,
+     "open": 1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.56,
+     "d": 1,
+     "k": 0.62
+    },
+    {
+     "t": "fig",
+     "s": "A",
+     "x": 0.3
+    }
+   ],
+   "motive": [
+    "doppel",
+    "stimme"
+   ],
+   "hinweis": "Offen lassen, wer den Satz spricht. Er wird zur dritten Regel und kehrt in Sz. 30 zurück.",
+   "ref": "2.3",
+   "v2": [
+    5,
+    7
+   ]
+  },
+  {
+   "n": 4,
+   "ort": "Haus der Millers, Los Angeles",
+   "zeit": "Tag",
+   "light": "la",
+   "shot": "HT",
+   "bild": "Küche voller Koffer, die ganze Familie in einem Bild: Noah aufgeregt, Ethan mit Kopfhörern am Rand.",
+   "kamera": "Bewegte Handkamera, warm, viel Licht",
+   "licht": "Kalifornisches Tageslicht, der warme Gegenpol zu Brandenburg",
+   "ton": "Stimmen durcheinander, Musik aus einem Handy",
+   "frame": [
+    {
+     "t": "table",
+     "y": 0.78
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.16,
+     "f": 1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.43
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.58
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.74,
+     "c": 1
+    }
+   ],
+   "motive": [],
+   "hinweis": "Hier den geheimen Satz zwischen Ethan und Noah einführen. Er wird in Sz. 29 zum Beweis.",
+   "ref": "2.1",
+   "v2": [
+    7,
+    11
+   ]
+  },
+  {
+   "n": 5,
+   "ort": "Flugzeug, Kabine",
+   "zeit": "Nacht",
+   "light": "kabine",
+   "shot": "N",
+   "bild": "Ethan am Fenster, sein Spiegelbild im Plexiglas dreht den Kopf ein paar Frames zu spät.",
+   "kamera": "Statisch, Profil, das Spiegelbild in der Bildmitte",
+   "licht": "Blaues Kabinen-Nachtlicht",
+   "ton": "Triebwerksrauschen. Im Moment der Verzögerung fällt der Ton kurz weg",
+   "frame": [
+    {
+     "t": "win",
+     "x": 0.6,
+     "w": 0.24,
+     "h": 0.74
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.6,
+     "d": 1,
+     "k": 0.55,
+     "cl": 1
+    },
+    {
+     "t": "fig",
+     "s": "N",
+     "x": 0.25
+    }
+   ],
+   "motive": [
+    "spiegel",
+    "zeit"
+   ],
+   "hinweis": "Die Verzögerung als feste Signatur der anderen Seite einführen.",
+   "ref": "3.4",
+   "v2": [
+    11,
+    14
+   ]
+  },
+  {
+   "n": 6,
+   "ort": "Brandenburg, Landstraße",
+   "zeit": "Tag, bedeckt",
+   "light": "tag",
+   "shot": "T",
+   "bild": "Von oben: der Mietwagen klein auf einer Allee zwischen Kiefernwäldern.",
+   "kamera": "Drohne, fliegt langsam mit",
+   "licht": "Grauer Himmel, entsättigt",
+   "ton": "Zurückhaltende Musik, Reifen auf Kopfsteinpflaster",
+   "frame": [
+    {
+     "t": "aerial"
+    }
+   ],
+   "motive": [],
+   "hinweis": "Kann in Sz. 7 aufgehen und gibt so Minuten an Akt V ab.",
+   "ref": "2.5",
+   "v2": [
+    14,
+    16
+   ]
+  },
+  {
+   "n": 7,
+   "ort": "Landstraße vor Ziesar",
+   "zeit": "Nachmittag",
+   "light": "tag",
+   "shot": "D",
+   "bild": "Im Rückspiegel steht für einen Augenblick eine Gestalt auf der Straße. Gegenschnitt: leer.",
+   "kamera": "Insert Rückspiegel, dann dreht Ethan sich um",
+   "licht": "Flaches graues Licht",
+   "ton": "Noahs Frage, Daniels „Bestimmt.“, dann nur der Motor",
+   "frame": [
+    {
+     "t": "rear",
+     "mode": "road"
+    }
+   ],
+   "motive": [
+    "spiegel",
+    "doppel"
+   ],
+   "hinweis": "Noahs altes Haus in der Zeitschleife (Sz. 31) wieder zeigen. Dazu Daniels Satz: „Hier darfst du nicht fahren.“",
+   "ref": "3.5",
+   "v2": [
+    16,
+    20
+   ]
+  },
+  {
+   "n": 8,
+   "ort": "Villa, Auffahrt",
+   "zeit": "Dämmerung",
+   "light": "daemmerung",
+   "shot": "T",
+   "bild": "Die Villa in der blauen Stunde, warmes Licht in den Fenstern. Das Auto rollt auf den Kies.",
+   "kamera": "Weite Einstellung, das Auto fährt ins Bild",
+   "licht": "Blaue Stunde, warme Fenster",
+   "ton": "Kies, Krähen, Elizabeths Begrüßung",
+   "frame": [
+    {
+     "t": "horizon"
+    },
+    {
+     "t": "trees"
+    },
+    {
+     "t": "villa",
+     "x": 0.55,
+     "w": 0.42
+    },
+    {
+     "t": "fig",
+     "s": "T",
+     "x": 0.2
+    },
+    {
+     "t": "fig",
+     "s": "T",
+     "x": 0.25
+    },
+    {
+     "t": "fig",
+     "s": "T",
+     "x": 0.29,
+     "c": 1
+    }
+   ],
+   "motive": [
+    "keller"
+   ],
+   "hinweis": "Diese Einstellung kehrt in Sz. 21 als Foto an der Kellerwand wieder, mit einem zweiten Ethan im Fenster.",
+   "ref": "3.5",
+   "v2": [
+    20,
+    26
+   ]
+  },
+  {
+   "n": 9,
+   "ort": "Villa, Esszimmer",
+   "zeit": "Abend",
+   "light": "kerze",
+   "shot": "HT",
+   "bild": "Die Familie am langen Tisch, Elizabeth am Kopfende. Hinter ihr, unscharf, die Kellertür im Flur.",
+   "kamera": "Langsame Fahrt auf Elizabeth, als der Name Johann fällt",
+   "licht": "Lampenlicht, tiefe Schatten im Flur",
+   "ton": "Besteck, Gelächter, Stille nach „Johann“",
+   "frame": [
+    {
+     "t": "door",
+     "x": 0.5,
+     "w": 0.1,
+     "h": 0.5,
+     "by": 0.7
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.5
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.2,
+     "k": 1.1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.32,
+     "c": 1,
+     "k": 1.1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.7,
+     "k": 1.1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.83,
+     "k": 1.1
+    },
+    {
+     "t": "table",
+     "y": 0.8
+    }
+   ],
+   "motive": [
+    "keller"
+   ],
+   "hinweis": "",
+   "ref": "",
+   "v2": [
+    26,
+    31
+   ]
+  },
+  {
+   "n": 10,
+   "ort": "Villa, Ethans Zimmer",
+   "zeit": "Nacht",
+   "light": "nacht",
+   "shot": "G",
+   "bild": "Ethans Gesicht auf dem Kissen. Die Augen gehen auf.",
+   "kamera": "Statisch, von oben",
+   "licht": "Mondlicht, kalt",
+   "ton": "Drei Schläge aus der Tiefe des Hauses, dann seine eigene Stimme: „Ethan?“",
+   "frame": [
+    {
+     "t": "fig",
+     "s": "G",
+     "x": 0.5
+    }
+   ],
+   "motive": [
+    "klopfen",
+    "stimme",
+    "keller"
+   ],
+   "hinweis": "",
+   "ref": "",
+   "v2": [
+    31,
+    35
+   ]
+  },
+  {
+   "n": 11,
+   "ort": "Villa, Flur vor der Kellertür",
+   "zeit": "Nacht",
+   "light": "nacht",
+   "shot": "HT",
+   "bild": "Über Ethans Schulter: Am Ende des Flurs steht Noah im Schlafanzug vor der Kellertür und flüstert.",
+   "kamera": "Über die Schulter, Ethan vorn angeschnitten",
+   "licht": "Nachtlicht in der Steckdose, sonst dunkel",
+   "ton": "Noahs Flüstern, keine Antwort hörbar",
+   "frame": [
+    {
+     "t": "corridor"
+    },
+    {
+     "t": "door",
+     "x": 0.5,
+     "w": 0.09,
+     "h": 0.42,
+     "by": 0.74
+    },
+    {
+     "t": "fig",
+     "s": "T",
+     "x": 0.5,
+     "c": 1,
+     "k": 1.5,
+     "fy": 0.74
+    },
+    {
+     "t": "fig",
+     "s": "N",
+     "x": 0.14,
+     "f": 1
+    }
+   ],
+   "motive": [
+    "keller",
+    "stimme"
+   ],
+   "hinweis": "Hier sagt Ethan den geheimen Satz zu Noah. Beim ersten Sehen fällt es nicht auf, aber das Haus hört mit.",
+   "ref": "2.1",
+   "v2": [
+    35,
+    40
+   ]
+  },
+  {
+   "n": 12,
+   "ort": "Villa, Küche",
+   "zeit": "Morgen",
+   "light": "tag",
+   "shot": "HN",
+   "bild": "Frühstück. Alle lachen über Ethans Traum, nur Elizabeth sieht ihn an, einen Moment zu lang.",
+   "kamera": "Schuss und Gegenschuss, die letzte Einstellung auf Elizabeth hält zu lang",
+   "licht": "Helles Morgenlicht",
+   "ton": "Radio, Kaffeemaschine",
+   "frame": [
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.24,
+     "f": 1
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.7
+    }
+   ],
+   "motive": [],
+   "hinweis": "Der dritte verdächtige Elizabeth-Moment in Folge (Sz. 8, 12, 13). Einen schützenden Moment dagegensetzen.",
+   "ref": "3.2",
+   "v2": [
+    40,
+    43
+   ]
+  },
+  {
+   "n": 13,
+   "ort": "Villa, Flur",
+   "zeit": "Tag",
+   "light": "tag",
+   "shot": "D",
+   "bild": "Das alte Familienfoto: Ein Junge darin hat Ethans Gesicht. Schärfeverlagerung, und Elizabeth steht hinter ihm.",
+   "kamera": "Insert Foto, dann Schärfe auf Elizabeth im Hintergrund",
+   "licht": "Fensterlicht im Flur",
+   "ton": "Die Dielen knarren erst, als sie schon da ist",
+   "frame": [
+    {
+     "t": "photo",
+     "n": "group"
+    }
+   ],
+   "motive": [
+    "foto"
+   ],
+   "hinweis": "Johann und Ethan mit demselben Darsteller besetzen.",
+   "ref": "3.5",
+   "v2": [
+    43,
+    47
+   ]
+  },
+  {
+   "n": 14,
+   "ort": "Villa, Garten",
+   "zeit": "Tag",
+   "light": "tag",
+   "shot": "G",
+   "bild": "Ethan, das Handy am Ohr, auf dem Display „Unbekannt“. Seine eigene Stimme, minimal verzögert.",
+   "kamera": "Groß, Teleobjektiv, das Haus unscharf dahinter",
+   "licht": "Grauer Tag",
+   "ton": "Seine Stimme mit hauchdünnem Echo, dann bricht die Verbindung ab",
+   "frame": [
+    {
+     "t": "villa",
+     "x": 0.78,
+     "w": 0.5,
+     "f": 1
+    },
+    {
+     "t": "fig",
+     "s": "G",
+     "x": 0.36
+    }
+   ],
+   "motive": [
+    "stimme",
+    "zeit"
+   ],
+   "hinweis": "Der Anruf wird nie aufgelöst. Vorschlag: Ethans Gegenstück will, dass die Familie es mit hinausnimmt.",
+   "ref": "3.1",
+   "v2": [
+    47,
+    51
+   ]
+  },
+  {
+   "n": 15,
+   "ort": "Villa, Kellertür",
+   "zeit": "Abend",
+   "light": "nacht",
+   "shot": "D",
+   "bild": "Frische Kratzer im Holz. Als Ethan sich umdreht, steht die Tür einen Spalt offen.",
+   "kamera": "Insert Kratzer, dann geht Ethan auf die Kamera zu, hinter ihm öffnet sich unscharf die Tür",
+   "licht": "Schwaches Flurlicht, schwarzer Spalt",
+   "ton": "Flüstern von innen: sein Name",
+   "frame": [
+    {
+     "t": "scratch"
+    }
+   ],
+   "motive": [
+    "keller",
+    "stimme"
+   ],
+   "hinweis": "Wer hat geöffnet? Später auflösen: Noah, er wurde darum gebeten.",
+   "ref": "2.3",
+   "v2": [
+    51,
+    56
+   ]
+  },
+  {
+   "n": 16,
+   "ort": "Ziesar, Dorfstraße",
+   "zeit": "Tag",
+   "light": "tag",
+   "shot": "HN",
+   "bild": "Ethan und ein sehr alter Mann am Gartentor. Bei „Johann“ weicht der Mann zurück.",
+   "kamera": "Halbnah, ruhig, dann Ranfahrt auf den Mann",
+   "licht": "Bedeckter Tag",
+   "ton": "Dorfstille, ein Hund, weit weg ein Traktor",
+   "frame": [
+    {
+     "t": "horizon",
+     "y": 0.55
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.33
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.68,
+     "k": 0.94
+    }
+   ],
+   "motive": [],
+   "hinweis": "Dem Mann einen Namen und eine Geschichte geben, z. B. Albrecht Krüger, Jahrgang 1936, Augenzeuge von 1945.",
+   "ref": "3.5",
+   "v2": [
+    56,
+    61
+   ]
+  },
+  {
+   "n": 17,
+   "ort": "Villa, Arbeitszimmer",
+   "zeit": "Tag",
+   "light": "tag",
+   "shot": "D",
+   "bild": "Foto von 1945: Johann vor der Villa, neben ihm ein zweiter Johann.",
+   "kamera": "Insert, Ethans Taschenlampe streift das Foto",
+   "licht": "Staub im Fensterlicht",
+   "ton": "Papierrascheln, eine Uhr tickt",
+   "frame": [
+    {
+     "t": "photo",
+     "n": "two"
+    }
+   ],
+   "motive": [
+    "foto",
+    "doppel"
+   ],
+   "hinweis": "",
+   "ref": "",
+   "v2": [
+    61,
+    66
+   ]
+  },
+  {
+   "n": 18,
+   "ort": "Villa, Kinderzimmer",
+   "zeit": "Tag",
+   "light": "tag",
+   "shot": "N",
+   "bild": "Noah malt, ohne aufzusehen. Auf dem Blatt: zwei Ethans.",
+   "kamera": "Nah auf Noah, dann Insert der Zeichnung",
+   "licht": "Weiches Tageslicht",
+   "ton": "Stift auf Papier, Noahs Satz ganz beiläufig",
+   "frame": [
+    {
+     "t": "fig",
+     "s": "N",
+     "x": 0.42
+    },
+    {
+     "t": "drawing",
+     "x": 0.74
+    }
+   ],
+   "motive": [
+    "stimme"
+   ],
+   "hinweis": "Wenn der Doppelgänger alle Geheimnisse kennt, beweist der Satz in Sz. 29 nichts.",
+   "ref": "2.1",
+   "v2": [
+    66,
+    71
+   ]
+  },
+  {
+   "n": 19,
+   "ort": "Villa, Küche",
+   "zeit": "Tag",
+   "light": "tag",
+   "shot": "D",
+   "bild": "Daniels Armbanduhr und die Küchenuhr in einem Bild: zwei verschiedene Zeiten.",
+   "kamera": "Split-Diopter, Armbanduhr vorn und Küchenuhr hinten, beide scharf",
+   "licht": "Neutrales Tageslicht",
+   "ton": "Zwei Ticktakte, die nicht im Takt sind",
+   "frame": [
+    {
+     "t": "watch"
+    }
+   ],
+   "motive": [
+    "zeit"
+   ],
+   "hinweis": "Auflösen: Der Daniel, der zurückkam, ist nicht mehr Daniel.",
+   "ref": "2.2",
+   "v2": [
+    71,
+    75
+   ]
+  },
+  {
+   "n": 20,
+   "ort": "Villa, Salon",
+   "zeit": "Nacht",
+   "light": "kerze",
+   "shot": "N",
+   "bild": "Elizabeth im Lampenlicht, zum ersten Mal ohne Lächeln.",
+   "kamera": "Nah, statisch, lange Einstellungen",
+   "licht": "Eine Lampe, hartes Seitenlicht",
+   "ton": "Kaum Musik, das Haus knackt",
+   "frame": [
+    {
+     "t": "lamp",
+     "x": 0.2
+    },
+    {
+     "t": "fig",
+     "s": "N",
+     "x": 0.56
+    }
+   ],
+   "motive": [
+    "keller"
+   ],
+   "hinweis": "„Es kann dich nicht verlassen“ heißt: an den Menschen gebunden. Das als erste Regel festhalten.",
+   "ref": "2.3",
+   "v2": [
+    75,
+    80
+   ]
+  },
+  {
+   "n": 21,
+   "ort": "Keller, Raum mit Fotowand",
+   "zeit": "Nacht",
+   "light": "dunkel",
+   "shot": "HN",
+   "bild": "Im Spiegel am Ende des Raums: Ethan, und hinter ihm ein zweiter Ethan. Gegenschuss: niemand.",
+   "kamera": "Über den Spiegel, Ethan im Vordergrund von hinten",
+   "licht": "Handy-Taschenlampe, ein einzelner Lichtkegel",
+   "ton": "Atem, sonst nichts",
+   "frame": [
+    {
+     "t": "photos"
+    },
+    {
+     "t": "mirror",
+     "x": 0.6,
+     "w": 0.26,
+     "h": 0.8
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.57,
+     "k": 0.6,
+     "fy": 0.84,
+     "cl": 1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.65,
+     "k": 0.6,
+     "fy": 0.84,
+     "d": 1,
+     "cl": 1
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.27,
+     "f": 1
+    }
+   ],
+   "motive": [
+    "keller",
+    "foto",
+    "spiegel",
+    "doppel"
+   ],
+   "hinweis": "Das letzte Foto der Wand zeigt die Ankunft aus Sz. 8, mit einem zweiten Ethan im Fenster.",
+   "ref": "3.5",
+   "v2": [
+    80,
+    86
+   ]
+  },
+  {
+   "n": 22,
+   "ort": "Villa, Küche",
+   "zeit": "Abend",
+   "light": "daemmerung",
+   "shot": "HT",
+   "bild": "Durch die Küchentür: Sarah am Herd. Von oben ruft Sarah nach Ethan. Die Frau am Herd dreht sich um und lächelt.",
+   "kamera": "Statisch durch den Türrahmen",
+   "licht": "Warmes Küchenlicht, dunkler Flur davor",
+   "ton": "Sarahs Stimme von oben, eine Pfanne brutzelt",
+   "frame": [
+    {
+     "t": "door",
+     "x": 0.52,
+     "w": 0.34,
+     "h": 0.92,
+     "open": 1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.55,
+     "d": 1,
+     "k": 0.85
+    }
+   ],
+   "motive": [
+    "doppel",
+    "stimme"
+   ],
+   "hinweis": "Die Bewegungsfolge klären. Die Doppelgängerin als die geduldigere Mutter spielen.",
+   "ref": "3.3",
+   "v2": [
+    86,
+    91
+   ]
+  },
+  {
+   "n": 23,
+   "ort": "Villa, Flur",
+   "zeit": "Nacht",
+   "light": "nacht",
+   "shot": "D",
+   "bild": "Wiedergabe auf dem Handy: Im Hintergrund der Aufnahme steht Ethan.",
+   "kamera": "Insert Display, Ethans Gesicht spiegelt sich im Glas",
+   "licht": "Nur das Display",
+   "ton": "Leises Rauschen der Aufnahme",
+   "frame": [
+    {
+     "t": "screen"
+    }
+   ],
+   "motive": [
+    "foto",
+    "doppel"
+   ],
+   "hinweis": "",
+   "ref": "",
+   "v2": [
+    91,
+    95
+   ]
+  },
+  {
+   "n": 24,
+   "ort": "Ziesar, Haus des Dorfbewohners",
+   "zeit": "Tag, Wind",
+   "light": "tag",
+   "shot": "T",
+   "bild": "Das Haus steht offen, die Tür schlägt im Wind. Auf dem Tisch Johanns Foto, die Rückseite beschrieben.",
+   "kamera": "Weite Einstellung, dann Insert der Fotorückseite",
+   "licht": "Kalter Tag",
+   "ton": "Die Tür im Wind, sonst Stille",
+   "frame": [
+    {
+     "t": "horizon"
+    },
+    {
+     "t": "house",
+     "x": 0.6,
+     "w": 0.3
+    },
+    {
+     "t": "fig",
+     "s": "T",
+     "x": 0.22,
+     "k": 1.3
+    }
+   ],
+   "motive": [
+    "foto"
+   ],
+   "hinweis": "Dieser Satz ist der Schlüssel zum Ende.",
+   "ref": "2.3",
+   "v2": [
+    95,
+    99
+   ]
+  },
+  {
+   "n": 25,
+   "ort": "Keller",
+   "zeit": "Nacht",
+   "light": "kerze",
+   "shot": "HT",
+   "bild": "Zwei identische Noahs nebeneinander. Einer hält Ethans Hand, der andere bittet um Hilfe.",
+   "kamera": "Symmetrisch, frontal",
+   "licht": "Eine Glühbirne wie 1945",
+   "ton": "„Ethan, hilf mir.“, dann flackert das Licht",
+   "frame": [
+    {
+     "t": "bulb",
+     "x": 0.5
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.2,
+     "f": 1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.44,
+     "c": 1
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.58,
+     "c": 1,
+     "d": 1
+    }
+   ],
+   "motive": [
+    "doppel",
+    "keller"
+   ],
+   "hinweis": "Wie Sz. 2 enden: Das Licht flackert, beide Noahs sind weg. Sonst hängt Sz. 26 in der Luft.",
+   "ref": "2.4",
+   "v2": [
+    99,
+    104
+   ]
+  },
+  {
+   "n": 26,
+   "ort": "Villa, Salon",
+   "zeit": "Nacht",
+   "light": "kerze",
+   "shot": "N",
+   "bild": "Elizabeth erzählt alles, alte Fotos auf dem Tisch ausgebreitet.",
+   "kamera": "Nah, langsame Kreisfahrt",
+   "licht": "Kerzen, der Strom flackert",
+   "ton": "Wind, ferne Stimmen im Haus",
+   "frame": [
+    {
+     "t": "lamp",
+     "x": 0.78
+    },
+    {
+     "t": "fig",
+     "s": "N",
+     "x": 0.4
+    }
+   ],
+   "motive": [
+    "foto"
+   ],
+   "hinweis": "Hier die drei Regeln klar aussprechen.",
+   "ref": "2.3",
+   "v2": [
+    104,
+    108
+   ]
+  },
+  {
+   "n": 27,
+   "ort": "Villa, Korridor",
+   "zeit": "Nacht, Stromausfall",
+   "light": "dunkel",
+   "shot": "T",
+   "bild": "Langer dunkler Korridor, lange gehalten. Am Ende erscheint ein Gesicht: Ethan.",
+   "kamera": "Statisch, Zentralperspektive, kein Schnitt",
+   "licht": "Fast schwarz, nur Fensterlicht von der Seite",
+   "ton": "Schritte, schlagende Türen, Stimmen aus allen Zimmern",
+   "frame": [
+    {
+     "t": "corridor"
+    },
+    {
+     "t": "fig",
+     "s": "T",
+     "x": 0.5,
+     "d": 1,
+     "k": 1.6,
+     "fy": 0.74
+    }
+   ],
+   "motive": [
+    "stimme",
+    "doppel"
+   ],
+   "hinweis": "",
+   "ref": "",
+   "v2": [
+    108,
+    112
+   ]
+  },
+  {
+   "n": 28,
+   "ort": "Villa, das ganze Haus",
+   "zeit": "Nacht",
+   "light": "dunkel",
+   "shot": "HN",
+   "bild": "Parallelmontage: Daniel, Ethan, Elizabeth an der Kellertür, jeder allein im Dunkeln.",
+   "kamera": "Handkamera, Parallelmontage",
+   "licht": "Taschenlampen, Blitze durch die Fenster",
+   "ton": "Stimmen der Doppelgänger aus allen Richtungen",
+   "frame": [
+    {
+     "t": "door",
+     "x": 0.62,
+     "w": 0.16,
+     "h": 0.7,
+     "by": 0.9
+    },
+    {
+     "t": "fig",
+     "s": "HT",
+     "x": 0.62,
+     "k": 0.82
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.2,
+     "f": 1
+    }
+   ],
+   "motive": [
+    "stimme",
+    "keller",
+    "doppel"
+   ],
+   "hinweis": "Eine Auflösung für Daniel und Sarah: Ethan findet den echten Daniel hinter dem Spiegel.",
+   "ref": "2.2",
+   "v2": [
+    112,
+    118
+   ]
+  },
+  {
+   "n": 29,
+   "ort": "Villa, Treppenhaus",
+   "zeit": "Nacht",
+   "light": "dunkel",
+   "shot": "N",
+   "bild": "Ethan und Noah, Stirn an Stirn. Noah sagt den Satz aus ihrer Kindheit.",
+   "kamera": "Nah, Zweier",
+   "licht": "Ein Streifen Mondlicht",
+   "ton": "Für einen Moment Stille im Haus",
+   "frame": [
+    {
+     "t": "fig",
+     "s": "N",
+     "x": 0.38
+    },
+    {
+     "t": "fig",
+     "s": "N",
+     "x": 0.62,
+     "c": 1
+    }
+   ],
+   "motive": [],
+   "hinweis": "Der Satz fiel in Sz. 11 im Haus, also ist der Test wertlos. Ethan merkt es in Sz. 32.",
+   "ref": "2.1",
+   "v2": [
+    118,
+    123
+   ]
+  },
+  {
+   "n": 30,
+   "ort": "Villa, Flur",
+   "zeit": "Nacht",
+   "light": "dunkel",
+   "shot": "HT",
+   "bild": "Vorn Elizabeth von hinten, am Ende des Flurs der junge Johann in der Kleidung von 1945. Er lächelt.",
+   "kamera": "Statisch, Elizabeth angeschnitten im Vordergrund",
+   "licht": "Fahles Licht aus der offenen Kellertür",
+   "ton": "„Jetzt fängt es erst an.“ Dann fällt die Kellertür zu",
+   "frame": [
+    {
+     "t": "corridor"
+    },
+    {
+     "t": "fig",
+     "s": "T",
+     "x": 0.5,
+     "d": 1,
+     "k": 1.6,
+     "fy": 0.74
+    },
+    {
+     "t": "fig",
+     "s": "N",
+     "x": 0.2,
+     "f": 1
+    }
+   ],
+   "motive": [
+    "doppel",
+    "keller"
+   ],
+   "hinweis": "Hinter Sz. 31 schieben: Erst Elizabeths Opfer öffnet die Straße.",
+   "ref": "2.4",
+   "v2": [
+    127,
+    131
+   ]
+  },
+  {
+   "n": 31,
+   "ort": "Landstraße bei Ziesar",
+   "zeit": "Nacht, Nebel",
+   "light": "nacht",
+   "shot": "D",
+   "bild": "Scheinwerfer im Nebel. Das gelbe Ortsschild: Ziesar. Sie sind wieder am Anfang.",
+   "kamera": "Vom Rücksitz durch die Frontscheibe, dann Insert Schild",
+   "licht": "Scheinwerfer im Nebel",
+   "ton": "Motor, Noahs Atem im Schlaf",
+   "frame": [
+    {
+     "t": "sign"
+    }
+   ],
+   "motive": [
+    "zeit"
+   ],
+   "hinweis": "Vor dem Schild Noahs altes Haus aus Sz. 7 zeigen. So merkt man die Schleife.",
+   "ref": "3.5",
+   "v2": [
+    123,
+    127
+   ]
+  },
+  {
+   "n": 32,
+   "ort": "Landstraße",
+   "zeit": "Morgengrauen",
+   "light": "daemmerung",
+   "shot": "D",
+   "bild": "Ethans Augen im Rückspiegel. Schnitt auf Schwarz, bevor wir sehen, wer hinten sitzt.",
+   "kamera": "Insert Rückspiegel, harter Schnitt",
+   "licht": "Erstes graues Tageslicht",
+   "ton": "„Warum sitzt da noch jemand hinten?“, dann Schwarz",
+   "frame": [
+    {
+     "t": "rear",
+     "mode": "eyes"
+    }
+   ],
+   "motive": [
+    "spiegel",
+    "doppel"
+   ],
+   "hinweis": "Das Spiegelbild ist hier pünktlich, und trotzdem sitzt jemand hinten.",
+   "ref": "3.4",
+   "v2": [
+    131,
+    135
+   ]
+  },
+  {
+   "n": 33,
+   "ort": "Haus in Los Angeles, Wohnzimmer",
+   "zeit": "Abend",
+   "light": "daemmerung",
+   "shot": "HT",
+   "bild": "Ethan von hinten im Sessel, der dunkle Flur vor ihm. Wir sehen nie sein Gesicht.",
+   "kamera": "Statisch, bleibt im Wohnzimmer",
+   "licht": "Kühles Abendlicht, moderne Leere",
+   "ton": "Zwei Noah-Stimmen aus dem Flur, Ethans Stimme, Schwarz, dreimal Klopfen",
+   "frame": [
+    {
+     "t": "door",
+     "x": 0.7,
+     "w": 0.13,
+     "h": 0.66,
+     "by": 0.84,
+     "dark": 1
+    },
+    {
+     "t": "fig",
+     "s": "HN",
+     "x": 0.36,
+     "k": 0.8,
+     "top": 0.3
+    },
+    {
+     "t": "chair",
+     "x": 0.36
+    }
+   ],
+   "motive": [
+    "stimme",
+    "klopfen",
+    "doppel"
+   ],
+   "hinweis": "Kamera hinter Ethan: offen lassen, ob er den letzten Satz selbst spricht.",
+   "ref": "3.5",
+   "v2": [
+    135,
+    138
+   ]
+  }
+ ],
+ "baustellen": [
+  {
+   "t": "Szene 29 widerspricht Szene 18",
+   "s": [
+    18,
+    29,
+    4,
+    11
+   ],
+   "ref": "2.1",
+   "d": "Wenn der Doppelgänger Noahs Geheimnisse kennt, beweist der Kindheitssatz nichts. Vorschlag: den Satz in Sz. 4 einführen, Ethan sagt ihn in Sz. 11 im Haus, in Sz. 32 merkt er, dass der Test wertlos war."
+  },
+  {
+   "t": "Daniel und Sarah verschwinden",
+   "s": [
+    19,
+    22,
+    28,
+    33
+   ],
+   "ref": "2.2",
+   "d": "Uhr, zweite Sarah und „Daniel sucht Sarah“ laufen ins Leere. Vorschlag: Der Daniel aus Sz. 19 ist nicht mehr Daniel, den echten findet Ethan in Sz. 28 im Keller. Für Sarah eine Fassung entscheiden."
+  },
+  {
+   "t": "Das Wesen braucht feste Regeln",
+   "s": [
+    20,
+    26,
+    1,
+    15,
+    3,
+    24
+   ],
+   "ref": "2.3",
+   "d": "Drei Regeln: an seinen Menschen gebunden, kommt nur durch die Kellertür, wenn jemand vom selben Blut öffnet, nimmt den Platz, und einer muss bleiben. Damit wird das Ende logisch."
+  },
+  {
+   "t": "Zwei Brüche in der Kausalkette",
+   "s": [
+    25,
+    26,
+    30,
+    31,
+    32
+   ],
+   "ref": "2.4",
+   "d": "Sz. 25 endet mit dem Verschwinden beider Noahs. Sz. 30 steht nach Sz. 31: Erst Elizabeths Opfer öffnet die Straße."
+  },
+  {
+   "t": "Akt I zu lang, Akt V zu knapp",
+   "s": [
+    6,
+    7,
+    28,
+    33
+   ],
+   "ref": "2.5",
+   "d": "Sz. 6 geht in Sz. 7 auf. Akt V bekommt 26 statt 17 Minuten, das erste Ereignis im Haus kommt bei 31:00 statt 40:00. Am Zeitstrahl oben auf „Vorschlag v2“ schalten."
+  }
+ ],
+ "vorgaben_stand": [
+  [
+   "erfüllt",
+   "In jeder Szene ab Sz. 4 dabei oder Blickpunkt. Es fehlt ein innerer Konflikt."
+  ],
+  [
+   "erfüllt",
+   "Sz. 11, 18, 25, 29, 32, 33."
+  ],
+  [
+   "gefährdet",
+   "Sz. 8, 12, 13: drei verdächtige Momente in Folge."
+  ],
+  [
+   "erfüllt",
+   "Letztes Drittel ab 92:00. Sz. 20 deutet nur an, Sz. 26 (114:00) erklärt."
+  ],
+  [
+   "angelegt",
+   "Sz. 22. Stärker, wenn die Doppelgänger die bessere Version sind."
+  ],
+  [
+   "teilweise",
+   "Elizabeth-Verdacht, falscher Noah. Daniel und der Kindheitssatz fehlen noch."
+  ],
+  [
+   "teilweise",
+   "Neue Fragen stark. Antworten zu Eltern, Anruf und Uhr fehlen."
+  ],
+  [
+   "teilweise",
+   "Fortsetzung ja. Die offenen Elternfäden schwächen die Eigenständigkeit."
+  ]
+ ],
+ "acts": [
+  {
+   "id": "prolog",
+   "label": "Prolog",
+   "title": "1945: Der Ursprung"
+  },
+  {
+   "id": "akt-1",
+   "label": "Akt I",
+   "title": "Die Ankunft"
+  },
+  {
+   "id": "akt-2",
+   "label": "Akt II",
+   "title": "Das Haus beobachtet euch"
+  },
+  {
+   "id": "akt-3",
+   "label": "Akt III",
+   "title": "Die Wahrheit im Keller"
+  },
+  {
+   "id": "akt-4",
+   "label": "Akt IV",
+   "title": "Niemand ist mehr sicher"
+  },
+  {
+   "id": "akt-5",
+   "label": "Akt V",
+   "title": "Die andere Seite"
+  }
+ ]
+}

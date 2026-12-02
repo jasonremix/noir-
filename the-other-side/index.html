@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Other Side Storyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and cold: the pitch storyboard for a psychological horror film
+   IDEA a director's storyboard binder: letterboxed frames beside the scene text, plus the editor's timeline
+   PICTURE the 138-minute edit timeline (acts, scenes, motif lanes), switchable between v1 and the v2 proposal
+   COLOUR one night palette in both themes: ground #0d1113, bone ink #e8e4dc, frame greys, oxblood #c4543f for doubles and motifs
+   TYPE Cormorant Garamond for titles and dialogue, Inter for text and labels
+   LAYOUT title and facts across the top, timeline full width beneath; scene rows frame | text, stacked under 600px */
+:root{color-scheme:dark;--bg:#0d1113;--band:#11171a;--panel:#151c20;--line:#27323a;--ink:#e8e4dc;--mut:#a4acaf;--acc:#c4543f;--acc2:#e58a74;--ok:#79b493;--warn:#d6a750}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+h1{font-size:clamp(48px,7.5vw,84px)}
+.sub{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:24px;color:var(--mut);margin:10px 0 0}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 18px;margin:0;font-size:15px}
+.facts dt{color:var(--mut)}
+.facts dd{margin:0}
+.tlband{background:var(--band);border-block:1px solid var(--line)}
+.tlhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h2{font-size:clamp(30px,3.4vw,40px)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:500 15px Inter,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;min-height:44px;padding:0 16px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.clip:focus-visible,.dot:focus-visible,.chip:focus-visible,.nav a:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 32px;margin:22px 0 26px}
+.kpi b{display:block;font:600 36px/1.1 "Cormorant Garamond",Georgia,serif;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--mut)}
+.tl{position:relative;display:grid;grid-template-columns:110px minmax(0,1fr);grid-template-rows:22px 30px 38px repeat(7,26px) 24px;column-gap:10px}
+.lab{font-size:13px;color:var(--mut);align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trk{position:relative;grid-column:2;z-index:1}
+.trk.m{border-top:1px solid color-mix(in srgb,var(--line) 55%,transparent)}
+.clip{position:absolute;top:2px;bottom:2px;border-radius:3px;background:#1f2a30;display:flex;align-items:center;padding:0 6px;font-size:13px;text-decoration:none;white-space:nowrap;overflow:hidden;transition:left .7s cubic-bezier(.2,.7,.2,1),width .7s cubic-bezier(.2,.7,.2,1)}
+.clip.sc{background:#2c383f;justify-content:center;padding:0}
+.clip.sc:hover{background:#41515a}
+.clip.sc.on{background:var(--acc)}
+.clip.tiny span{display:none}
+.dot{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--band);transition:left .7s cubic-bezier(.2,.7,.2,1)}
+.dot::before{content:"";position:absolute;inset:-8px}
+.dot:hover{background:var(--acc2)}
+.ov{position:absolute;top:0;bottom:0;left:120px;right:0;pointer-events:none}
+.ov i{position:absolute;top:18px;bottom:20px;border-left:1px dashed rgba(232,228,220,.45)}
+.mk span{position:absolute;top:0;padding-left:5px;font-size:13px;color:var(--mut);white-space:nowrap}
+.ax span{position:absolute;top:4px;font-size:13px;color:var(--mut);transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.tip{position:absolute;z-index:3;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:5px;white-space:nowrap;pointer-events:none}
+.legend{font-size:14px;color:var(--mut);margin:16px 0 0;max-width:80ch}
+.nav{display:flex;gap:6px 22px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.nav a{flex:none;font-size:15px;text-decoration:none;color:var(--mut);padding:8px 0}
+.nav a:hover{color:var(--ink)}
+.act{padding-top:clamp(28px,4vw,48px)}
+.acthead{border-bottom:1px solid var(--line);padding-bottom:14px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between}
+.acthead h2 em{font-style:italic;font-weight:500;color:var(--mut)}
+.acthead p{margin:0;color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+.sz{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px 40px;padding:30px 0;border-bottom:1px solid var(--line);scroll-margin-top:72px}
+.pic{margin:0}
+.frame{aspect-ratio:2.4/1;border-radius:3px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line)}
+.frame svg{display:block;width:100%;height:100%}
+.sz:target .frame{box-shadow:0 0 0 2px var(--acc)}
+figcaption{font-size:15px;margin:12px 0 10px}
+.kf{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:0;font-size:14px}
+.kf dt{color:var(--mut)}
+.kf dd{margin:0}
+.txt h3{font-size:30px;display:flex;gap:14px;align-items:baseline}
+.no{font:500 15px Inter,system-ui,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.where{font-size:14px;color:var(--mut);margin:6px 0 14px}
+.when{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+.body p{margin:0 0 .55em}
+.body .dl{margin:.5em 0 .7em 1.25em}
+.who{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.line{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-size:22px;line-height:1.3}
+.mot{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:14px 0 0}
+.mot li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px 2px 8px;display:flex;align-items:center;gap:6px}
+.mot li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.note{background:var(--panel);border-radius:6px;padding:12px 14px;margin:16px 0 0;font-size:15px}
+.note b{font-weight:600}
+.note span{color:var(--mut);white-space:nowrap}
+#durchsicht{border-top:1px solid var(--line);background:var(--band);margin-top:48px}
+.lede{color:var(--mut);margin:10px 0 20px;max-width:70ch}
+.ds{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 56px;margin-top:24px}
+.ds h2{font-size:30px;margin-bottom:16px}
+.bs{margin:0 0 36px;padding-left:1.6em;max-width:78ch}
+.bs li{margin:0 0 22px;padding-left:6px}
+.bs li::marker{font:600 22px "Cormorant Garamond",Georgia,serif;color:var(--mut)}
+.bs h3{font-size:26px;margin-bottom:6px}
+.bs p{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 11px;min-height:30px;display:inline-flex;align-items:center}
+.chip:hover{border-color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:14px;border-bottom:1px solid var(--line);padding:8px 12px 8px 0}
+td{border-bottom:1px solid var(--line);padding:10px 12px 10px 0;vertical-align:top}
+.st{white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--warn)}
+.st.ok::before{background:var(--ok)}
+.st.bad::before{background:var(--acc)}
+footer{font-size:14px;color:var(--mut)}
+footer p{max-width:80ch;margin:0 0 6px}
+/* frames */
+.sil{fill:#08090a;stroke:rgba(255,255,255,.22);stroke-width:1}
+.fade{fill:#08090a;opacity:.7;stroke:rgba(255,255,255,.16);stroke-width:1}
+.dbl{fill:rgba(196,84,63,.16);stroke:#dc6a52;stroke-width:1.2;stroke-dasharray:3 2.5}
+.door{fill:rgba(0,0,0,.35);stroke:rgba(255,255,255,.25);stroke-width:.6}
+.knob{fill:rgba(255,255,255,.4)}
+.lit{fill:rgba(255,222,180,.3);stroke:rgba(255,228,200,.5);stroke-width:.8}
+.void{fill:#040506;stroke:rgba(255,255,255,.12);stroke-width:.6}
+.wall{fill:rgba(0,0,0,.2)}
+.floor{fill:rgba(0,0,0,.38)}
+.end{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.12);stroke-width:.5}
+.sdoor{fill:rgba(0,0,0,.35);stroke:rgba(255,255,255,.1);stroke-width:.5}
+.flash{fill:rgba(255,226,180,.42)}
+.wire{stroke:rgba(255,255,255,.3);stroke-width:.6}
+.bulb{fill:#fff1cf}
+.shade{fill:#d9b98a;opacity:.85}
+.tbl{fill:rgba(0,0,0,.55)}
+.tbltop{fill:rgba(255,255,255,.18)}
+.glass{fill:rgba(4,8,12,.6)}
+.rim{fill:none;stroke:rgba(255,255,255,.35);stroke-width:2}
+.mglass{fill:rgba(200,214,220,.08);stroke:rgba(255,255,255,.45);stroke-width:1.2}
+.sheen{stroke:rgba(255,255,255,.14);stroke-width:3}
+.forest{fill:#5f6862}
+.crown{fill:#252c28}
+.road{fill:#b9bcbb}
+.car{fill:#151718}
+.ground{fill:rgba(0,0,0,.28)}
+.hz{stroke:rgba(255,255,255,.18);stroke-width:.5}
+.pine{fill:#0c0f12;opacity:.85}
+.vil{fill:#0b0d10}
+.vwin{fill:#f0c27e;opacity:.85}
+.vwin.off{fill:#1d2228;opacity:1}
+.vdoor{fill:#1d2228}
+.vvoid{fill:#000}
+.leaf{fill:#1a1e22}
+.stem{fill:#060708}
+.rsky{fill:#9aa1a3}
+.rgnd{fill:#6b7173}
+.rroad{fill:#4b5052}
+.rskin{fill:#4a4038}
+.rframe{fill:none;stroke:#050607;stroke-width:5}
+.eyew{fill:#d8d2c6}
+.iris{fill:#1a1512}
+.brow{fill:none;stroke:#1a1512;stroke-width:2;stroke-linecap:round}
+.paper{fill:#d8ccb4}
+.sepia{fill:#7a6a52}
+.psil{fill:#2a2219}
+.pdbl{fill:#2a2219;stroke:#dc6a52;stroke-width:1.1;stroke-dasharray:2.5 2}
+.pvil{fill:#4b3f30}
+.sheet{fill:#ece7dc}
+.crayon{fill:none;stroke:#30353a;stroke-width:1.6;stroke-linecap:round}
+.crayon2{fill:none;stroke:#c4543f;stroke-width:1.6;stroke-linecap:round}
+.wband{fill:#1c1a18}
+.face{fill:#e9e4da;stroke:#111;stroke-width:1.2}
+.tick{stroke:#222;stroke-width:.8}
+.hand{stroke:#111;stroke-width:1.6;stroke-linecap:round}
+.phone{fill:#050607;stroke:rgba(255,255,255,.25);stroke-width:.6}
+.disp{fill:#1b2933}
+.dline{stroke:rgba(255,255,255,.25);stroke-width:.4}
+.bar{stroke:rgba(255,255,255,.6);stroke-width:1}
+.pwall{fill:rgba(225,210,185,.22);stroke:rgba(255,255,255,.2);stroke-width:.4}
+.post{fill:#2a2d30}
+.ort{fill:#f2c200;stroke:#0f0f0f;stroke-width:1}
+.ortin{fill:none;stroke:#111;stroke-width:1.6}
+.ortt{font:700 19px Inter,system-ui,sans-serif;fill:#111;text-anchor:middle}
+.wood{fill:#3b3229}
+.grain{stroke:rgba(255,255,255,.06);stroke-width:.6}
+.scr{stroke:#d9c6a6;stroke-width:1.1;stroke-linecap:round;opacity:.85}
+.gap{fill:#000}
+.edge{fill:#20262a}
+.chair{fill:#121517;stroke:rgba(255,255,255,.12);stroke-width:.6}
+@media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+@media(min-width:1100px){.ds{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.sub{font-size:20px}.kpi{gap:10px 14px}.kpi b{font-size:26px}.kpi span{font-size:13px;display:block;line-height:1.35}.sz{display:flex;flex-direction:column;gap:0}.txt{display:contents}.txt h3{order:1}.where{order:2}.pic{order:3;margin-bottom:18px}.body{order:4}.mot{order:5}.note{order:6}.tl{grid-template-columns:100px minmax(0,1fr);column-gap:8px}.ov{left:108px}.mk span{display:none}.txt h3{font-size:26px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}}
+@media(prefers-reduced-motion:reduce){.clip,.dot{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="L-nacht45" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3326"/><stop offset="1" stop-color="#121009"/></linearGradient>
+<linearGradient id="L-nacht" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26323b"/><stop offset="1" stop-color="#0c1115"/></linearGradient>
+<linearGradient id="L-dunkel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171b1e"/><stop offset="1" stop-color="#060708"/></linearGradient>
+<linearGradient id="L-tag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9afb1"/><stop offset="1" stop-color="#6e7577"/></linearGradient>
+<linearGradient id="L-la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d2c3a5"/><stop offset="1" stop-color="#8e8068"/></linearGradient>
+<linearGradient id="L-kabine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4458"/><stop offset="1" stop-color="#0e1820"/></linearGradient>
+<linearGradient id="L-daemmerung" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#525a6b"/><stop offset="1" stop-color="#191c23"/></linearGradient>
+<linearGradient id="L-kerze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4e3926"/><stop offset="1" stop-color="#140e08"/></linearGradient>
+<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<radialGradient id="bulbg"><stop offset="0" stop-color="#ffe9c4" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/></radialGradient>
+<radialGradient id="lampg"><stop offset="0" stop-color="#ffd49c" stop-opacity=".5"/><stop offset="1" stop-color="#ffd49c" stop-opacity="0"/></radialGradient>
+<radialGradient id="headg"><stop offset="0" stop-color="#eeeedf" stop-opacity=".5"/><stop offset="1" stop-color="#eeeedf" stop-opacity="0"/></radialGradient>
+<radialGradient id="screeng"><stop offset="0" stop-color="#9fc4e6" stop-opacity=".4"/><stop offset="1" stop-color="#9fc4e6" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>The Other Side</h1>
+      <p class="sub">Die andere Seite. Storyboard in 33 Szenen</p>
+    </div>
+    <dl class="facts">
+      <dt>Genre</dt><dd>Psychologischer Horror / Mystery</dd>
+      <dt>Format</dt><dd>Netflix-Original-Film-Konzept</dd>
+      <dt>Laufzeit</dt><dd>ca. 138 Minuten</dd>
+      <dt>Sprache</dt><dd>Deutsch</dd>
+      <dt>Altersziel</dt><dd>FSK 16 als Entwicklungsziel</dd>
+      <dt>Schauplatz</dt><dd>Ziesar, Brandenburg</dd>
+      <dt>Bildstil</dt><dd>Ultrarealistisch, Hollywood-Kinofilm</dd>
+    </dl>
+  </div>
+</header>
+
+<section class="band tlband" aria-labelledby="tl-h">
+  <div class="wrap">
+    <div class="tlhead">
+      <h2 id="tl-h">138 Minuten, 33 Szenen</h2>
+      <div class="seg" role="group" aria-label="Fassung">
+        <button type="button" id="btn-v1" data-v="v1" aria-pressed="true">Storyboard v1</button>
+        <button type="button" id="btn-v2" data-v="v2" aria-pressed="false">Vorschlag v2</button>
+      </div>
+    </div>
+    <div class="kpi" id="kpi" aria-live="polite"></div>
+    <div class="tl" id="tl"></div>
+    <p class="legend">Gestrichelt: Mitte des Films (69:00) und Beginn des letzten Drittels (92:00). Ein Punkt markiert eine Szene, in der das Motiv vorkommt. Ein Klick auf Szene oder Punkt springt zum Storyboard. „Vorschlag v2“ zeigt das umgebaute Timing aus der Durchsicht: Akt I kürzer, Akt V länger, Szene 30 nach Szene 31.</p>
+  </div>
+</section>
+
+<nav class="nav" aria-label="Abschnitte">
+  <a href="#prolog">Prolog</a>
+  <a href="#akt-1">Akt I</a>
+  <a href="#akt-2">Akt II</a>
+  <a href="#akt-3">Akt III</a>
+  <a href="#akt-4">Akt IV</a>
+  <a href="#akt-5">Akt V</a>
+  <a href="#durchsicht">Durchsicht</a>
+</nav>
+
+<main class="band" style="padding-top:0">
+  <div class="wrap">
+<section class="act" id="prolog" aria-labelledby="prolog-h">
+<div class="acthead"><h2 id="prolog-h">Prolog <em>1945: Der Ursprung</em></h2><p>00:00–08:00 · 8 min · Sz. 1–3</p></div>
+<article class="sz" id="sz-1">
+ <figure class="pic">
+  <div class="frame" data-n="1" role="img" aria-label="Schlüsselbild Szene 1: Johann rennt von der Kamera weg auf die Kellertür zu und blickt über die Schulter zurück."></div>
+  <figcaption>Johann rennt von der Kamera weg auf die Kellertür zu und blickt über die Schulter zurück.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbtotale</dd><dt>Kamera</dt><dd>Handkamera, dicht hinter ihm, Weitwinkel</dd><dt>Licht</dt><dd>Flak-Blitze durch die Fenster, sonst Dunkel; körniges Material</dd><dt>Ton</dt><dd>Atem, Sirene, ferne Detonationen, dann drei Schläge von innen</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 1</span>Das Geräusch</h3>
+  <p class="where"><span class="when" data-n="1">00:00–02:00</span> · Villa, Flur zur Kellertür · Nacht, 1945</p>
+  <div class="body">
+<p>Schauplatz: Ziesar, 1945 – Nacht.</p>
+<p>Schwarzes Bild. Man hört einen Mann schwer atmen. In der Ferne sind Explosionen und ein Luftalarm zu hören.</p>
+<p>Ein junger Mann rennt durch einen dunklen Flur einer alten Villa.</p>
+<p>Es ist Johann Miller.</p>
+<p>Er schaut immer wieder hinter sich. Die Kamera folgt ihm aus geringer Entfernung. Die Beleuchtung ist schwach, das Bild körnig und historisch authentisch.</p>
+<p>Johann erreicht eine Kellertür. Von innen klopft jemand.</p>
+<p>Eine Stimme sagt:</p>
+<p class="dl"><span class="line">„Johann? Mach auf. Ich bin es.“</span></p>
+<p>Johann erstarrt.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Klopfen</li><li>Keller</li><li>Stimme</li></ul>
+  <p class="note"><b>Hinweis:</b> Das Klopfen schon hier dreimal setzen. Dann rahmt das Motiv den Film: Sz. 1, 10, 33. <span>Durchsicht 3.5</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-2">
+ <figure class="pic">
+  <div class="frame" data-n="2" role="img" aria-label="Schlüsselbild Szene 2: Der Mann am Fuß der Treppe dreht sich um: Johanns eigenes Gesicht. In einer Einstellung, ohne Schnitt."></div>
+  <figcaption>Der Mann am Fuß der Treppe dreht sich um: Johanns eigenes Gesicht. In einer Einstellung, ohne Schnitt.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbnah</dd><dt>Kamera</dt><dd>Statisch, leicht untersichtig von der Treppe</dd><dt>Licht</dt><dd>Eine nackte Glühbirne, die flackert</dd><dt>Ton</dt><dd>Brummen der Birne, das Lächeln ohne Musik</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 2</span>Der Doppelgänger</h3>
+  <p class="where"><span class="when" data-n="2">02:00–05:00</span> · Keller · Nacht, 1945</p>
+  <div class="body">
+<p>Johann geht langsam die Treppe hinunter.</p>
+<p>Im Keller steht ein Mann mit dem Rücken zu ihm.</p>
+<p>Als dieser sich umdreht, erkennt Johann sein eigenes Gesicht.</p>
+<p>Es ist Johann.</p>
+<p>Der Doppelgänger lächelt.</p>
+<p class="dl"><span class="who">JOHANN</span><span class="line">„Wer bist du?“</span></p>
+<p class="dl"><span class="who">DOPPELGÄNGER</span><span class="line">„Du weißt doch, wer ich bin.“</span></p>
+<p>Ein Licht flackert.</p>
+<p>Der Doppelgänger verschwindet.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Doppelgänger</li><li>Keller</li><li>Stimme</li></ul>
+  <p class="note"><b>Hinweis:</b> Die Drehung ohne Schnitt auflösen (Doppelaufnahme, Motion Control). Das wirkt glaubwürdiger als jeder Effekt.</p>
+ </div>
+</article>
+<article class="sz" id="sz-3">
+ <figure class="pic">
+  <div class="frame" data-n="3" role="img" aria-label="Schlüsselbild Szene 3: Symmetrisch durch die offene Haustür: vorn Johann von hinten, draußen im Türrahmen der zweite Johann vor Feuerschein."></div>
+  <figcaption>Symmetrisch durch die offene Haustür: vorn Johann von hinten, draußen im Türrahmen der zweite Johann vor Feuerschein.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Amerikanisch</dd><dt>Kamera</dt><dd>Zentralperspektive, langsame Fahrt auf die Tür</dd><dt>Licht</dt><dd>Feuerschein von außen, Johann vorn als Silhouette</dd><dt>Ton</dt><dd>Schritte hinter ihm, dann Stille. Der letzte Satz aus dem Off</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 3</span>Der letzte Blick</h3>
+  <p class="where"><span class="when" data-n="3">05:00–08:00</span> · Villa, Haustür · Nacht, 1945</p>
+  <div class="body">
+<p>Johann rennt zurück nach oben.</p>
+<p>Er hört Schritte hinter sich.</p>
+<p>Als er die Haustür öffnet, steht draußen ein zweiter Johann.</p>
+<p>Die beiden sehen sich an.</p>
+<p>Schnitt auf Schwarz.</p>
+<p>Ein letzter Satz ertönt:</p>
+<p class="dl"><span class="line">„Einer von uns muss hierbleiben.“</span></p>
+<p>TITEL-EINBLENDUNG: <strong>THE OTHER SIDE</strong></p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Doppelgänger</li><li>Stimme</li></ul>
+  <p class="note"><b>Hinweis:</b> Offen lassen, wer den Satz spricht. Er wird zur dritten Regel und kehrt in Sz. 30 zurück. <span>Durchsicht 2.3</span></p>
+ </div>
+</article>
+</section>
+<section class="act" id="akt-1" aria-labelledby="akt-1-h">
+<div class="acthead"><h2 id="akt-1-h">Akt I <em>Die Ankunft</em></h2><p>08:00–34:00 · 26 min · Sz. 4–8</p></div>
+<article class="sz" id="sz-4">
+ <figure class="pic">
+  <div class="frame" data-n="4" role="img" aria-label="Schlüsselbild Szene 4: Küche voller Koffer, die ganze Familie in einem Bild: Noah aufgeregt, Ethan mit Kopfhörern am Rand."></div>
+  <figcaption>Küche voller Koffer, die ganze Familie in einem Bild: Noah aufgeregt, Ethan mit Kopfhörern am Rand.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbtotale</dd><dt>Kamera</dt><dd>Bewegte Handkamera, warm, viel Licht</dd><dt>Licht</dt><dd>Kalifornisches Tageslicht, der warme Gegenpol zu Brandenburg</dd><dt>Ton</dt><dd>Stimmen durcheinander, Musik aus einem Handy</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 4</span>Los Angeles</h3>
+  <p class="where"><span class="when" data-n="4">08:00–13:00</span> · Haus der Millers, Los Angeles · Tag</p>
+  <div class="body">
+<p>Wir lernen die Familie Miller kennen.</p>
+<p>Ethan, Noah, Sarah und Daniel bereiten ihre Reise nach Deutschland vor.</p>
+<p>Eine normale, liebevolle Familie. Kleine Streitereien, Humor, gemeinsame Momente.</p>
+<p>Noah freut sich besonders auf seine Tante Elizabeth.</p>
+<p>Ethan ist zunächst wenig begeistert von der Reise.</p>
+  </div>
+  
+  <p class="note"><b>Hinweis:</b> Hier den geheimen Satz zwischen Ethan und Noah einführen. Er wird in Sz. 29 zum Beweis. <span>Durchsicht 2.1</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-5">
+ <figure class="pic">
+  <div class="frame" data-n="5" role="img" aria-label="Schlüsselbild Szene 5: Ethan am Fenster, sein Spiegelbild im Plexiglas dreht den Kopf ein paar Frames zu spät."></div>
+  <figcaption>Ethan am Fenster, sein Spiegelbild im Plexiglas dreht den Kopf ein paar Frames zu spät.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Nah</dd><dt>Kamera</dt><dd>Statisch, Profil, das Spiegelbild in der Bildmitte</dd><dt>Licht</dt><dd>Blaues Kabinen-Nachtlicht</dd><dt>Ton</dt><dd>Triebwerksrauschen. Im Moment der Verzögerung fällt der Ton kurz weg</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 5</span>Der Flug</h3>
+  <p class="where"><span class="when" data-n="5">13:00–17:00</span> · Flugzeug, Kabine · Nacht</p>
+  <div class="body">
+<p>Die Familie sitzt im Flugzeug.</p>
+<p>Noah schläft an der Schulter seiner Mutter.</p>
+<p>Ethan schaut aus dem Fenster.</p>
+<p>Kurze Einstellung auf sein Spiegelbild im Flugzeugfenster.</p>
+<p>Für einen Moment scheint sich sein Spiegelbild zu verspäten.</p>
+<p>Er dreht sich um.</p>
+<p>Nichts.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Spiegel</li><li>Zeit</li></ul>
+  <p class="note"><b>Hinweis:</b> Die Verzögerung als feste Signatur der anderen Seite einführen. <span>Durchsicht 3.4</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-6">
+ <figure class="pic">
+  <div class="frame" data-n="6" role="img" aria-label="Schlüsselbild Szene 6: Von oben: der Mietwagen klein auf einer Allee zwischen Kiefernwäldern."></div>
+  <figcaption>Von oben: der Mietwagen klein auf einer Allee zwischen Kiefernwäldern.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Totale</dd><dt>Kamera</dt><dd>Drohne, fliegt langsam mit</dd><dt>Licht</dt><dd>Grauer Himmel, entsättigt</dd><dt>Ton</dt><dd>Zurückhaltende Musik, Reifen auf Kopfsteinpflaster</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 6</span>Deutschland</h3>
+  <p class="where"><span class="when" data-n="6">17:00–21:00</span> · Brandenburg, Landstraße · Tag, bedeckt</p>
+  <div class="body">
+<p>Die Familie kommt in Deutschland an.</p>
+<p>Sie mieten ein Auto und fahren Richtung Brandenburg.</p>
+<p>Die Landschaft verändert sich. Wälder, kleine Ortschaften, alte Häuser.</p>
+<p>Die Musik ist zurückhaltend.</p>
+  </div>
+  
+  <p class="note"><b>Hinweis:</b> Kann in Sz. 7 aufgehen und gibt so Minuten an Akt V ab. <span>Durchsicht 2.5</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-7">
+ <figure class="pic">
+  <div class="frame" data-n="7" role="img" aria-label="Schlüsselbild Szene 7: Im Rückspiegel steht für einen Augenblick eine Gestalt auf der Straße. Gegenschnitt: leer."></div>
+  <figcaption>Im Rückspiegel steht für einen Augenblick eine Gestalt auf der Straße. Gegenschnitt: leer.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Detail / Insert</dd><dt>Kamera</dt><dd>Insert Rückspiegel, dann dreht Ethan sich um</dd><dt>Licht</dt><dd>Flaches graues Licht</dd><dt>Ton</dt><dd>Noahs Frage, Daniels „Bestimmt.“, dann nur der Motor</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 7</span>Die Fahrt nach Ziesar</h3>
+  <p class="where"><span class="when" data-n="7">21:00–27:00</span> · Landstraße vor Ziesar · Nachmittag</p>
+  <div class="body">
+<p>Die Familie fährt über Landstraßen.</p>
+<p>Noah entdeckt ein altes Haus am Straßenrand.</p>
+<p>Er fragt:</p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Papa, wohnt da jemand?“</span></p>
+<p>Daniel antwortet:</p>
+<p class="dl"><span class="who">DANIEL</span><span class="line">„Bestimmt.“</span></p>
+<p>Noah schaut weiter aus dem Fenster.</p>
+<p>Im Rückspiegel ist für einen Augenblick eine Person auf der Straße zu sehen.</p>
+<p>Ethan dreht sich um.</p>
+<p>Die Straße ist leer.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Spiegel</li><li>Doppelgänger</li></ul>
+  <p class="note"><b>Hinweis:</b> Noahs altes Haus in der Zeitschleife (Sz. 31) wieder zeigen. Dazu Daniels Satz: „Hier darfst du nicht fahren.“ <span>Durchsicht 3.5</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-8">
+ <figure class="pic">
+  <div class="frame" data-n="8" role="img" aria-label="Schlüsselbild Szene 8: Die Villa in der blauen Stunde, warmes Licht in den Fenstern. Das Auto rollt auf den Kies."></div>
+  <figcaption>Die Villa in der blauen Stunde, warmes Licht in den Fenstern. Das Auto rollt auf den Kies.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Totale</dd><dt>Kamera</dt><dd>Weite Einstellung, das Auto fährt ins Bild</dd><dt>Licht</dt><dd>Blaue Stunde, warme Fenster</dd><dt>Ton</dt><dd>Kies, Krähen, Elizabeths Begrüßung</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 8</span>Elizabeths Villa</h3>
+  <p class="where"><span class="when" data-n="8">27:00–34:00</span> · Villa, Auffahrt · Dämmerung</p>
+  <div class="body">
+<p>Die Familie erreicht die alte Villa.</p>
+<p>Elizabeth begrüßt alle herzlich.</p>
+<p>Sie umarmt Sarah, Daniel und die Kinder.</p>
+<p>Das Haus wirkt gepflegt, aber alt.</p>
+<p>Elizabeth führt die Familie durch die Räume.</p>
+<p>Als Ethan den Keller entdeckt, sagt Elizabeth beiläufig:</p>
+<p class="dl"><span class="who">ELIZABETH</span><span class="line">„Da unten gibt es nichts Interessantes. Den Keller benutzen wir nicht.“</span></p>
+<p>Sie lächelt.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Keller</li></ul>
+  <p class="note"><b>Hinweis:</b> Diese Einstellung kehrt in Sz. 21 als Foto an der Kellerwand wieder, mit einem zweiten Ethan im Fenster. <span>Durchsicht 3.5</span></p>
+ </div>
+</article>
+</section>
+<section class="act" id="akt-2" aria-labelledby="akt-2-h">
+<div class="acthead"><h2 id="akt-2-h">Akt II <em>Das Haus beobachtet euch</em></h2><p>34:00–65:00 · 31 min · Sz. 9–15</p></div>
+<article class="sz" id="sz-9">
+ <figure class="pic">
+  <div class="frame" data-n="9" role="img" aria-label="Schlüsselbild Szene 9: Die Familie am langen Tisch, Elizabeth am Kopfende. Hinter ihr, unscharf, die Kellertür im Flur."></div>
+  <figcaption>Die Familie am langen Tisch, Elizabeth am Kopfende. Hinter ihr, unscharf, die Kellertür im Flur.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbtotale</dd><dt>Kamera</dt><dd>Langsame Fahrt auf Elizabeth, als der Name Johann fällt</dd><dt>Licht</dt><dd>Lampenlicht, tiefe Schatten im Flur</dd><dt>Ton</dt><dd>Besteck, Gelächter, Stille nach „Johann“</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 9</span>Das Abendessen</h3>
+  <p class="where"><span class="when" data-n="9">34:00–40:00</span> · Villa, Esszimmer · Abend</p>
+  <div class="body">
+<p>Die Familie sitzt gemeinsam am Tisch.</p>
+<p>Elizabeth erzählt von der Familiengeschichte.</p>
+<p>Sie erwähnt Johann.</p>
+<p>Als Ethan nachfragt, wechselt sie das Thema.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Keller</li></ul>
+  
+ </div>
+</article>
+<article class="sz" id="sz-10">
+ <figure class="pic">
+  <div class="frame" data-n="10" role="img" aria-label="Schlüsselbild Szene 10: Ethans Gesicht auf dem Kissen. Die Augen gehen auf."></div>
+  <figcaption>Ethans Gesicht auf dem Kissen. Die Augen gehen auf.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Groß</dd><dt>Kamera</dt><dd>Statisch, von oben</dd><dt>Licht</dt><dd>Mondlicht, kalt</dd><dt>Ton</dt><dd>Drei Schläge aus der Tiefe des Hauses, dann seine eigene Stimme: „Ethan?“</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 10</span>Das erste Klopfen</h3>
+  <p class="where"><span class="when" data-n="10">40:00–44:00</span> · Villa, Ethans Zimmer · Nacht</p>
+  <div class="body">
+<p>Ethan liegt nachts im Bett.</p>
+<p>Dreimaliges Klopfen.</p>
+<p>Er öffnet die Augen.</p>
+<p>Das Geräusch kommt aus Richtung Keller.</p>
+<p>Dann hört er seine eigene Stimme:</p>
+<p class="dl"><span class="line">„Ethan?“</span></p>
+<p>Er setzt sich auf.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Klopfen</li><li>Stimme</li><li>Keller</li></ul>
+  
+ </div>
+</article>
+<article class="sz" id="sz-11">
+ <figure class="pic">
+  <div class="frame" data-n="11" role="img" aria-label="Schlüsselbild Szene 11: Über Ethans Schulter: Am Ende des Flurs steht Noah im Schlafanzug vor der Kellertür und flüstert."></div>
+  <figcaption>Über Ethans Schulter: Am Ende des Flurs steht Noah im Schlafanzug vor der Kellertür und flüstert.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbtotale</dd><dt>Kamera</dt><dd>Über die Schulter, Ethan vorn angeschnitten</dd><dt>Licht</dt><dd>Nachtlicht in der Steckdose, sonst dunkel</dd><dt>Ton</dt><dd>Noahs Flüstern, keine Antwort hörbar</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 11</span>Noahs Gespräch</h3>
+  <p class="where"><span class="when" data-n="11">44:00–49:00</span> · Villa, Flur vor der Kellertür · Nacht</p>
+  <div class="body">
+<p>Ethan entdeckt Noah nachts auf dem Flur.</p>
+<p>Noah steht vor der Kellertür.</p>
+<p>Er spricht mit jemandem.</p>
+<p>Ethan fragt, mit wem er redet.</p>
+<p>Noah antwortet:</p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Mit dir.“</span></p>
+<p class="dl"><span class="who">ETHAN</span><span class="line">„Ich bin doch hier.“</span></p>
+<p>Noah schaut ihn verwirrt an.</p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Nein. Der andere Ethan.“</span></p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Keller</li><li>Stimme</li></ul>
+  <p class="note"><b>Hinweis:</b> Hier sagt Ethan den geheimen Satz zu Noah. Beim ersten Sehen fällt es nicht auf, aber das Haus hört mit. <span>Durchsicht 2.1</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-12">
+ <figure class="pic">
+  <div class="frame" data-n="12" role="img" aria-label="Schlüsselbild Szene 12: Frühstück. Alle lachen über Ethans Traum, nur Elizabeth sieht ihn an, einen Moment zu lang."></div>
+  <figcaption>Frühstück. Alle lachen über Ethans Traum, nur Elizabeth sieht ihn an, einen Moment zu lang.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbnah</dd><dt>Kamera</dt><dd>Schuss und Gegenschuss, die letzte Einstellung auf Elizabeth hält zu lang</dd><dt>Licht</dt><dd>Helles Morgenlicht</dd><dt>Ton</dt><dd>Radio, Kaffeemaschine</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 12</span>Der erste Morgen</h3>
+  <p class="where"><span class="when" data-n="12">49:00–53:00</span> · Villa, Küche · Morgen</p>
+  <div class="body">
+<p>Beim Frühstück verhält sich die Familie normal.</p>
+<p>Ethan erzählt von der Nacht.</p>
+<p>Alle halten es für einen Traum.</p>
+<p>Elizabeth schaut Ethan etwas zu lange an.</p>
+  </div>
+  
+  <p class="note"><b>Hinweis:</b> Der dritte verdächtige Elizabeth-Moment in Folge (Sz. 8, 12, 13). Einen schützenden Moment dagegensetzen. <span>Durchsicht 3.2</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-13">
+ <figure class="pic">
+  <div class="frame" data-n="13" role="img" aria-label="Schlüsselbild Szene 13: Das alte Familienfoto: Ein Junge darin hat Ethans Gesicht. Schärfeverlagerung, und Elizabeth steht hinter ihm."></div>
+  <figcaption>Das alte Familienfoto: Ein Junge darin hat Ethans Gesicht. Schärfeverlagerung, und Elizabeth steht hinter ihm.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Detail / Insert</dd><dt>Kamera</dt><dd>Insert Foto, dann Schärfe auf Elizabeth im Hintergrund</dd><dt>Licht</dt><dd>Fensterlicht im Flur</dd><dt>Ton</dt><dd>Die Dielen knarren erst, als sie schon da ist</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 13</span>Das Familienfoto</h3>
+  <p class="where"><span class="when" data-n="13">53:00–57:00</span> · Villa, Flur · Tag</p>
+  <div class="body">
+<p>Ethan entdeckt im Flur ein altes Familienfoto.</p>
+<p>Darauf sind mehrere Menschen zu sehen.</p>
+<p>Einer sieht exakt wie Ethan aus.</p>
+<p>Er nimmt das Bild von der Wand.</p>
+<p>Elizabeth steht plötzlich hinter ihm.</p>
+<p class="dl"><span class="who">ELIZABETH</span><span class="line">„Das ist eine alte Familienaufnahme.“</span></p>
+<p>Ethan fragt:</p>
+<p class="dl"><span class="who">ETHAN</span><span class="line">„Wer ist der Junge?“</span></p>
+<p>Elizabeth nimmt ihm das Bild ab.</p>
+<p class="dl"><span class="who">ELIZABETH</span><span class="line">„Niemand.“</span></p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Fotos, Video</li></ul>
+  <p class="note"><b>Hinweis:</b> Johann und Ethan mit demselben Darsteller besetzen. <span>Durchsicht 3.5</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-14">
+ <figure class="pic">
+  <div class="frame" data-n="14" role="img" aria-label="Schlüsselbild Szene 14: Ethan, das Handy am Ohr, auf dem Display „Unbekannt“. Seine eigene Stimme, minimal verzögert."></div>
+  <figcaption>Ethan, das Handy am Ohr, auf dem Display „Unbekannt“. Seine eigene Stimme, minimal verzögert.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Groß</dd><dt>Kamera</dt><dd>Groß, Teleobjektiv, das Haus unscharf dahinter</dd><dt>Licht</dt><dd>Grauer Tag</dd><dt>Ton</dt><dd>Seine Stimme mit hauchdünnem Echo, dann bricht die Verbindung ab</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 14</span>Der erste Anruf</h3>
+  <p class="where"><span class="when" data-n="14">57:00–61:00</span> · Villa, Garten · Tag</p>
+  <div class="body">
+<p>Ethan erhält einen Anruf von einer unbekannten Nummer.</p>
+<p>Am anderen Ende hört er seine eigene Stimme.</p>
+<p class="dl"><span class="line">„Du musst Noah da rausholen.“</span></p>
+<p>Die Verbindung bricht ab.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Stimme</li><li>Zeit</li></ul>
+  <p class="note"><b>Hinweis:</b> Der Anruf wird nie aufgelöst. Vorschlag: Ethans Gegenstück will, dass die Familie es mit hinausnimmt. <span>Durchsicht 3.1</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-15">
+ <figure class="pic">
+  <div class="frame" data-n="15" role="img" aria-label="Schlüsselbild Szene 15: Frische Kratzer im Holz. Als Ethan sich umdreht, steht die Tür einen Spalt offen."></div>
+  <figcaption>Frische Kratzer im Holz. Als Ethan sich umdreht, steht die Tür einen Spalt offen.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Detail / Insert</dd><dt>Kamera</dt><dd>Insert Kratzer, dann geht Ethan auf die Kamera zu, hinter ihm öffnet sich unscharf die Tür</dd><dt>Licht</dt><dd>Schwaches Flurlicht, schwarzer Spalt</dd><dt>Ton</dt><dd>Flüstern von innen: sein Name</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 15</span>Die verschlossene Tür</h3>
+  <p class="where"><span class="when" data-n="15">61:00–65:00</span> · Villa, Kellertür · Abend</p>
+  <div class="body">
+<p>Ethan untersucht die Kellertür.</p>
+<p>Er entdeckt frische Kratzer im Holz.</p>
+<p>Von innen wird leise sein Name geflüstert.</p>
+<p>Er geht zurück.</p>
+<p>Als er sich noch einmal umdreht, steht die Tür einen Spalt offen.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Keller</li><li>Stimme</li></ul>
+  <p class="note"><b>Hinweis:</b> Wer hat geöffnet? Später auflösen: Noah, er wurde darum gebeten. <span>Durchsicht 2.3</span></p>
+ </div>
+</article>
+</section>
+<section class="act" id="akt-3" aria-labelledby="akt-3-h">
+<div class="acthead"><h2 id="akt-3-h">Akt III <em>Die Wahrheit im Keller</em></h2><p>65:00–96:00 · 31 min · Sz. 16–21</p></div>
+<article class="sz" id="sz-16">
+ <figure class="pic">
+  <div class="frame" data-n="16" role="img" aria-label="Schlüsselbild Szene 16: Ethan und ein sehr alter Mann am Gartentor. Bei „Johann“ weicht der Mann zurück."></div>
+  <figcaption>Ethan und ein sehr alter Mann am Gartentor. Bei „Johann“ weicht der Mann zurück.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbnah</dd><dt>Kamera</dt><dd>Halbnah, ruhig, dann Ranfahrt auf den Mann</dd><dt>Licht</dt><dd>Bedeckter Tag</dd><dt>Ton</dt><dd>Dorfstille, ein Hund, weit weg ein Traktor</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 16</span>Der Dorfbewohner</h3>
+  <p class="where"><span class="when" data-n="16">65:00–70:00</span> · Ziesar, Dorfstraße · Tag</p>
+  <div class="body">
+<p>Ethan geht allein ins Dorf.</p>
+<p>Er trifft einen älteren Mann.</p>
+<p>Als Ethan den Namen Johann erwähnt, wird der Mann nervös.</p>
+<p>Er sagt:</p>
+<p class="dl"><span class="who">DORFBEWOHNER</span><span class="line">„Ihr hättet niemals zurückkommen dürfen.“</span></p>
+  </div>
+  
+  <p class="note"><b>Hinweis:</b> Dem Mann einen Namen und eine Geschichte geben, z. B. Albrecht Krüger, Jahrgang 1936, Augenzeuge von 1945. <span>Durchsicht 3.5</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-17">
+ <figure class="pic">
+  <div class="frame" data-n="17" role="img" aria-label="Schlüsselbild Szene 17: Foto von 1945: Johann vor der Villa, neben ihm ein zweiter Johann."></div>
+  <figcaption>Foto von 1945: Johann vor der Villa, neben ihm ein zweiter Johann.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Detail / Insert</dd><dt>Kamera</dt><dd>Insert, Ethans Taschenlampe streift das Foto</dd><dt>Licht</dt><dd>Staub im Fensterlicht</dd><dt>Ton</dt><dd>Papierrascheln, eine Uhr tickt</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 17</span>Die alte Chronik</h3>
+  <p class="where"><span class="when" data-n="17">70:00–75:00</span> · Villa, Arbeitszimmer · Tag</p>
+  <div class="body">
+<p>Ethan entdeckt in einem Schrank alte Dokumente.</p>
+<p>Ein Eintrag aus dem Jahr 1945 berichtet vom Verschwinden Johanns.</p>
+<p>Dazu gehört ein Foto.</p>
+<p>Johann steht vor der Villa.</p>
+<p>Neben ihm steht eine zweite Person mit identischem Gesicht.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Fotos, Video</li><li>Doppelgänger</li></ul>
+  
+ </div>
+</article>
+<article class="sz" id="sz-18">
+ <figure class="pic">
+  <div class="frame" data-n="18" role="img" aria-label="Schlüsselbild Szene 18: Noah malt, ohne aufzusehen. Auf dem Blatt: zwei Ethans."></div>
+  <figcaption>Noah malt, ohne aufzusehen. Auf dem Blatt: zwei Ethans.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Nah</dd><dt>Kamera</dt><dd>Nah auf Noah, dann Insert der Zeichnung</dd><dt>Licht</dt><dd>Weiches Tageslicht</dd><dt>Ton</dt><dd>Stift auf Papier, Noahs Satz ganz beiläufig</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 18</span>Noahs Geheimnis</h3>
+  <p class="where"><span class="when" data-n="18">75:00–80:00</span> · Villa, Kinderzimmer · Tag</p>
+  <div class="body">
+<p>Noah erzählt Ethan, dass sein nächtlicher Gesprächspartner ihm Dinge über die Familie erzählt.</p>
+<p>Er weiß von Geheimnissen, die Noah niemals jemandem erzählt hat.</p>
+<p>Noah sagt:</p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Er sagt, dass er bald bei uns wohnen darf.“</span></p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Stimme</li></ul>
+  <p class="note"><b>Hinweis:</b> Wenn der Doppelgänger alle Geheimnisse kennt, beweist der Satz in Sz. 29 nichts. <span>Durchsicht 2.1</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-19">
+ <figure class="pic">
+  <div class="frame" data-n="19" role="img" aria-label="Schlüsselbild Szene 19: Daniels Armbanduhr und die Küchenuhr in einem Bild: zwei verschiedene Zeiten."></div>
+  <figcaption>Daniels Armbanduhr und die Küchenuhr in einem Bild: zwei verschiedene Zeiten.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Detail / Insert</dd><dt>Kamera</dt><dd>Split-Diopter, Armbanduhr vorn und Küchenuhr hinten, beide scharf</dd><dt>Licht</dt><dd>Neutrales Tageslicht</dd><dt>Ton</dt><dd>Zwei Ticktakte, die nicht im Takt sind</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 19</span>Die Zeit stimmt nicht</h3>
+  <p class="where"><span class="when" data-n="19">80:00–84:00</span> · Villa, Küche · Tag</p>
+  <div class="body">
+<p>Daniel verlässt die Villa, um Besorgungen zu machen.</p>
+<p>Er kommt nach kurzer Zeit zurück.</p>
+<p>Er behauptet, zwei Stunden unterwegs gewesen zu sein.</p>
+<p>Seine Familie sagt, er sei nur zehn Minuten weg gewesen.</p>
+<p>Seine Armbanduhr zeigt eine andere Zeit als sämtliche Uhren im Haus.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Zeit</li></ul>
+  <p class="note"><b>Hinweis:</b> Auflösen: Der Daniel, der zurückkam, ist nicht mehr Daniel. <span>Durchsicht 2.2</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-20">
+ <figure class="pic">
+  <div class="frame" data-n="20" role="img" aria-label="Schlüsselbild Szene 20: Elizabeth im Lampenlicht, zum ersten Mal ohne Lächeln."></div>
+  <figcaption>Elizabeth im Lampenlicht, zum ersten Mal ohne Lächeln.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Nah</dd><dt>Kamera</dt><dd>Nah, statisch, lange Einstellungen</dd><dt>Licht</dt><dd>Eine Lampe, hartes Seitenlicht</dd><dt>Ton</dt><dd>Kaum Musik, das Haus knackt</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 20</span>Elizabeths Geständnis</h3>
+  <p class="where"><span class="when" data-n="20">84:00–90:00</span> · Villa, Salon · Nacht</p>
+  <div class="body">
+<p>Ethan stellt Elizabeth zur Rede.</p>
+<p>Sie erzählt ihm, dass Johann 1945 seinen Doppelgänger gesehen hat.</p>
+<p>Sie erklärt, dass die Familie seit Generationen versucht, etwas im Keller einzusperren.</p>
+<p>Elizabeth sagt:</p>
+<p class="dl"><span class="who">ELIZABETH</span><span class="line">„Es kann dich nicht verlassen. Aber es kann dich ersetzen.“</span></p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Keller</li></ul>
+  <p class="note"><b>Hinweis:</b> „Es kann dich nicht verlassen“ heißt: an den Menschen gebunden. Das als erste Regel festhalten. <span>Durchsicht 2.3</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-21">
+ <figure class="pic">
+  <div class="frame" data-n="21" role="img" aria-label="Schlüsselbild Szene 21: Im Spiegel am Ende des Raums: Ethan, und hinter ihm ein zweiter Ethan. Gegenschuss: niemand."></div>
+  <figcaption>Im Spiegel am Ende des Raums: Ethan, und hinter ihm ein zweiter Ethan. Gegenschuss: niemand.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbnah</dd><dt>Kamera</dt><dd>Über den Spiegel, Ethan im Vordergrund von hinten</dd><dt>Licht</dt><dd>Handy-Taschenlampe, ein einzelner Lichtkegel</dd><dt>Ton</dt><dd>Atem, sonst nichts</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 21</span>Die Kellertreppe</h3>
+  <p class="where"><span class="when" data-n="21">90:00–96:00</span> · Keller, Raum mit Fotowand · Nacht</p>
+  <div class="body">
+<p>Ethan steigt heimlich hinunter.</p>
+<p>Er findet einen alten Raum voller Familienfotos, Zeitungsartikel und persönlicher Gegenstände.</p>
+<p>An der Wand hängen mehrere Fotos.</p>
+<p>Auf jedem ist ein Familienmitglied zu sehen.</p>
+<p>Doch auf einigen Fotos gibt es eine zweite Version der jeweiligen Person.</p>
+<p>Am Ende des Raums steht ein Spiegel.</p>
+<p>Im Spiegel sieht Ethan sich selbst.</p>
+<p>Hinter ihm steht ein zweiter Ethan.</p>
+<p>Er dreht sich um.</p>
+<p>Niemand ist da.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Keller</li><li>Fotos, Video</li><li>Spiegel</li><li>Doppelgänger</li></ul>
+  <p class="note"><b>Hinweis:</b> Das letzte Foto der Wand zeigt die Ankunft aus Sz. 8, mit einem zweiten Ethan im Fenster. <span>Durchsicht 3.5</span></p>
+ </div>
+</article>
+</section>
+<section class="act" id="akt-4" aria-labelledby="akt-4-h">
+<div class="acthead"><h2 id="akt-4-h">Akt IV <em>Niemand ist mehr sicher</em></h2><p>96:00–121:00 · 25 min · Sz. 22–27</p></div>
+<article class="sz" id="sz-22">
+ <figure class="pic">
+  <div class="frame" data-n="22" role="img" aria-label="Schlüsselbild Szene 22: Durch die Küchentür: Sarah am Herd. Von oben ruft Sarah nach Ethan. Die Frau am Herd dreht sich um und lächelt."></div>
+  <figcaption>Durch die Küchentür: Sarah am Herd. Von oben ruft Sarah nach Ethan. Die Frau am Herd dreht sich um und lächelt.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbtotale</dd><dt>Kamera</dt><dd>Statisch durch den Türrahmen</dd><dt>Licht</dt><dd>Warmes Küchenlicht, dunkler Flur davor</dd><dt>Ton</dt><dd>Sarahs Stimme von oben, eine Pfanne brutzelt</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 22</span>Die zweite Sarah</h3>
+  <p class="where"><span class="when" data-n="22">96:00–101:00</span> · Villa, Küche · Abend</p>
+  <div class="body">
+<p>Ethan kommt in die Küche.</p>
+<p>Sarah bereitet Essen vor.</p>
+<p>Er sieht sie durch die Tür gehen.</p>
+<p>Kurz darauf hört er Sarah aus dem oberen Stockwerk rufen.</p>
+<p>Er schaut in die Küche.</p>
+<p>Die Frau dort lächelt ihn an.</p>
+<p class="dl"><span class="who">SARAH</span><span class="line">„Was ist los, mein Schatz?“</span></p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Doppelgänger</li><li>Stimme</li></ul>
+  <p class="note"><b>Hinweis:</b> Die Bewegungsfolge klären. Die Doppelgängerin als die geduldigere Mutter spielen. <span>Durchsicht 3.3</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-23">
+ <figure class="pic">
+  <div class="frame" data-n="23" role="img" aria-label="Schlüsselbild Szene 23: Wiedergabe auf dem Handy: Im Hintergrund der Aufnahme steht Ethan."></div>
+  <figcaption>Wiedergabe auf dem Handy: Im Hintergrund der Aufnahme steht Ethan.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Detail / Insert</dd><dt>Kamera</dt><dd>Insert Display, Ethans Gesicht spiegelt sich im Glas</dd><dt>Licht</dt><dd>Nur das Display</dd><dt>Ton</dt><dd>Leises Rauschen der Aufnahme</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 23</span>Die Aufzeichnung</h3>
+  <p class="where"><span class="when" data-n="23">101:00–105:00</span> · Villa, Flur · Nacht</p>
+  <div class="body">
+<p>Ethan beginnt, heimlich Videoaufnahmen zu machen.</p>
+<p>Er filmt die Flure und die Familienmitglieder.</p>
+<p>Bei der Wiedergabe sieht er sich selbst im Hintergrund stehen.</p>
+<p>Obwohl er während der Aufnahme hinter der Kamera war.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Fotos, Video</li><li>Doppelgänger</li></ul>
+  
+ </div>
+</article>
+<article class="sz" id="sz-24">
+ <figure class="pic">
+  <div class="frame" data-n="24" role="img" aria-label="Schlüsselbild Szene 24: Das Haus steht offen, die Tür schlägt im Wind. Auf dem Tisch Johanns Foto, die Rückseite beschrieben."></div>
+  <figcaption>Das Haus steht offen, die Tür schlägt im Wind. Auf dem Tisch Johanns Foto, die Rückseite beschrieben.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Totale</dd><dt>Kamera</dt><dd>Weite Einstellung, dann Insert der Fotorückseite</dd><dt>Licht</dt><dd>Kalter Tag</dd><dt>Ton</dt><dd>Die Tür im Wind, sonst Stille</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 24</span>Der verschwundene Dorfbewohner</h3>
+  <p class="where"><span class="when" data-n="24">105:00–109:00</span> · Ziesar, Haus des Dorfbewohners · Tag, Wind</p>
+  <div class="body">
+<p>Der ältere Dorfbewohner verschwindet.</p>
+<p>Sein Haus steht offen.</p>
+<p>Auf dem Tisch liegt ein Foto von Johann.</p>
+<p>Auf der Rückseite steht:</p>
+<p class="dl"><span class="line">„Sie nehmen nicht deinen Körper. Sie nehmen deinen Platz.“</span></p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Fotos, Video</li></ul>
+  <p class="note"><b>Hinweis:</b> Dieser Satz ist der Schlüssel zum Ende. <span>Durchsicht 2.3</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-25">
+ <figure class="pic">
+  <div class="frame" data-n="25" role="img" aria-label="Schlüsselbild Szene 25: Zwei identische Noahs nebeneinander. Einer hält Ethans Hand, der andere bittet um Hilfe."></div>
+  <figcaption>Zwei identische Noahs nebeneinander. Einer hält Ethans Hand, der andere bittet um Hilfe.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbtotale</dd><dt>Kamera</dt><dd>Symmetrisch, frontal</dd><dt>Licht</dt><dd>Eine Glühbirne wie 1945</dd><dt>Ton</dt><dd>„Ethan, hilf mir.“, dann flackert das Licht</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 25</span>Das falsche Wiedersehen</h3>
+  <p class="where"><span class="when" data-n="25">109:00–114:00</span> · Keller · Nacht</p>
+  <div class="body">
+<p>Ethan findet Noah im Keller.</p>
+<p>Noah steht neben einem zweiten Jungen.</p>
+<p>Beide sehen identisch aus.</p>
+<p>Einer hält Ethans Hand.</p>
+<p>Der andere sagt:</p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Ethan, hilf mir.“</span></p>
+<p>Ethan weiß nicht, welcher Noah echt ist.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Doppelgänger</li><li>Keller</li></ul>
+  <p class="note"><b>Hinweis:</b> Wie Sz. 2 enden: Das Licht flackert, beide Noahs sind weg. Sonst hängt Sz. 26 in der Luft. <span>Durchsicht 2.4</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-26">
+ <figure class="pic">
+  <div class="frame" data-n="26" role="img" aria-label="Schlüsselbild Szene 26: Elizabeth erzählt alles, alte Fotos auf dem Tisch ausgebreitet."></div>
+  <figcaption>Elizabeth erzählt alles, alte Fotos auf dem Tisch ausgebreitet.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Nah</dd><dt>Kamera</dt><dd>Nah, langsame Kreisfahrt</dd><dt>Licht</dt><dd>Kerzen, der Strom flackert</dd><dt>Ton</dt><dd>Wind, ferne Stimmen im Haus</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 26</span>Elizabeths Wahrheit</h3>
+  <p class="where"><span class="when" data-n="26">114:00–118:00</span> · Villa, Salon · Nacht</p>
+  <div class="body">
+<p>Elizabeth erzählt die gesamte Geschichte.</p>
+<p>Johann war nicht das einzige Opfer.</p>
+<p>Über Generationen hinweg verschwanden Menschen in der Villa.</p>
+<p>Elizabeths Familie hielt das Wesen gefangen.</p>
+<p>Doch das Gefängnis funktioniert nur, solange die Familie es nicht freilässt.</p>
+<p>Die Ankunft der Millers hat die Ereignisse erneut ausgelöst.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Fotos, Video</li></ul>
+  <p class="note"><b>Hinweis:</b> Hier die drei Regeln klar aussprechen. <span>Durchsicht 2.3</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-27">
+ <figure class="pic">
+  <div class="frame" data-n="27" role="img" aria-label="Schlüsselbild Szene 27: Langer dunkler Korridor, lange gehalten. Am Ende erscheint ein Gesicht: Ethan."></div>
+  <figcaption>Langer dunkler Korridor, lange gehalten. Am Ende erscheint ein Gesicht: Ethan.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Totale</dd><dt>Kamera</dt><dd>Statisch, Zentralperspektive, kein Schnitt</dd><dt>Licht</dt><dd>Fast schwarz, nur Fensterlicht von der Seite</dd><dt>Ton</dt><dd>Schritte, schlagende Türen, Stimmen aus allen Zimmern</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 27</span>Der Stromausfall</h3>
+  <p class="where"><span class="when" data-n="27">118:00–121:00</span> · Villa, Korridor · Nacht, Stromausfall</p>
+  <div class="body">
+<p>Alle Lichter gehen aus.</p>
+<p>Man hört Schritte.</p>
+<p>Türen schlagen.</p>
+<p>Stimmen aus verschiedenen Zimmern rufen nach Ethan.</p>
+<p>Die Kamera bleibt lange in einem dunklen Flur.</p>
+<p>Dann erscheint ein Gesicht am Ende des Korridors.</p>
+<p>Es ist Ethan.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Stimme</li><li>Doppelgänger</li></ul>
+  
+ </div>
+</article>
+</section>
+<section class="act" id="akt-5" aria-labelledby="akt-5-h">
+<div class="acthead"><h2 id="akt-5-h">Akt V <em>Die andere Seite</em></h2><p>121:00–138:00 · 17 min · Sz. 28–33</p></div>
+<article class="sz" id="sz-28">
+ <figure class="pic">
+  <div class="frame" data-n="28" role="img" aria-label="Schlüsselbild Szene 28: Parallelmontage: Daniel, Ethan, Elizabeth an der Kellertür, jeder allein im Dunkeln."></div>
+  <figcaption>Parallelmontage: Daniel, Ethan, Elizabeth an der Kellertür, jeder allein im Dunkeln.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbnah</dd><dt>Kamera</dt><dd>Handkamera, Parallelmontage</dd><dt>Licht</dt><dd>Taschenlampen, Blitze durch die Fenster</dd><dt>Ton</dt><dd>Stimmen der Doppelgänger aus allen Richtungen</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 28</span>Die Familie zerbricht</h3>
+  <p class="where"><span class="when" data-n="28">121:00–125:00</span> · Villa, das ganze Haus · Nacht</p>
+  <div class="body">
+<p>Die Familie ist getrennt.</p>
+<p>Daniel sucht Sarah.</p>
+<p>Ethan sucht Noah.</p>
+<p>Elizabeth versucht, die Kellertür wieder zu verschließen.</p>
+<p>Die Stimmen der Doppelgänger kommen aus allen Richtungen.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Stimme</li><li>Keller</li><li>Doppelgänger</li></ul>
+  <p class="note"><b>Hinweis:</b> Eine Auflösung für Daniel und Sarah: Ethan findet den echten Daniel hinter dem Spiegel. <span>Durchsicht 2.2</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-29">
+ <figure class="pic">
+  <div class="frame" data-n="29" role="img" aria-label="Schlüsselbild Szene 29: Ethan und Noah, Stirn an Stirn. Noah sagt den Satz aus ihrer Kindheit."></div>
+  <figcaption>Ethan und Noah, Stirn an Stirn. Noah sagt den Satz aus ihrer Kindheit.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Nah</dd><dt>Kamera</dt><dd>Nah, Zweier</dd><dt>Licht</dt><dd>Ein Streifen Mondlicht</dd><dt>Ton</dt><dd>Für einen Moment Stille im Haus</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 29</span>Die Entscheidung</h3>
+  <p class="where"><span class="when" data-n="29">125:00–129:00</span> · Villa, Treppenhaus · Nacht</p>
+  <div class="body">
+<p>Ethan entdeckt den echten Noah.</p>
+<p>Er muss sich entscheiden, ob er ihm vertraut.</p>
+<p>Noah sagt einen Satz aus ihrer Kindheit, den nur die beiden kennen.</p>
+<p>Ethan nimmt seine Hand.</p>
+<p>Sie rennen gemeinsam Richtung Ausgang.</p>
+  </div>
+  
+  <p class="note"><b>Hinweis:</b> Der Satz fiel in Sz. 11 im Haus, also ist der Test wertlos. Ethan merkt es in Sz. 32. <span>Durchsicht 2.1</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-30">
+ <figure class="pic">
+  <div class="frame" data-n="30" role="img" aria-label="Schlüsselbild Szene 30: Vorn Elizabeth von hinten, am Ende des Flurs der junge Johann in der Kleidung von 1945. Er lächelt."></div>
+  <figcaption>Vorn Elizabeth von hinten, am Ende des Flurs der junge Johann in der Kleidung von 1945. Er lächelt.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbtotale</dd><dt>Kamera</dt><dd>Statisch, Elizabeth angeschnitten im Vordergrund</dd><dt>Licht</dt><dd>Fahles Licht aus der offenen Kellertür</dd><dt>Ton</dt><dd>„Jetzt fängt es erst an.“ Dann fällt die Kellertür zu</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 30</span>Der letzte Blick auf Elizabeth</h3>
+  <p class="where"><span class="when" data-n="30">129:00–132:00</span> · Villa, Flur · Nacht</p>
+  <div class="body">
+<p>Elizabeth bleibt in der Villa zurück.</p>
+<p>Sie sieht Johann im Flur stehen.</p>
+<p>Er lächelt.</p>
+<p class="dl"><span class="who">ELIZABETH</span><span class="line">„Es ist vorbei.“</span></p>
+<p>Johann antwortet:</p>
+<p class="dl"><span class="who">JOHANN</span><span class="line">„Nein. Jetzt fängt es erst an.“</span></p>
+<p>Die Tür zum Keller fällt zu.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Doppelgänger</li><li>Keller</li></ul>
+  <p class="note"><b>Hinweis:</b> Hinter Sz. 31 schieben: Erst Elizabeths Opfer öffnet die Straße. <span>Durchsicht 2.4</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-31">
+ <figure class="pic">
+  <div class="frame" data-n="31" role="img" aria-label="Schlüsselbild Szene 31: Scheinwerfer im Nebel. Das gelbe Ortsschild: Ziesar. Sie sind wieder am Anfang."></div>
+  <figcaption>Scheinwerfer im Nebel. Das gelbe Ortsschild: Ziesar. Sie sind wieder am Anfang.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Detail / Insert</dd><dt>Kamera</dt><dd>Vom Rücksitz durch die Frontscheibe, dann Insert Schild</dd><dt>Licht</dt><dd>Scheinwerfer im Nebel</dd><dt>Ton</dt><dd>Motor, Noahs Atem im Schlaf</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 31</span>Die Flucht</h3>
+  <p class="where"><span class="when" data-n="31">132:00–135:00</span> · Landstraße bei Ziesar · Nacht, Nebel</p>
+  <div class="body">
+<p>Ethan und Noah erreichen die Straße.</p>
+<p>Die Villa verschwindet im Nebel.</p>
+<p>Sie fahren los.</p>
+<p>Die Kamera zeigt die Straße aus der Perspektive des Rücksitzes.</p>
+<p>Noah schläft.</p>
+<p>Ethan fährt.</p>
+<p>Nach einigen Minuten sehen sie ein Ortsschild.</p>
+<p>ZIESAR.</p>
+<p>Sie sind wieder am Anfang.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Zeit</li></ul>
+  <p class="note"><b>Hinweis:</b> Vor dem Schild Noahs altes Haus aus Sz. 7 zeigen. So merkt man die Schleife. <span>Durchsicht 3.5</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-32">
+ <figure class="pic">
+  <div class="frame" data-n="32" role="img" aria-label="Schlüsselbild Szene 32: Ethans Augen im Rückspiegel. Schnitt auf Schwarz, bevor wir sehen, wer hinten sitzt."></div>
+  <figcaption>Ethans Augen im Rückspiegel. Schnitt auf Schwarz, bevor wir sehen, wer hinten sitzt.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Detail / Insert</dd><dt>Kamera</dt><dd>Insert Rückspiegel, harter Schnitt</dd><dt>Licht</dt><dd>Erstes graues Tageslicht</dd><dt>Ton</dt><dd>„Warum sitzt da noch jemand hinten?“, dann Schwarz</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 32</span>Die zweite Flucht</h3>
+  <p class="where"><span class="when" data-n="32">135:00–137:00</span> · Landstraße · Morgengrauen</p>
+  <div class="body">
+<p>Ethan versucht es erneut.</p>
+<p>Diesmal verändert sich die Umgebung.</p>
+<p>Er erreicht eine Landstraße.</p>
+<p>Die Villa ist nicht mehr zu sehen.</p>
+<p>Er glaubt, entkommen zu sein.</p>
+<p>Noah fragt:</p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Ethan?“</span></p>
+<p class="dl"><span class="who">ETHAN</span><span class="line">„Ja?“</span></p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Warum sitzt da noch jemand hinten?“</span></p>
+<p>Ethan schaut in den Rückspiegel.</p>
+<p>Das Bild schneidet abrupt auf Schwarz.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Spiegel</li><li>Doppelgänger</li></ul>
+  <p class="note"><b>Hinweis:</b> Das Spiegelbild ist hier pünktlich, und trotzdem sitzt jemand hinten. <span>Durchsicht 3.4</span></p>
+ </div>
+</article>
+<article class="sz" id="sz-33">
+ <figure class="pic">
+  <div class="frame" data-n="33" role="img" aria-label="Schlüsselbild Szene 33: Ethan von hinten im Sessel, der dunkle Flur vor ihm. Wir sehen nie sein Gesicht."></div>
+  <figcaption>Ethan von hinten im Sessel, der dunkle Flur vor ihm. Wir sehen nie sein Gesicht.</figcaption>
+  <dl class="kf"><dt>Einstellung</dt><dd>Halbtotale</dd><dt>Kamera</dt><dd>Statisch, bleibt im Wohnzimmer</dd><dt>Licht</dt><dd>Kühles Abendlicht, moderne Leere</dd><dt>Ton</dt><dd>Zwei Noah-Stimmen aus dem Flur, Ethans Stimme, Schwarz, dreimal Klopfen</dd></dl>
+ </figure>
+ <div class="txt">
+  <h3><span class="no">Sz. 33</span>Das offene Ende</h3>
+  <p class="where"><span class="when" data-n="33">137:00–138:00</span> · Haus in Los Angeles, Wohnzimmer · Abend</p>
+  <div class="body">
+<p>Einige Zeit später.</p>
+<p>Ein modernes Haus in Los Angeles.</p>
+<p>Ethan sitzt allein im Wohnzimmer.</p>
+<p>Er hört Noahs Stimme aus dem Flur.</p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Ethan?“</span></p>
+<p>Er steht auf.</p>
+<p>Die Kamera bleibt im Wohnzimmer.</p>
+<p>Aus dem Flur kommt eine zweite Stimme.</p>
+<p>Ebenfalls Noah.</p>
+<p class="dl"><span class="who">NOAH</span><span class="line">„Ethan, komm nicht her.“</span></p>
+<p>Stille.</p>
+<p>Dann hört man Ethans eigene Stimme:</p>
+<p class="dl"><span class="line">„Du weißt doch, wer ich bin.“</span></p>
+<p>SCHWARZBILD.</p>
+<p>Ein letztes Geräusch: dreimaliges Klopfen.</p>
+<p><strong>THE OTHER SIDE</strong></p>
+<p>ENDE.</p>
+  </div>
+  <ul class="mot" aria-label="Motive"><li>Stimme</li><li>Klopfen</li><li>Doppelgänger</li></ul>
+  <p class="note"><b>Hinweis:</b> Kamera hinter Ethan: offen lassen, ob er den letzten Satz selbst spricht. <span>Durchsicht 3.5</span></p>
+ </div>
+</article>
+</section>
+  </div>
+</main>
+
+<section class="band" id="durchsicht" aria-labelledby="ds-h">
+ <div class="wrap">
+  <h2 id="ds-h">Durchsicht</h2>
+  <p class="lede">Ausführlich, mit Setup-und-Payoff-Tabelle, Vorschlag für Stammbaum und Figuren und dem vollständigen Timing v2, im Repository unter the-other-side/docs/dramaturgie.md.</p>
+  <div class="ds">
+  <div>
+  <h2>Fünf Baustellen, nach Schaden sortiert</h2>
+  <ol class="bs">
+<li><h3>Szene 29 widerspricht Szene 18</h3><p>Wenn der Doppelgänger Noahs Geheimnisse kennt, beweist der Kindheitssatz nichts. Vorschlag: den Satz in Sz. 4 einführen, Ethan sagt ihn in Sz. 11 im Haus, in Sz. 32 merkt er, dass der Test wertlos war.</p><div class="chips"><a class="chip" href="#sz-18">Sz. 18</a><a class="chip" href="#sz-29">Sz. 29</a><a class="chip" href="#sz-4">Sz. 4</a><a class="chip" href="#sz-11">Sz. 11</a></div></li>
+<li><h3>Daniel und Sarah verschwinden</h3><p>Uhr, zweite Sarah und „Daniel sucht Sarah“ laufen ins Leere. Vorschlag: Der Daniel aus Sz. 19 ist nicht mehr Daniel, den echten findet Ethan in Sz. 28 im Keller. Für Sarah eine Fassung entscheiden.</p><div class="chips"><a class="chip" href="#sz-19">Sz. 19</a><a class="chip" href="#sz-22">Sz. 22</a><a class="chip" href="#sz-28">Sz. 28</a><a class="chip" href="#sz-33">Sz. 33</a></div></li>
+<li><h3>Das Wesen braucht feste Regeln</h3><p>Drei Regeln: an seinen Menschen gebunden, kommt nur durch die Kellertür, wenn jemand vom selben Blut öffnet, nimmt den Platz, und einer muss bleiben. Damit wird das Ende logisch.</p><div class="chips"><a class="chip" href="#sz-20">Sz. 20</a><a class="chip" href="#sz-26">Sz. 26</a><a class="chip" href="#sz-1">Sz. 1</a><a class="chip" href="#sz-15">Sz. 15</a><a class="chip" href="#sz-3">Sz. 3</a><a class="chip" href="#sz-24">Sz. 24</a></div></li>
+<li><h3>Zwei Brüche in der Kausalkette</h3><p>Sz. 25 endet mit dem Verschwinden beider Noahs. Sz. 30 steht nach Sz. 31: Erst Elizabeths Opfer öffnet die Straße.</p><div class="chips"><a class="chip" href="#sz-25">Sz. 25</a><a class="chip" href="#sz-26">Sz. 26</a><a class="chip" href="#sz-30">Sz. 30</a><a class="chip" href="#sz-31">Sz. 31</a><a class="chip" href="#sz-32">Sz. 32</a></div></li>
+<li><h3>Akt I zu lang, Akt V zu knapp</h3><p>Sz. 6 geht in Sz. 7 auf. Akt V bekommt 26 statt 17 Minuten, das erste Ereignis im Haus kommt bei 31:00 statt 40:00. Am Zeitstrahl oben auf „Vorschlag v2“ schalten.</p><div class="chips"><a class="chip" href="#sz-6">Sz. 6</a><a class="chip" href="#sz-7">Sz. 7</a><a class="chip" href="#sz-28">Sz. 28</a><a class="chip" href="#sz-33">Sz. 33</a></div></li>
+  </ol>
+  </div>
+  <div>
+  <h2>Prüfung gegen die eigenen Vorgaben</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>Vorgabe</th><th>Stand</th><th>Befund</th></tr></thead>
+   <tbody>
+<tr><td data-l="Vorgabe">Ethan ist der emotionale und erzählerische Mittelpunkt.</td><td data-l="Stand"><span class="st ok">erfüllt</span></td><td data-l="Befund">In jeder Szene ab Sz. 4 dabei oder Blickpunkt. Es fehlt ein innerer Konflikt.</td></tr>
+<tr><td data-l="Vorgabe">Noah ist das wichtigste Bindeglied zum übernatürlichen Geschehen.</td><td data-l="Stand"><span class="st ok">erfüllt</span></td><td data-l="Befund">Sz. 11, 18, 25, 29, 32, 33.</td></tr>
+<tr><td data-l="Vorgabe">Elizabeth darf nicht von Anfang an offensichtlich böse wirken.</td><td data-l="Stand"><span class="st bad">gefährdet</span></td><td data-l="Befund">Sz. 8, 12, 13: drei verdächtige Momente in Folge.</td></tr>
+<tr><td data-l="Vorgabe">Das Wesen wird vor dem letzten Drittel niemals vollständig erklärt.</td><td data-l="Stand"><span class="st ok">erfüllt</span></td><td data-l="Befund">Letztes Drittel ab 92:00. Sz. 20 deutet nur an, Sz. 26 (114:00) erklärt.</td></tr>
+<tr><td data-l="Vorgabe">Die Doppelgänger sollen möglichst menschlich und glaubwürdig wirken.</td><td data-l="Stand"><span class="st">angelegt</span></td><td data-l="Befund">Sz. 22. Stärker, wenn die Doppelgänger die bessere Version sind.</td></tr>
+<tr><td data-l="Vorgabe">Die Zuschauer sollen mehrfach ihre eigenen Vermutungen infrage stellen.</td><td data-l="Stand"><span class="st">teilweise</span></td><td data-l="Befund">Elizabeth-Verdacht, falscher Noah. Daniel und der Kindheitssatz fehlen noch.</td></tr>
+<tr><td data-l="Vorgabe">Die Auflösung soll einige Fragen beantworten und neue Fragen aufwerfen.</td><td data-l="Stand"><span class="st">teilweise</span></td><td data-l="Befund">Neue Fragen stark. Antworten zu Eltern, Anruf und Uhr fehlen.</td></tr>
+<tr><td data-l="Vorgabe">Das Ende muss eine Fortsetzung ermöglichen, aber auch als eigenständiger Film funktionieren.</td><td data-l="Stand"><span class="st">teilweise</span></td><td data-l="Befund">Fortsetzung ja. Die offenen Elternfäden schwächen die Eigenständigkeit.</td></tr>
+   </tbody>
+  </table>
+  </div>
+  </div>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Der Szenentext steht unverändert so im Storyboard (the-other-side/docs/storyboard.md). Schlüsselbilder, Kamera, Licht, Ton, Motive, Hinweise und das Timing v2 sind Vorschläge aus der dramaturgischen Durchsicht (the-other-side/docs/dramaturgie.md).</p>
+    <p>Die Schlüsselbilder sind schematisch: Sie zeigen Einstellungsgröße und Bildaufbau, keine fertige Illustration. Gestrichelte rote Figuren sind Doppelgänger.</p>
+  </div>
+</footer>
+
+<script>
+{
+const D={"T":138.0,"motive":[["klopfen","Klopfen"],["stimme","Stimme"],["spiegel","Spiegel"],["foto","Fotos, Video"],["keller","Keller"],["zeit","Zeit"],["doppel","Doppelgänger"]],"acts":[{"id":"prolog","label":"Prolog","title":"1945: Der Ursprung","v1":[0.0,8.0],"v2":[0,7]},{"id":"akt-1","label":"Akt I","title":"Die Ankunft","v1":[8.0,34.0],"v2":[7,26]},{"id":"akt-2","label":"Akt II","title":"Das Haus beobachtet euch","v1":[34.0,65.0],"v2":[26,56]},{"id":"akt-3","label":"Akt III","title":"Die Wahrheit im Keller","v1":[65.0,96.0],"v2":[56,86]},{"id":"akt-4","label":"Akt IV","title":"Niemand ist mehr sicher","v1":[96.0,121.0],"v2":[86,112]},{"id":"akt-5","label":"Akt V","title":"Die andere Seite","v1":[121.0,138.0],"v2":[112,138]}],"scenes":[{"n":1,"title":"Das Geräusch","v1":[0.0,2.0],"v2":[0,2],"motive":["klopfen","keller","stimme"],"light":"nacht45","frame":[{"t":"corridor"},{"t":"flak"},{"t":"door","x":0.5,"w":0.09,"h":0.42,"by":0.74},{"t":"fig","s":"HT","x":0.42}]},{"n":2,"title":"Der Doppelgänger","v1":[2.0,5.0],"v2":[2,5],"motive":["doppel","keller","stimme"],"light":"nacht45","frame":[{"t":"bulb","x":0.5},{"t":"fig","s":"HN","x":0.28,"f":1},{"t":"fig","s":"HN","x":0.7,"d":1}]},{"n":3,"title":"Der letzte Blick","v1":[5.0,8.0],"v2":[5,7],"motive":["doppel","stimme"],"light":"nacht45","frame":[{"t":"door","x":0.56,"w":0.2,"h":0.8,"open":1},{"t":"fig","s":"HT","x":0.56,"d":1,"k":0.62},{"t":"fig","s":"A","x":0.3}]},{"n":4,"title":"Los Angeles","v1":[8.0,13.0],"v2":[7,11],"motive":[],"light":"la","frame":[{"t":"table","y":0.78},{"t":"fig","s":"HT","x":0.16,"f":1},{"t":"fig","s":"HT","x":0.43},{"t":"fig","s":"HT","x":0.58},{"t":"fig","s":"HT","x":0.74,"c":1}]},{"n":5,"title":"Der Flug","v1":[13.0,17.0],"v2":[11,14],"motive":["spiegel","zeit"],"light":"kabine","frame":[{"t":"win","x":0.6,"w":0.24,"h":0.74},{"t":"fig","s":"HN","x":0.6,"d":1,"k":0.55,"cl":1},{"t":"fig","s":"N","x":0.25}]},{"n":6,"title":"Deutschland","v1":[17.0,21.0],"v2":[14,16],"motive":[],"light":"tag","frame":[{"t":"aerial"}]},{"n":7,"title":"Die Fahrt nach Ziesar","v1":[21.0,27.0],"v2":[16,20],"motive":["spiegel","doppel"],"light":"tag","frame":[{"t":"rear","mode":"road"}]},{"n":8,"title":"Elizabeths Villa","v1":[27.0,34.0],"v2":[20,26],"motive":["keller"],"light":"daemmerung","frame":[{"t":"horizon"},{"t":"trees"},{"t":"villa","x":0.55,"w":0.42},{"t":"fig","s":"T","x":0.2},{"t":"fig","s":"T","x":0.25},{"t":"fig","s":"T","x":0.29,"c":1}]},{"n":9,"title":"Das Abendessen","v1":[34.0,40.0],"v2":[26,31],"motive":["keller"],"light":"kerze","frame":[{"t":"door","x":0.5,"w":0.1,"h":0.5,"by":0.7},{"t":"fig","s":"HT","x":0.5},{"t":"fig","s":"HT","x":0.2,"k":1.1},{"t":"fig","s":"HT","x":0.32,"c":1,"k":1.1},{"t":"fig","s":"HT","x":0.7,"k":1.1},{"t":"fig","s":"HT","x":0.83,"k":1.1},{"t":"table","y":0.8}]},{"n":10,"title":"Das erste Klopfen","v1":[40.0,44.0],"v2":[31,35],"motive":["klopfen","stimme","keller"],"light":"nacht","frame":[{"t":"fig","s":"G","x":0.5}]},{"n":11,"title":"Noahs Gespräch","v1":[44.0,49.0],"v2":[35,40],"motive":["keller","stimme"],"light":"nacht","frame":[{"t":"corridor"},{"t":"door","x":0.5,"w":0.09,"h":0.42,"by":0.74},{"t":"fig","s":"T","x":0.5,"c":1,"k":1.5,"fy":0.74},{"t":"fig","s":"N","x":0.14,"f":1}]},{"n":12,"title":"Der erste Morgen","v1":[49.0,53.0],"v2":[40,43],"motive":[],"light":"tag","frame":[{"t":"fig","s":"HN","x":0.24,"f":1},{"t":"fig","s":"HN","x":0.7}]},{"n":13,"title":"Das Familienfoto","v1":[53.0,57.0],"v2":[43,47],"motive":["foto"],"light":"tag","frame":[{"t":"photo","n":"group"}]},{"n":14,"title":"Der erste Anruf","v1":[57.0,61.0],"v2":[47,51],"motive":["stimme","zeit"],"light":"tag","frame":[{"t":"villa","x":0.78,"w":0.5,"f":1},{"t":"fig","s":"G","x":0.36}]},{"n":15,"title":"Die verschlossene Tür","v1":[61.0,65.0],"v2":[51,56],"motive":["keller","stimme"],"light":"nacht","frame":[{"t":"scratch"}]},{"n":16,"title":"Der Dorfbewohner","v1":[65.0,70.0],"v2":[56,61],"motive":[],"light":"tag","frame":[{"t":"horizon","y":0.55},{"t":"fig","s":"HN","x":0.33},{"t":"fig","s":"HN","x":0.68,"k":0.94}]},{"n":17,"title":"Die alte Chronik","v1":[70.0,75.0],"v2":[61,66],"motive":["foto","doppel"],"light":"tag","frame":[{"t":"photo","n":"two"}]},{"n":18,"title":"Noahs Geheimnis","v1":[75.0,80.0],"v2":[66,71],"motive":["stimme"],"light":"tag","frame":[{"t":"fig","s":"N","x":0.42},{"t":"drawing","x":0.74}]},{"n":19,"title":"Die Zeit stimmt nicht","v1":[80.0,84.0],"v2":[71,75],"motive":["zeit"],"light":"tag","frame":[{"t":"watch"}]},{"n":20,"title":"Elizabeths Geständnis","v1":[84.0,90.0],"v2":[75,80],"motive":["keller"],"light":"kerze","frame":[{"t":"lamp","x":0.2},{"t":"fig","s":"N","x":0.56}]},{"n":21,"title":"Die Kellertreppe","v1":[90.0,96.0],"v2":[80,86],"motive":["keller","foto","spiegel","doppel"],"light":"dunkel","frame":[{"t":"photos"},{"t":"mirror","x":0.6,"w":0.26,"h":0.8},{"t":"fig","s":"HT","x":0.57,"k":0.6,"fy":0.84,"cl":1},{"t":"fig","s":"HT","x":0.65,"k":0.6,"fy":0.84,"d":1,"cl":1},{"t":"fig","s":"HN","x":0.27,"f":1}]},{"n":22,"title":"Die zweite Sarah","v1":[96.0,101.0],"v2":[86,91],"motive":["doppel","stimme"],"light":"daemmerung","frame":[{"t":"door","x":0.52,"w":0.34,"h":0.92,"open":1},{"t":"fig","s":"HT","x":0.55,"d":1,"k":0.85}]},{"n":23,"title":"Die Aufzeichnung","v1":[101.0,105.0],"v2":[91,95],"motive":["foto","doppel"],"light":"nacht","frame":[{"t":"screen"}]},{"n":24,"title":"Der verschwundene Dorfbewohner","v1":[105.0,109.0],"v2":[95,99],"motive":["foto"],"light":"tag","frame":[{"t":"horizon"},{"t":"house","x":0.6,"w":0.3},{"t":"fig","s":"T","x":0.22,"k":1.3}]},{"n":25,"title":"Das falsche Wiedersehen","v1":[109.0,114.0],"v2":[99,104],"motive":["doppel","keller"],"light":"kerze","frame":[{"t":"bulb","x":0.5},{"t":"fig","s":"HT","x":0.2,"f":1},{"t":"fig","s":"HT","x":0.44,"c":1},{"t":"fig","s":"HT","x":0.58,"c":1,"d":1}]},{"n":26,"title":"Elizabeths Wahrheit","v1":[114.0,118.0],"v2":[104,108],"motive":["foto"],"light":"kerze","frame":[{"t":"lamp","x":0.78},{"t":"fig","s":"N","x":0.4}]},{"n":27,"title":"Der Stromausfall","v1":[118.0,121.0],"v2":[108,112],"motive":["stimme","doppel"],"light":"dunkel","frame":[{"t":"corridor"},{"t":"fig","s":"T","x":0.5,"d":1,"k":1.6,"fy":0.74}]},{"n":28,"title":"Die Familie zerbricht","v1":[121.0,125.0],"v2":[112,118],"motive":["stimme","keller","doppel"],"light":"dunkel","frame":[{"t":"door","x":0.62,"w":0.16,"h":0.7,"by":0.9},{"t":"fig","s":"HT","x":0.62,"k":0.82},{"t":"fig","s":"HN","x":0.2,"f":1}]},{"n":29,"title":"Die Entscheidung","v1":[125.0,129.0],"v2":[118,123],"motive":[],"light":"dunkel","frame":[{"t":"fig","s":"N","x":0.38},{"t":"fig","s":"N","x":0.62,"c":1}]},{"n":30,"title":"Der letzte Blick auf Elizabeth","v1":[129.0,132.0],"v2":[127,131],"motive":["doppel","keller"],"light":"dunkel","frame":[{"t":"corridor"},{"t":"fig","s":"T","x":0.5,"d":1,"k":1.6,"fy":0.74},{"t":"fig","s":"N","x":0.2,"f":1}]},{"n":31,"title":"Die Flucht","v1":[132.0,135.0],"v2":[123,127],"motive":["zeit"],"light":"nacht","frame":[{"t":"sign"}]},{"n":32,"title":"Die zweite Flucht","v1":[135.0,137.0],"v2":[131,135],"motive":["spiegel","doppel"],"light":"daemmerung","frame":[{"t":"rear","mode":"eyes"}]},{"n":33,"title":"Das offene Ende","v1":[137.0,138.0],"v2":[135,138],"motive":["stimme","klopfen","doppel"],"light":"daemmerung","frame":[{"t":"door","x":0.7,"w":0.13,"h":0.66,"by":0.84,"dark":1},{"t":"fig","s":"HN","x":0.36,"k":0.8,"top":0.3},{"t":"chair","x":0.36}]}]};
+const W=240,H=100,T=D.T;
+const $=s=>document.querySelector(s);
+const f1=n=>(+n).toFixed(1);
+const pt=(x,y)=>f1(x)+','+f1(y);
+const pad=m=>String(Math.round(m)).padStart(2,'0')+':00';
+const pct=m=>m/T*100;
+const rng=seed=>{let s=seed;return()=>(s=s*16807%2147483647)/2147483647};
+const FP='M8 9A8 8 0 1 1-8 9A8 8 0 1 1 8 9ZM-3 16.5L-3 20L-12 20Q-15 20-15 26L-14 56L-10 56L-10 100L-2 100L-1 60L1 60L2 100L10 100L10 56L14 56L15 26Q15 20 12 20L3 20L3 16.5Z';
+const VIS={T:{h:.22,fy:.84},HT:{h:.8,fy:.95},A:{u:72,top:.07},HN:{u:55,top:.08},N:{u:36,top:.1},G:{u:23,top:.06}};
+const CW=W*.24,CX=(W-CW)/2,CY=H*.24,CY2=H*.74;
+const yTop=x=>CY/CX*x,yBot=x=>H-(H-CY2)/CX*x;
+const wallQuad=(x1,x2,a,b,right)=>{const m=x=>right?W-x:x;const q=x=>{const t=yTop(x),u=yBot(x);return[t+(u-t)*a,t+(u-t)*b]};const[p1,p2]=q(x1),[p3,p4]=q(x2);return pt(m(x1),p1)+' '+pt(m(x2),p3)+' '+pt(m(x2),p4)+' '+pt(m(x1),p2)};
+const winAttr=o=>`cx="${f1(o.x*W)}" cy="${f1(H*.48)}" rx="${f1(o.w*W/2)}" ry="${f1(o.h*H/2)}"`;
+const mirAttr=o=>`x="${f1((o.x-o.w/2)*W)}" y="${f1((1-o.h)/2*H)}" width="${f1(o.w*W)}" height="${f1(o.h*H)}"`;
+const eye=(cx,cy)=>`<path class="eyew" d="M${f1(cx-13)} ${f1(cy)}Q${f1(cx)} ${f1(cy-8)} ${f1(cx+13)} ${f1(cy)}Q${f1(cx)} ${f1(cy+8)} ${f1(cx-13)} ${f1(cy)}Z"/><circle class="iris" cx="${f1(cx+2)}" cy="${f1(cy)}" r="4"/><path class="brow" d="M${f1(cx-14)} ${f1(cy-11)}Q${f1(cx)} ${f1(cy-16)} ${f1(cx+14)} ${f1(cy-10)}"/>`;
+const stick=(cx,top,h,c)=>{const r=h*.13,ny=top+2*r,hy=top+h*.62;return `<circle class="${c}" cx="${f1(cx)}" cy="${f1(top+r)}" r="${f1(r)}"/><path class="${c}" d="M${f1(cx)} ${f1(ny)}L${f1(cx)} ${f1(hy)}M${f1(cx-h*.22)} ${f1(top+h*.36)}L${f1(cx+h*.22)} ${f1(top+h*.36)}M${f1(cx)} ${f1(hy)}L${f1(cx-h*.16)} ${f1(top+h)}M${f1(cx)} ${f1(hy)}L${f1(cx+h*.16)} ${f1(top+h)}"/>`};
+const clock=(cx,cy,r,hh,mm,op)=>{let s=`<g opacity="${op}"><circle class="face" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/>`;for(let i=0;i<12;i++){const a=i*Math.PI/6;s+=`<line class="tick" x1="${f1(cx+Math.sin(a)*r*.8)}" y1="${f1(cy-Math.cos(a)*r*.8)}" x2="${f1(cx+Math.sin(a)*r*.92)}" y2="${f1(cy-Math.cos(a)*r*.92)}"/>`}const ha=((hh%12)+mm/60)*Math.PI/6,ma=mm*Math.PI/30;return s+`<line class="hand" x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(cx+Math.sin(ha)*r*.5)}" y2="${f1(cy-Math.cos(ha)*r*.5)}"/><line class="hand" x1="${f1(cx)}" y1="${f1(cy)}" x2="${f1(cx+Math.sin(ma)*r*.75)}" y2="${f1(cy-Math.cos(ma)*r*.75)}"/></g>`};
+const P={
+ fig(o){const v=VIS[o.s],m=o.k||1;let k,y;if(v.h){k=H*v.h/100*m*(o.c?.66:1);y=H*(o.fy??v.fy)-100*k}else{const top=o.top??v.top;k=H*(1-top)/v.u*m;y=H*top;if(o.c){k*=.82;y+=H*.18}}return `<path class="${o.d?'dbl':o.f?'fade':'sil'}" vector-effect="non-scaling-stroke" transform="translate(${f1(o.x*W)} ${f1(y)}) scale(${k.toFixed(3)})" d="${FP}"/>`},
+ door(o){const w=o.w*W,h=o.h*H,x=o.x*W-w/2,y=(o.by??.94)*H-h,c=o.open?'lit':o.dark?'void':'door';return `<rect class="${c}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="1"/>`+(c==='door'?`<circle class="knob" cx="${f1(x+w*.8)}" cy="${f1(y+h*.55)}" r="${f1(Math.max(.8,w*.05))}"/>`:'')},
+ corridor(){return `<polygon class="wall" points="0,0 ${pt(CX,CY)} ${pt(CX,CY2)} 0,${H}"/><polygon class="wall" points="${W},0 ${pt(W-CX,CY)} ${pt(W-CX,CY2)} ${W},${H}"/><polygon class="floor" points="0,${H} ${pt(CX,CY2)} ${pt(W-CX,CY2)} ${W},${H}"/><rect class="end" x="${f1(CX)}" y="${f1(CY)}" width="${f1(CW)}" height="${f1(CY2-CY)}"/><polygon class="sdoor" points="${wallQuad(W*.2,W*.27,.3,1,0)}"/><polygon class="sdoor" points="${wallQuad(W*.08,W*.17,.3,1,1)}"/>`},
+ flak(){return `<polygon class="flash" points="${wallQuad(W*.04,W*.13,.18,.55,0)}"/><polygon class="flash" points="${wallQuad(W*.25,W*.3,.2,.5,1)}"/>`},
+ bulb(o){const x=o.x*W,y=H*.14;return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(H*.62)}" fill="url(#bulbg)"/><line class="wire" x1="${f1(x)}" y1="0" x2="${f1(x)}" y2="${f1(y-2)}"/><circle class="bulb" cx="${f1(x)}" cy="${f1(y)}" r="2.6"/>`},
+ lamp(o){const x=o.x*W,y=H*.34;return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(H*.72)}" fill="url(#lampg)"/><path class="shade" d="M${f1(x-9)} ${f1(y)}L${f1(x-5)} ${f1(y-10)}L${f1(x+5)} ${f1(y-10)}L${f1(x+9)} ${f1(y)}Z"/>`},
+ table(o){const y=o.y*H;return `<rect class="tbl" x="${f1(W*.04)}" y="${f1(y)}" width="${f1(W*.92)}" height="${f1(H-y+1)}"/><rect class="tbltop" x="${f1(W*.04)}" y="${f1(y)}" width="${f1(W*.92)}" height="2"/>`},
+ win(o){return `<ellipse class="glass" ${winAttr(o)}/><ellipse class="rim" ${winAttr(o)}/>`},
+ mirror(o){const x=(o.x-o.w/2)*W,y=(1-o.h)/2*H;return `<rect class="mglass" ${mirAttr(o)}/><line class="sheen" x1="${f1(x+o.w*W*.15)}" y1="${f1(y+o.h*H*.85)}" x2="${f1(x+o.w*W*.55)}" y2="${f1(y+o.h*H*.1)}"/>`},
+ aerial(){const r=rng(66),x0=W*.16,y0=H+6,x1=W*.68,y1=-6,dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,hw=5;let s=`<rect class="forest" width="${W}" height="${H}"/>`;for(let i=0;i<300;i++){const x=r()*W,y=r()*H;if(Math.abs((x-x0)*nx+(y-y0)*ny)<hw+6)continue;s+=`<circle class="crown" cx="${f1(x)}" cy="${f1(y)}" r="${f1(2.2+r()*3.2)}" opacity="${(.45+r()*.5).toFixed(2)}"/>`}for(let t=0;t<=1;t+=.055){const cx=x0+dx*t,cy=y0+dy*t;s+=`<circle class="crown" cx="${f1(cx+nx*(hw+3))}" cy="${f1(cy+ny*(hw+3))}" r="2.4"/><circle class="crown" cx="${f1(cx-nx*(hw+3))}" cy="${f1(cy-ny*(hw+3))}" r="2.4"/>`}s+=`<polygon class="road" points="${pt(x0+nx*hw,y0+ny*hw)} ${pt(x1+nx*hw,y1+ny*hw)} ${pt(x1-nx*hw,y1-ny*hw)} ${pt(x0-nx*hw,y0-ny*hw)}"/>`;const ang=Math.atan2(dy,dx)*180/Math.PI;return s+`<rect class="car" x="-4" y="-2" width="8" height="4" rx="1" transform="translate(${f1(x0+dx*.55)} ${f1(y0+dy*.55)}) rotate(${f1(ang)})"/>`},
+ horizon(o){const y=(o.y??.62)*H;return `<rect class="ground" x="0" y="${f1(y)}" width="${W}" height="${f1(H-y)}"/><line class="hz" x1="0" y1="${f1(y)}" x2="${W}" y2="${f1(y)}"/>`},
+ trees(o){const r=rng(31),y=(o.y??.62)*H;let s='';for(let x=-4;x<W+6;x+=4+r()*5){const h=8+r()*14,w=h*.42;s+=`<path class="pine" d="M${f1(x-w)} ${f1(y)}L${f1(x)} ${f1(y-h)}L${f1(x+w)} ${f1(y)}Z"/>`}return s},
+ villa(o){const w=o.w*W,x=o.x*W-w/2,by=H*.8,bh=H*.32,y=by-bh,rh=H*.16;let s=`<g${o.f?' opacity=".45"':''}><path class="vil" d="M${f1(x-3)} ${f1(y)}L${f1(x+w*.18)} ${f1(y-rh)}L${f1(x+w*.82)} ${f1(y-rh)}L${f1(x+w+3)} ${f1(y)}Z"/><rect class="vil" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(bh)}"/><rect class="vil" x="${f1(x+w*.7)}" y="${f1(y-rh-6)}" width="4" height="8"/>`;for(let i=0;i<5;i++)for(let j=0;j<2;j++){const wx=x+w*(.1+i*.18),wy=y+bh*(.16+j*.44);if(i===2&&j===1){s+=`<rect class="vdoor" x="${f1(wx)}" y="${f1(wy)}" width="${f1(w*.08)}" height="${f1(by-wy)}"/>`;continue}s+=`<rect class="vwin${(i+j)%3===1?' off':''}" x="${f1(wx)}" y="${f1(wy)}" width="${f1(w*.08)}" height="${f1(bh*.26)}"/>`}return s+'</g>'},
+ house(o){const w=o.w*W,x=o.x*W-w/2,by=H*.8,bh=H*.26,y=by-bh,rh=H*.2;return `<path class="vil" d="M${f1(x-3)} ${f1(y)}L${f1(x+w/2)} ${f1(y-rh)}L${f1(x+w+3)} ${f1(y)}Z"/><rect class="vil" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(bh)}"/><rect class="vvoid" x="${f1(x+w*.42)}" y="${f1(y+bh*.3)}" width="${f1(w*.16)}" height="${f1(bh*.7)}"/><path class="leaf" d="M${f1(x+w*.58)} ${f1(y+bh*.3)}L${f1(x+w*.7)} ${f1(y+bh*.22)}L${f1(x+w*.7)} ${f1(by+2)}L${f1(x+w*.58)} ${f1(by)}Z"/><rect class="vwin off" x="${f1(x+w*.12)}" y="${f1(y+bh*.3)}" width="${f1(w*.16)}" height="${f1(bh*.3)}"/>`},
+ rear(o,sc){const x=W*.17,y=H*.2,w=W*.66,h=H*.56,id='rm'+sc.n;let s=`<rect class="stem" x="${f1(W/2-4)}" y="0" width="8" height="${f1(y)}"/><clipPath id="${id}"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="16"/></clipPath><g clip-path="url(#${id})">`;if(o.mode==='road'){const hy=y+h*.48;s+=`<rect class="rsky" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/><rect class="rgnd" x="${f1(x)}" y="${f1(hy)}" width="${f1(w)}" height="${f1(y+h-hy)}"/><polygon class="rroad" points="${pt(W/2-2,hy)} ${pt(W/2+2,hy)} ${pt(W/2+50,y+h)} ${pt(W/2-50,y+h)}"/>`+P.fig({s:'T',x:.5,d:1,k:1.1,fy:(hy+9)/H})}else{s+=`<rect class="rskin" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/>`+eye(W*.4,y+h*.52)+eye(W*.6,y+h*.52)+`<path class="dbl" vector-effect="non-scaling-stroke" transform="translate(${f1(x+w*.95)} ${f1(y+h*.3)}) scale(1.1)" d="${FP}"/>`}return s+`</g><rect class="rframe" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="16"/>`},
+ photo(o,sc){const w=W*.6,h=H*.82,x=(W-w)/2,y=(H-h)/2,ix=x+7,iy=y+7,iw=w-14,ih=h-22,id='ph'+sc.n;let s=`<g transform="rotate(-3 ${W/2} ${H/2})"><rect class="paper" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/><clipPath id="${id}"><rect x="${f1(ix)}" y="${f1(iy)}" width="${f1(iw)}" height="${f1(ih)}"/></clipPath><rect class="sepia" x="${f1(ix)}" y="${f1(iy)}" width="${f1(iw)}" height="${f1(ih)}"/><g clip-path="url(#${id})">`;if(o.n==='group'){for(let i=0;i<5;i++){const cx=ix+iw*(.13+i*.185),k=.95-(i%2)*.08;s+=`<path class="${i===1?'pdbl':'psil'}" vector-effect="non-scaling-stroke" transform="translate(${f1(cx)} ${f1(iy+ih*.28+(i%2)*3)}) scale(${k.toFixed(2)})" d="${FP}"/>`}}else{const vx=ix+iw*.12,vw=iw*.76,vy=iy+ih*.38,vh=ih*.45;s+=`<path class="pvil" d="M${f1(vx-2)} ${f1(vy)}L${f1(vx+vw*.2)} ${f1(vy-ih*.18)}L${f1(vx+vw*.8)} ${f1(vy-ih*.18)}L${f1(vx+vw+2)} ${f1(vy)}Z"/><rect class="pvil" x="${f1(vx)}" y="${f1(vy)}" width="${f1(vw)}" height="${f1(vh)}"/>`;const k=.44,fy=iy+ih-3-100*k;s+=`<path class="psil" vector-effect="non-scaling-stroke" transform="translate(${f1(ix+iw*.42)} ${f1(fy)}) scale(${k})" d="${FP}"/><path class="pdbl" vector-effect="non-scaling-stroke" transform="translate(${f1(ix+iw*.58)} ${f1(fy)}) scale(${k})" d="${FP}"/>`}return s+'</g></g>'},
+ drawing(o){const cx=o.x*W,w=W*.3,h=H*.72,x=cx-w/2,y=(H-h)/2;return `<g transform="rotate(6 ${f1(cx)} ${H/2})"><rect class="sheet" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/>${stick(x+w*.33,y+h*.2,h*.62,'crayon')}${stick(x+w*.67,y+h*.2,h*.62,'crayon2')}</g>`},
+ watch(){return `<rect class="wband" x="0" y="${f1(H*.42)}" width="${f1(W*.34)}" height="${f1(H*.26)}" rx="3"/>`+clock(W*.34,H*.55,H*.3,4,10,1)+clock(W*.78,H*.3,H*.17,2,0,.55)},
+ screen(){const h=H*.88,w=h*.48,x=(W-w)/2,y=(H-h)/2,sx=x+3,sy=y+6,sw=w-6,sh=h-12,ew=sw*.34,eh=sh*.26,ex=W/2-ew/2,ey=sy+sh*.36;return `<circle cx="${W/2}" cy="${H/2}" r="${f1(H*.9)}" fill="url(#screeng)"/><rect class="phone" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="6"/><rect class="disp" x="${f1(sx)}" y="${f1(sy)}" width="${f1(sw)}" height="${f1(sh)}" rx="3"/><path class="dline" d="M${f1(sx)} ${f1(sy)}L${f1(ex)} ${f1(ey)}M${f1(sx+sw)} ${f1(sy)}L${f1(ex+ew)} ${f1(ey)}M${f1(sx)} ${f1(sy+sh*.86)}L${f1(ex)} ${f1(ey+eh)}M${f1(sx+sw)} ${f1(sy+sh*.86)}L${f1(ex+ew)} ${f1(ey+eh)}"/><rect class="end" x="${f1(ex)}" y="${f1(ey)}" width="${f1(ew)}" height="${f1(eh)}"/>`+P.fig({s:'T',x:.5,d:1,k:.62,fy:(ey+eh)/H})+`<line class="bar" x1="${f1(sx+3)}" y1="${f1(sy+sh*.94)}" x2="${f1(sx+sw*.6)}" y2="${f1(sy+sh*.94)}"/>`},
+ photos(){const r=rng(21);let s='';for(let i=0;i<16;i++){const x=W*(.03+r()*.36),y=H*(.08+r()*.5),w=10+r()*8,h=w*(.7+r()*.5);s+=`<rect class="pwall" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" transform="rotate(${f1(r()*10-5)} ${f1(x+w/2)} ${f1(y+h/2)})"/>`}return s},
+ sign(){const w=W*.48,h=H*.42,x=(W-w)/2,y=H*.16;return `<ellipse cx="${W/2}" cy="${f1(H*.95)}" rx="${f1(W*.6)}" ry="${f1(H*.7)}" fill="url(#headg)"/><rect class="post" x="${f1(x+w*.2)}" y="${f1(y+h)}" width="2.5" height="${f1(H-y-h)}"/><rect class="post" x="${f1(x+w*.8-2.5)}" y="${f1(y+h)}" width="2.5" height="${f1(H-y-h)}"/><rect class="ort" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="2"/><rect class="ortin" x="${f1(x+3)}" y="${f1(y+3)}" width="${f1(w-6)}" height="${f1(h-6)}" rx="1"/><text class="ortt" x="${W/2}" y="${f1(y+h*.64)}">Ziesar</text>`},
+ scratch(){const r=rng(15);let s=`<rect class="wood" width="${W}" height="${H}"/>`;for(let i=0;i<26;i++){const x=r()*W*.78;s+=`<line class="grain" x1="${f1(x)}" y1="0" x2="${f1(x+r()*4-2)}" y2="${H}"/>`}for(let g=0;g<3;g++){const bx=W*(.3+g*.13),by=H*(.22+r()*.2);for(let i=0;i<4;i++)s+=`<line class="scr" x1="${f1(bx+i*3.5)}" y1="${f1(by)}" x2="${f1(bx+i*3.5+9)}" y2="${f1(by+26+r()*10)}"/>`}return s+`<rect class="gap" x="${f1(W*.8)}" y="0" width="${f1(W*.035)}" height="${H}"/><rect class="edge" x="${f1(W*.835)}" y="0" width="${f1(W*.165)}" height="${H}"/>`},
+ chair(o){const cx=o.x*W,w=W*.3,y=H*.52,l=cx-w/2,r=cx+w/2;return `<path class="chair" d="M${f1(l)} ${H}L${f1(l)} ${f1(y+8)}Q${f1(l)} ${f1(y)} ${f1(l+10)} ${f1(y)}L${f1(r-10)} ${f1(y)}Q${f1(r)} ${f1(y)} ${f1(r)} ${f1(y+8)}L${f1(r)} ${H}Z"/>`}
+};
+function frame(sc){const c=sc.frame.find(o=>o.t==='win'||o.t==='mirror');let defs=c?`<clipPath id="cl-${sc.n}">${c.t==='win'?`<ellipse ${winAttr(c)}/>`:`<rect ${mirAttr(c)}/>`}</clipPath>`:'',body='';for(const o of sc.frame){const f=P[o.t];if(!f)continue;const s=f(o,sc);body+=o.cl?`<g clip-path="url(#cl-${sc.n})">${s}</g>`:s}return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs>${defs}</defs><rect width="${W}" height="${H}" fill="url(#L-${sc.light})"/>${body}<rect width="${W}" height="${H}" fill="url(#vig)"/></svg>`}
+document.querySelectorAll('.frame[data-n]').forEach(el=>{const sc=D.scenes[+el.dataset.n-1];try{el.innerHTML=frame(sc)}catch(e){console.error('Szene',sc.n,e)}});
+
+const tl=$('#tl'),lbl=Object.fromEntries(D.motive);
+let h='<div class="lab"></div><div class="trk mk" id="mk"></div><div class="lab">Akte</div><div class="trk" id="t-acts"></div><div class="lab">Szenen</div><div class="trk" id="t-sc"></div>';
+for(const[k,l]of D.motive)h+=`<div class="lab" title="${l}">${l}</div><div class="trk m" id="t-${k}"></div>`;
+h+='<div class="lab"></div><div class="trk ax" id="ax"></div><div class="ov" id="ov"></div><div class="tip" id="tip" hidden></div>';
+tl.innerHTML=h;
+const tip=$('#tip');
+const mk=(cls,href,txt,aria,parent)=>{const e=document.createElement('a');e.className=cls;e.href=href;if(txt!=null)e.innerHTML=`<span>${txt}</span>`;e.setAttribute('aria-label',aria);parent.append(e);return e};
+const actEls=D.acts.map(a=>mk('clip',`#${a.id}`,a.label,`${a.label}: ${a.title}`,$('#t-acts')));
+const scEls=D.scenes.map(s=>{const e=mk('clip sc',`#sz-${s.n}`,s.n,`Szene ${s.n}: ${s.title}`,$('#t-sc'));e.dataset.n=s.n;return e});
+const dots=[];D.scenes.forEach(s=>s.motive.forEach(k=>{const e=mk('dot',`#sz-${s.n}`,null,`${lbl[k]} in Szene ${s.n}: ${s.title}`,$('#t-'+k));e.dataset.n=s.n;dots.push([e,s])}));
+$('#ov').innerHTML=`<i style="left:${pct(69)}%"></i><i style="left:${pct(92)}%"></i>`;
+$('#mk').innerHTML=`<span style="left:${pct(69)}%">Mitte</span><span style="left:${pct(92)}%">letztes Drittel</span>`;
+let V='v1';
+try{const s=localStorage.getItem('tos-version');if(s==='v1'||s==='v2')V=s}catch(e){}
+const place=(el,[a,b])=>{el.style.left=`calc(${pct(a)}% + 1px)`;el.style.width=`calc(${pct(b-a)}% - 2px)`};
+function labels(){const tw=$('#t-sc').clientWidth;D.scenes.forEach((s,i)=>{const[a,b]=s[V];scEls[i].classList.toggle('tiny',tw*(b-a)/T<(s.n<10?15:21))});D.acts.forEach((a,i)=>{const[x,y]=a[V];actEls[i].classList.toggle('tiny',tw*(y-x)/T<50)})}
+function setV(v){V=v;
+ D.acts.forEach((a,i)=>place(actEls[i],a[v]));
+ D.scenes.forEach((s,i)=>place(scEls[i],s[v]));
+ dots.forEach(([e,s])=>{const[a,b]=s[v];e.style.left=pct((a+b)/2)+'%'});
+ const s10=D.scenes[9][v][0],s26=D.scenes[25][v][0],a5=D.acts[5][v];
+ $('#kpi').innerHTML=`<div><b>${pad(s10)}</b><span>Erstes Ereignis im Haus (Sz. 10)</span></div><div><b>${a5[1]-a5[0]} min</b><span>Länge von Akt V, dem Finale</span></div><div><b>${pad(s26)}</b><span>Das Wesen wird erklärt (Sz. 26)</span></div>`;
+ document.querySelectorAll('.when[data-n]').forEach(e=>{const s=D.scenes[+e.dataset.n-1],[a,b]=s[v];e.textContent=(v==='v2'?'v2: ':'')+pad(a)+'–'+pad(b)});
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+ labels();
+ try{localStorage.setItem('tos-version',v)}catch(e){}}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setV(b.dataset.v)));
+function axis(){const tw=$('#ax').clientWidth,step=tw<420?30:15;let s='';for(let m=0;m<=T;m+=step){const p=pct(m),tr=m===0?'translateX(0)':p>95?'translateX(-100%)':'translateX(-50%)';s+=`<span style="left:${p}%;transform:${tr}">${m}</span>`}$('#ax').innerHTML=s;labels()}
+const ro=new ResizeObserver(axis);ro.observe(tl);
+function showTip(el){const s=D.scenes[+el.dataset.n-1],[a,b]=s[V];tip.textContent=`Sz. ${s.n} · ${s.title} · ${pad(a)}–${pad(b)}`;tip.hidden=false;const r=el.getBoundingClientRect(),R=tl.getBoundingClientRect(),tw=tip.offsetWidth;let cx=r.left+r.width/2-R.left;cx=Math.max(tw/2,Math.min(R.width-tw/2,cx));tip.style.left=cx+'px';tip.style.top=(r.top-R.top-6)+'px'}
+tl.addEventListener('pointerover',e=>{const el=e.target.closest('[data-n]');if(el)showTip(el);else tip.hidden=true});
+tl.addEventListener('pointerleave',()=>{tip.hidden=true});
+tl.addEventListener('focusin',e=>{const el=e.target.closest('[data-n]');if(el)showTip(el)});
+tl.addEventListener('focusout',()=>{tip.hidden=true});
+function mark(){const m=location.hash.match(/^#sz-(\d+)$/);scEls.forEach(c=>c.classList.toggle('on',!!m&&c.dataset.n===m[1]))}
+addEventListener('hashchange',mark);
+setV(V);mark();
+}
+</script>
+</body>
+</html>
