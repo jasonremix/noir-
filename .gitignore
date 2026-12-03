@@ -3,3 +3,9 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# We Are The People remix: the song, its stems, lyrics and melody transcription are not ours to publish.
+# Audio exports stay local; rebuild with we-are-the-people-remix/README.md
+we-are-the-people-remix/exports/
+we-are-the-people-remix/src/melodies.json
+we-are-the-people-remix/src/captions.json
+__pycache__/

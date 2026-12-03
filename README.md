@@ -16,3 +16,10 @@ Der Film ist Code (`heldenzeit-teaser/film.js`, jedes Frame ist eine reine Funkt
 motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), Beat-Raster aus dem Song gemessen
 (180 BPM, `beats.json`), Shotlist und Critique-Log in `heldenzeit-teaser/docs/`.
 `heldenzeit-teaser-outnow/` ist derselbe Film mit der Endkarte „Jetzt überall“ (`film.json` → `"version": "outnow"`).
+
+## We Are The People (ZAEVEN Remix) – Uptempo · 210 BPM
+
+Festival-Bootleg von „We Are The People“ (Empire of the Sun) mit verständlichem Half-Time-Gesang und
+2010-Elementen (Supersaw-Anthem-Lead, Reverse Bass). Pipeline, Arrangement und Messwerte in
+`we-are-the-people-remix/` (README + `docs/ANALYSE.md`). Die Audio-Exporte (MP3, 60-s-TikTok-Preview als
+MP3 und 9:16-MP4) bleiben lokal in `we-are-the-people-remix/exports/` und sind nicht im öffentlichen Repo.
