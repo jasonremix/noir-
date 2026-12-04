@@ -11,18 +11,18 @@ Mit Jason Bürger und Laura-Sophie Ranneck · Regie und Drehbuch: Jason Bürger 
 
 ## Fertige Dateien (`renders/`)
 
-| Datei | Format | Länge | Codec |
-|---|---|---|---|
-| `DAS_TAGEBUCH_Trailer_3840x2160_24fps_H265.mp4` | 4K UHD 16:9 (Bild im Kinoformat 2,39:1) | 90 s | H.265, AAC 320 kbit/s |
-| `DAS_TAGEBUCH_Trailer_1920x1080_24fps_H264.mp4` | Full HD 16:9 | 90 s | H.264 High, AAC 320 kbit/s |
-| `DAS_TAGEBUCH_Trailer_1080x1920_9x16_24fps_H264.mp4` | 9:16 (Reels, TikTok, Shorts), eigene Bildkomposition | 90 s | H.264 High, AAC |
-| `DAS_TAGEBUCH_Teaser_30s_1920x1080_H264.mp4` | Teaser 16:9 | 30 s | H.264 High, AAC |
-| `DAS_TAGEBUCH_Teaser_30s_1080x1920_9x16_H264.mp4` | Teaser 9:16 | 30 s | H.264 High, AAC |
-| `DAS_TAGEBUCH_Cut_15s_1920x1080_H264.mp4` | 15-s-Cut 16:9 | 15 s | H.264 High, AAC |
-| `DAS_TAGEBUCH_Cut_15s_1080x1920_9x16_H264.mp4` | 15-s-Cut 9:16 | 15 s | H.264 High, AAC |
-| `DAS_TAGEBUCH_Keyart_3840x2160.png` | Titelbild 16:9 | – | PNG |
-| `DAS_TAGEBUCH_Keyart_9x16_2160x3840.png` | Titelbild Hochformat (Plakat, Story) | – | PNG |
-| `DAS_TAGEBUCH_YouTube_Thumbnail_1280x720.jpg` | YouTube-Thumbnail (< 2 MB) | – | JPEG |
+| Datei | Format | Länge | Codec | Größe |
+|---|---|---|---|---|
+| `DAS_TAGEBUCH_Trailer_3840x2160_24fps_H265.mp4` | 4K UHD 16:9 (Bild im Kinoformat 2,39:1) | 90 s | H.265, AAC 320 kbit/s | 58.2 MB |
+| `DAS_TAGEBUCH_Trailer_1920x1080_24fps_H264.mp4` | Full HD 16:9 | 90 s | H.264 High, AAC 320 kbit/s | 55.5 MB |
+| `DAS_TAGEBUCH_Trailer_1080x1920_9x16_24fps_H264.mp4` | 9:16 (Reels, TikTok, Shorts), eigene Bildkomposition | 90 s | H.264 High, AAC | 56.3 MB |
+| `DAS_TAGEBUCH_Teaser_30s_1920x1080_H264.mp4` | Teaser 16:9 | 30 s | H.264 High, AAC | 22.6 MB |
+| `DAS_TAGEBUCH_Teaser_30s_1080x1920_9x16_H264.mp4` | Teaser 9:16 | 30 s | H.264 High, AAC | 21.9 MB |
+| `DAS_TAGEBUCH_Cut_15s_1920x1080_H264.mp4` | 15-s-Cut 16:9 | 15 s | H.264 High, AAC | 10.6 MB |
+| `DAS_TAGEBUCH_Cut_15s_1080x1920_9x16_H264.mp4` | 15-s-Cut 9:16 | 15 s | H.264 High, AAC | 9.9 MB |
+| `DAS_TAGEBUCH_Keyart_3840x2160.png` | Titelbild 16:9 | – | PNG | 7.5 MB |
+| `DAS_TAGEBUCH_Keyart_9x16_2160x3840.png` | Titelbild Hochformat (Plakat, Story) | – | PNG | 8.4 MB |
+| `DAS_TAGEBUCH_YouTube_Thumbnail_1280x720.jpg` | YouTube-Thumbnail (< 2 MB) | – | JPEG | 122 KB |
 
 Alle Videos: 24 fps, yuv420p, BT.709, Ton −14 LUFS integriert, True Peak höchstens −1.3 dBTP (gemessen an den MP4-Dateien). Einzelspuren (Musik, Effekte, Stimme) als
 24-bit-FLAC in `audio/stems/`.
@@ -67,7 +67,7 @@ $N --range 49:63          # Ausschnitt mit Ton
 ```
 
 Die 4K-Fassung ist ein echtes 4K-Rendering (alle Ebenen werden in 3840×2160 gezeichnet, nicht hochskaliert).
-Sie ist mit gedeckelter Bitrate kodiert, damit sie in GitHub passt (< 100 MB). Für eine höhere Qualität
+Sie ist mit gedeckelter Bitrate kodiert (H.265, im Mittel 4,9 Mbit/s), damit sie in GitHub passt (< 100 MB). Für eine höhere Qualität
 `--maxrate` weglassen (z. B. `--crf 16`) und die Datei außerhalb von Git weitergeben.
 
 ## Aufbau
