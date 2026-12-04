@@ -19,8 +19,10 @@ Geprüft an den finalen Encodes in `renders/` (nicht nur an Einzelbildern aus de
 | Vollständigkeit | ✔ alle 7 Szenen mit allen Texten; ⚠ fehlende Assets (Fotos, Footage, Logo, echte Stimme) sind gekennzeichnet | `docs/asset_inventory.md` |
 
 ## Ton
-- Hauptmix: **−14.0 LUFS integriert**, **−1.25 dBTP** (True Peak, 4× Oversampling), Lautheitsumfang 18 LU (kinoartig dynamisch).
-- Teaser 30 s und Cut 15 s: eigenständig auf −14 LUFS / −1 dBTP gemastert.
+- Gemessen an den fertigen MP4-Dateien (AAC 320 kbit/s, `ffmpeg ebur128`): Trailer **−14.1 LUFS / −1.3 dBTP**,
+  Teaser 30 s und Cut 15 s **−14.0 LUFS / −1.6 dBTP**. Lautheitsumfang des Trailers 17.5 LU (kinoartig dynamisch).
+- AAC überschwang am Impact (67.45 s, harter Einsatz aus der Stille) zunächst auf +0.1 dBTP. Seitdem kodiert `score.py`
+  jeden Mix testweise nach AAC, misst die Überschwinger und senkt den Pegel nur dort lokal ab (`codec_safe()`).
 - Harte Stopps: 32.9 s (Musik und Hall brechen ab, nur Raumton bleibt) und 63.4–64.6 s (digitale Stille, auch in der fertigen MP4 gemessen).
 - Jeder Eintrag der `HITS`-Liste in `film.js` hat einen Klang innerhalb von 40 ms (`audio/score_report.json` → `hits_missing: []`).
 
@@ -40,6 +42,11 @@ wurde von der Tür verdeckt → Tür kürzer, dunkles Band unter dem Titel. 9:16
 **Runde 4 (Ton):** Lautheitskurve zu flach, Hall lief nach den harten Stopps weiter, Flüstern zu laut → Hall wird an jedem
 Stopp mit abgeschnitten, Strophen leiser, Flüstern −9 dB, Soft-Clipper vor dem Limiter (Gain Reduction im Höhepunkt von 9,5 auf 2,7 dB).
 Flüster-Wörter: automatische Wortgrenzen lagen falsch → Wörter einzeln erzeugt, Texteinblendung liest die echten Einsätze.
+Stems wurden beim Schreiben bei 1.0 abgeschnitten → gemeinsame Headroom-Verstärkung (−7.7 dB), Summe bleibt der Premix.
+
+**Runde 5 (fertige Encodes):** True Peak nach AAC über −1 dBTP → codec-sicherer Pegelschutz (siehe oben).
+Frame-Paare an jedem Schnitt aus der MP4 gezogen: jeder erste Frame zeigt das neue Bild. Schnittzeiten, die zwischen zwei Frames
+liegen (z. B. 0,3-s-Schnitte bei 24 fps), wechseln auf dem nächsten Frame; der Ton läuft dann höchstens 41 ms voraus (unter der Wahrnehmungsschwelle).
 
 ### Bewertung nach Runde 4 (1–10)
 | Kriterium | Note | Anmerkung |

@@ -24,7 +24,7 @@ Mit Jason Bürger und Laura-Sophie Ranneck · Regie und Drehbuch: Jason Bürger 
 | `DAS_TAGEBUCH_Keyart_9x16_2160x3840.png` | Titelbild Hochformat (Plakat, Story) | – | PNG |
 | `DAS_TAGEBUCH_YouTube_Thumbnail_1280x720.jpg` | YouTube-Thumbnail (< 2 MB) | – | JPEG |
 
-Alle Videos: 24 fps, yuv420p, BT.709, Ton −14 LUFS integriert / −1 dBTP. Einzelspuren (Musik, Effekte, Stimme) als
+Alle Videos: 24 fps, yuv420p, BT.709, Ton −14 LUFS integriert, True Peak höchstens −1.3 dBTP (gemessen an den MP4-Dateien). Einzelspuren (Musik, Effekte, Stimme) als
 24-bit-FLAC in `audio/stems/`.
 
 ## Was im Trailer passiert

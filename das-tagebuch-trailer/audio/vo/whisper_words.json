@@ -1,0 +1,34 @@
+{
+ "source": "TEMP: Piper de_DE-kerstin-low.onnx -> LPC whisper, word by word",
+ "words": [
+  {
+   "word": "Was,",
+   "t": 64.65
+  },
+  {
+   "word": "wenn",
+   "t": 65.112
+  },
+  {
+   "word": "wir",
+   "t": 65.288
+  },
+  {
+   "word": "niemals",
+   "t": 65.474
+  },
+  {
+   "word": "hätten",
+   "t": 65.897
+  },
+  {
+   "word": "suchen",
+   "t": 66.185
+  },
+  {
+   "word": "sollen?",
+   "t": 66.483
+  }
+ ],
+ "end": 66.772
+}

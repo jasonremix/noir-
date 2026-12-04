@@ -349,7 +349,7 @@ def drum(f=62, dur=1.4, decay=0.45, skin=0.45, seed=0, bend=1.6):
     return norm(body + nz)
 
 
-def impact(dur=6.0, seed=0, crack=1.0, metal=1.0, sub_f=(72, 24)):
+def impact(dur=6.0, seed=0, crack=1.0, metal=1.0, sub_f=(72, 24), attack=0.0015):
     n = secs(dur); t = tv(n)
     f = sub_f[1] + (sub_f[0] - sub_f[1]) * np.exp(-t / 0.55)
     sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 1.7)
@@ -360,7 +360,7 @@ def impact(dur=6.0, seed=0, crack=1.0, metal=1.0, sub_f=(72, 24)):
     for k, r in enumerate([1, 2.32, 3.67, 5.11, 6.93, 8.24]):
         mt += np.sin(2 * np.pi * 173 * r * t + k) * np.exp(-t / (1.6 / (1 + k * 0.6))) / (1 + k * 0.5)
     x = np.tanh(1.6 * (1.0 * sub + 0.8 * boom + 0.5 * cr + 0.12 * metal * mt))
-    x *= np.minimum(1, t / 0.0015)
+    x *= np.minimum(1, t / attack) ** 2   # a few ms of attack: out of silence, a sharper edge makes AAC overshoot
     return norm(x)
 
 
@@ -838,7 +838,7 @@ def build_sfx(T, whispers):
     fx.b[:, secs(63.4):secs(64.6)] = 0     # total silence: not even room tone
     # the impact
     fx.add(rev_swell(0.5, seed=34, lo=900), 67.45 - 0.5, -14, name='suck-in')
-    fx.add(impact(7.0, seed=35, crack=1.0, metal=1.0), 67.45, 0, name='impact')
+    fx.add(impact(7.0, seed=35, crack=1.0, metal=1.0, attack=0.008), 67.45, 0, name='impact')
     # S6/S7
     fx.add(shimmer(2.6, seed=36), 68.15, -26, name='title shimmer')
     fx.add(shimmer(1.4, seed=37, notes=('A6', 'D7', 'E7')), 73.3, -27, name='light sweep')
@@ -971,7 +971,7 @@ def softclip(x, knee_db=-6.0, ceil=1.0):
     return y
 
 
-def master(x, target=-14.0, ceiling=-1.0):
+def master(x, target=-14.0, ceiling=-1.6):   # codec_safe() then keeps the AAC encode under -1 dBTP
     """Loudness gain, a soft clipper that rounds the transient peaks, then a true-peak limiter."""
     y = x.copy()
     g = 0.0
@@ -985,6 +985,32 @@ def master(x, target=-14.0, ceiling=-1.0):
     tp = true_peak(y)
     if tp > ceiling - 0.05:
         y *= db(ceiling - 0.1 - tp)
+    return y
+
+
+def codec_safe(y, limit_db=-1.15, iters=4):
+    """Encode to AAC 320k, decode, and turn the level down locally wherever the codec overshoots
+    the true-peak limit (it does on hard transients out of silence, like the impact at 67.45)."""
+    y = y.copy()
+    for _ in range(iters):
+        with tempfile.TemporaryDirectory() as d:
+            src, enc = os.path.join(d, 'a.wav'), os.path.join(d, 'a.m4a')
+            wavfile.write(src, SR, y.T.astype(np.float32))
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-c:a', 'aac', '-b:a', '320k', enc], check=True)
+            raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', enc, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'],
+                                 capture_output=True, check=True).stdout
+        dec = np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(np.float64)
+        n = min(dec.shape[1], y.shape[1])
+        up = np.abs(signal.resample_poly(dec[:, :n], 4, 1, axis=1)).max(axis=0)
+        pk = up[: (len(up) // 4) * 4].reshape(-1, 4).max(axis=1)
+        over = 20 * np.log10(pk + 1e-12) - limit_db
+        if over.max() <= 0:
+            break
+        g = np.zeros(y.shape[1]); g[:len(over)] = np.maximum(over, 0)
+        g = maximum_filter1d(g, secs(0.06) | 1)
+        w = np.hanning(secs(0.06) | 1); w /= w.sum()
+        g = np.convolve(g, w, 'same')
+        y *= db(-(g + 0.15 * (g > 0)))
     return y
 
 
@@ -1067,12 +1093,12 @@ def main():
     STEM_GAIN = 20 * np.log10(g_st)
 
     print('master …', flush=True)
-    mix = master(premix)
+    mix = codec_safe(master(premix))
     write(os.path.join(AUDIO, 'mix.wav'), mix)
     report = {'main': {'lufs_i': round(lufs(mix), 2), 'true_peak_dbtp': round(true_peak(mix), 2)},
               'stems_gain_db': round(float(STEM_GAIN), 2)}
     for k, spec in AUDIO_EDITS.items():
-        cd = master(cutdown(premix, spec))
+        cd = codec_safe(master(cutdown(premix, spec)))
         write(os.path.join(AUDIO, f'mix_{k}.wav'), cd)
         report[k] = {'lufs_i': round(lufs(cd), 2), 'true_peak_dbtp': round(true_peak(cd), 2), 'segs': spec['segs']}
 
