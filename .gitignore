@@ -3,3 +3,7 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# DAS TAGEBUCH: float premaster stems are rebuilt by audio/score.py; the 24-bit FLAC stems are committed
+das-tagebuch-trailer/audio/stems/*.wav
+__pycache__/
+das-tagebuch-trailer/audio/stems/premix.flac

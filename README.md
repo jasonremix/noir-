@@ -1,5 +1,12 @@
 # noir-
 
+## DAS TAGEBUCH – Offizieller Trailer · Ein Summer Records Kinofilm
+
+90-Sekunden-Kinotrailer (Mystery-Thriller, ab Dezember 2029 im Kino) mit Jason Bürger und Laura-Sophie Ranneck,
+plus 30-s-Teaser, 15-s-Cut, 9:16-Fassungen, Key Art und YouTube-Thumbnail. Alles in `das-tagebuch-trailer/`,
+fertige Dateien in `das-tagebuch-trailer/renders/`, Details in [`das-tagebuch-trailer/README.md`](das-tagebuch-trailer/README.md).
+Konzepttrailer aus Visualisierungen (keine Filmaufnahmen vorhanden) mit selbst synthetisiertem Originalscore.
+
 ## Heldenzeit (Jason Remix) – Uptempo · Release-Teaser
 
 15-Sekunden-Motion-Graphic zur Ankündigung von „Heldenzeit (Jason Remix) – Uptempo“ von WELLLO × Jason Remix
