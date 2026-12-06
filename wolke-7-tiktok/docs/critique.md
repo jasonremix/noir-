@@ -26,3 +26,13 @@ Worst three:
    (flash on the kick, word on the voice), kept.
 Fixes: the world outside the heart dims to 45 % as the zoom starts (u 90.6–91.2); subtitle 62 px Inter 700 tracked
 4 px, 78 px line pitch; title up to 170 px with a wider gap before the 7.
+
+## Round 3 (full 60 fps render; 23 frames pulled from the encoded final.mp4; sync measured)
+Scores: hook 8 · readability 8 · motion 8 · variety 9 · brand 8 · sync 9
+Sync: the preview cut cross-correlates with the remix's kick bus at 0.0 ms, the kick bus sits −0.5 ms against the
+kick list the picture pulses on. Every round-2 fix holds in the encode (window into the lead drop, end card type).
+Remaining (not blocking):
+1. The lift "Du hebst mich" is mostly a violet gradient with clouds passing at the edges; a denser cloud wall
+   rushing through the centre would sell the speed better.
+2. The highway (u 112–128) is the quietest shot: few notes on screen at once, the far notes stay small.
+3. The neon 7 of the title fades with the tape stop; the very last frame holds a dim 7 (intended power-down).
