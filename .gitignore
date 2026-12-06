@@ -3,3 +3,15 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Wolke 7 (Love Hardstyle / Hardtekk Remix): source song, stems, renders, lyrics and word times stay local
+wolke-7-hardstyle/in/
+wolke-7-hardstyle/work/
+wolke-7-hardstyle/out/
+wolke-7-hardstyle/**/*.wav
+wolke-7-hardstyle/**/*.mp3
+wolke-7-hardstyle/**/*.npy
+wolke-7-hardstyle/__pycache__/
+# Wolke 7 TikTok preview: audio, lyrics and the cover art stay local (tools/prep.py rebuilds audio + lyrics)
+wolke-7-tiktok/audio/
+wolke-7-tiktok/lyrics.json
+wolke-7-tiktok/assets/cover.jpg
