@@ -3,3 +3,5 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Regen: unveröffentlichter Master + Stems bleiben außerhalb des Repos
+regen-master/exports/
