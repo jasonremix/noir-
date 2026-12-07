@@ -3,3 +3,11 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# 365 (ZAEVEN Slap House Remix): this repo is public, so nothing containing the original recording,
+# its stems or its lyrics is committed. Source audio, stems, build renders, the delivered exports
+# (they carry the original vocal) and the preview excerpt stay local; only code, docs and derived data go in.
+zaeven-365-slap-house/audio/src/
+zaeven-365-slap-house/build/
+zaeven-365-slap-house/exports/
+zaeven-365-slap-house/docs/lyrics_raw.json
+zaeven-365-tiktok/audio/
