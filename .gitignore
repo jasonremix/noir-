@@ -11,3 +11,9 @@ node_modules/
 99-luftballons-hardstyle/**/*.mp3
 99-luftballons-hardstyle/**/*.npy
 99-luftballons-hardstyle/__pycache__/
+# 99 Luftballons lyric video: audio, vocal stem and the lyric sheet stay local (public repo)
+luftballons-lyricvideo/audio/
+luftballons-lyricvideo/lyrics.json
+luftballons-lyricvideo/lipsync.json
+luftballons-lyricvideo/docs/lyrics*
+luftballons-lyricvideo/docs/candidates*
