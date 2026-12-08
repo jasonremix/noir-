@@ -3,3 +3,8 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# 365 lyric video: the supplied master and everything derived from the vocal stay out of the repo
+zaeven-365-lyric-video/audio/src/
+zaeven-365-lyric-video/audio/stems/
+zaeven-365-lyric-video/audio/music.wav
+zaeven-365-lyric-video/exports/
