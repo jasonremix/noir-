@@ -15,5 +15,6 @@ node_modules/
 luftballons-lyricvideo/audio/
 luftballons-lyricvideo/lyrics.json
 luftballons-lyricvideo/lipsync.json
+luftballons-lyricvideo/lyrics_licensed.json
 luftballons-lyricvideo/docs/lyrics*
 luftballons-lyricvideo/docs/candidates*

@@ -24,3 +24,10 @@ Stem-Trennung, Tempo-Anpassung ohne Pitch-Shift, Arrangement, Sounddesign, Mix, 
 Details, Arrangement-Tabelle und Messwerte in [`99-luftballons-hardstyle/README.md`](99-luftballons-hardstyle/README.md).
 Audio, Stems und Liedtext bleiben lokal (nicht im Repo). Vor einer kommerziellen Veröffentlichung müssen die Rechte
 an Originalaufnahme, Komposition, Bearbeitung und Veröffentlichung geklärt sein.
+
+### Lyric-Video (16:9)
+
+Lyric-Video in iOS-Designsprache: Wetter, Karte, Feed, Stories und Chat erzählen die Geschichte von der Dämmerung bis
+zum Sonnenaufgang, die Melodie steigt als Ballons. Gerendert aus Code (Canvas, 60 fps) auf dem Beat-Raster des Remixes.
+Der Songtext ist nicht abgebildet: Wort-Platzhalter leuchten auf den gesungenen Wörtern auf, bis ein lizenziertes
+Textblatt eingesetzt wird. Details in [`luftballons-lyricvideo/README.md`](luftballons-lyricvideo/README.md).

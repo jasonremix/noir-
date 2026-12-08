@@ -46,6 +46,11 @@ Lyrics mindestens 80 px bei 1080p, Hauptzeile meist 110–180 px.
   Ausnahmen sind genau zwei strukturelle Momente: Drop 1 und Final Drop.
 
 ## Lyrics: ein Stil pro Teil
+Der Songtext wird nicht abgebildet. Jede gesungene Zeile erscheint als Wort-Platzhalter im iOS-Skeleton-Stil:
+abgerundete Balken in Wortlänge, kommende Wörter gedämpft, gesungene hell, alles auf den gemessenen Wortzeiten.
+Ausgeschrieben steht nur der Titel („99“, „Luftballons“). Ein lizenziertes Textblatt ersetzt die Platzhalter
+durch Wörter (README des Films); die Stile unten gelten für beide Fälle.
+
 | Teil | Stil |
 |---|---|
 | Intro | Große dünne Zeile wie die Temperatur. Gesungene Wörter weiß, kommende 40 %. |
