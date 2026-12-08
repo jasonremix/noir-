@@ -103,9 +103,31 @@ def bass_midi(ch, lo=40):
 
 
 # ----------------------------------------------------------------------------- stems
+def declick(x, k=10.0, floor=0.02, half=64, fade=32, lp_hz=800):
+    """Single-sample discontinuities in a separated/stretched stem (2nd difference > k x its local mean): the
+    ~3 ms around each is crossfaded to a low-passed copy. QC found four in the intro vocal, one in the band part."""
+    from scipy.signal import butter, sosfiltfilt
+    d2 = np.abs(np.diff(x, 2, axis=0)).max(1)
+    loc = np.convolve(d2, np.ones(2048) / 2048, "same") + 1e-6
+    hits = np.where((d2 > k * loc) & (d2 > floor))[0] + 1
+    hits = hits[(hits > half) & (hits < len(x) - half)]
+    if not len(hits):
+        return x
+    y = x.copy()
+    lp = sosfiltfilt(butter(4, lp_hz, "low", fs=SR, output="sos"), x, axis=0)
+    ramp = np.sin(np.linspace(0, np.pi / 2, fade)) ** 2
+    m = np.ones(2 * half)
+    m[:fade], m[-fade:] = ramp, ramp[::-1]
+    for h in hits:
+        a = h - half
+        y[a:a + 2 * half] = x[a:a + 2 * half] * (1 - m[:, None]) + lp[a:a + 2 * half] * m[:, None]
+    return y.astype(np.float32)
+
+
 ST = {}
 for tag in ("i", "b", "e"):
     ST[tag] = {n: to_stereo(sf.read(f"work/{tag}_{n}.wav")[0]) for n in ["vocals", "other", "bass", "drums"]}
+    ST[tag]["vocals"] = declick(ST[tag]["vocals"])
 MEL = {"i": np.load("work/mel_i16.npy"), "b": np.load("work/mel_b16.npy"), "e": np.load("work/mel_e16.npy")}
 MT0 = {"i": WJ["intro_t0"], "b": WJ["band_t0"], "e": WJ["end_t0"]}
 
@@ -162,14 +184,14 @@ v3a = quiet("b", Sb(228.4), Sb(229.4))
 v3b = quiet("b", Sb(260.2), Sb(261.0))
 take(VOX, "b", v3a, v3b, Sb(230), T(38), 0.01, 0.25)
 # drop 1, second half: fourth band verse, lines 5-8
-v4a = quiet("b", Sb(420.4), Sb(421.1))
+v4a = quiet("b", Sb(421.2), Sb(421.9))          # the pause before the line (QC: 420.4-421.1 caught a word's tail)
 v4b = quiet("b", Sb(453.2), Sb(455.0))
 take(VOX, "b", v4a, v4b, Sb(422), T(58), 0.01, 0.35)
 # breakdown: closing verse bars 1-8 (bars 5-8 a cappella)
 e1b = quiet("e", Se(8, 2.0), Se(8, 3.4))
 take(VOX, "e", Se(1, 0.0), e1b, Se(1), T(70), 0.05, 0.4)
 # build 2: closing verse bars 9-16, the last word's tail rings into the drop
-take(VOX, "e", e1b, Se(17, 2.4), Se(9), T(86), 0.03, 1.2)
+take(VOX, "e", e1b + 0.12, Se(17, 2.4), Se(9), T(86), 0.04, 1.2)   # legato join: start on the next onset
 # final drop: first band verse lines 1-2 and 7-8, then fourth band verse line 9 (the repeated title line)
 f1b = quiet("b", Sb(148.6), Sb(149.6))
 take(VOX, "b", v2a, f1b, Sb(134), T(102), 0.01, 0.2)
@@ -827,7 +849,7 @@ vg.set(T(0), T(22), db(-1.0))                                     # intro: intim
 vg.set(T(22), T(38), db(-0.5))
 vg.set(T(70), T(86), db(-0.5))
 vg.set(T(50), T(70), db(-1.0))                                     # drops: saws carry more, voice a hair lower
-vg.set(T(94), T(114), db(-1.0))
+vg.set(T(94), T(114), db(0.0))                                     # final drop: the voice is the peak (QC)
 VOXP *= np.convolve(vg.v, np.ones(2000) / 2000, "same")[:, None]
 key = envelope(VOXP, 0.01, 0.2)
 key = np.clip(key / (np.percentile(key[key > 1e-3], 90) + 1e-9), 0, 1)
