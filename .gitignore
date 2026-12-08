@@ -3,3 +3,11 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# 99 Luftballons (ZAEVEN Remix): source song, stems, renders, lyrics and word times stay local
+99-luftballons-hardstyle/in/
+99-luftballons-hardstyle/work/
+99-luftballons-hardstyle/out/
+99-luftballons-hardstyle/**/*.wav
+99-luftballons-hardstyle/**/*.mp3
+99-luftballons-hardstyle/**/*.npy
+99-luftballons-hardstyle/__pycache__/
