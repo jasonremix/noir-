@@ -42,10 +42,13 @@ Aus dem Projektordner (`<skill>` = motion-reel-Skill):
 node <skill>/scripts/render.mjs --film luftballons-lyricvideo --contact --every 2     # Kontaktbogen
 node <skill>/scripts/render.mjs --film luftballons-lyricvideo --video-only --workers 4  # Bild 1920×1080, 60 fps
 ffmpeg -i out/luftballons-lyricvideo/video_16x9.mp4 -i luftballons-lyricvideo/audio/music.wav \
-  -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -shortest out/luftballons-lyricvideo/final.mp4
+  -map 0:v -map 1:a -c:v copy -af volume=-1.8dB -c:a aac -b:a 320k -movflags +faststart \
+  -shortest out/luftballons-lyricvideo/final.mp4
 ```
 
-Der Ton ist der Remix-Master, unverändert: kein zweites Mastering, keine zusätzlichen SFX.
+Der Ton ist der Remix-Master ohne zweites Mastering und ohne zusätzliche SFX. Nur der Pegel ist um 1,8 dB
+abgesenkt: Ungekürzt überschwingt der AAC-Encode auf +0,7 dBTP. Mit der Absenkung misst `final.mp4`
+−10,1 LUFS und −1,6 dBTP, wie beim MP3 des Remixes mit eigenem Gain.
 
 ## Rechte
 
