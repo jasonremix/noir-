@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Egoist Beat & Songtext</title>
+<meta name="claude:search" content="Ein Player für den emotionalen Piano-Beat „Egoist“ (75 BPM, F-Moll) mit mitlaufendem Songtext. Beim Abspielen leuchtet die aktuelle Zeile im Takt auf, eine Klaviatur zeigt Akkord und Melodieton, Abschnitte lassen sich anspringen und in Schleife üben. Dunkle Seite im Stil eines nächtlichen Teleprompters im Aufnahmeraum.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion, hushed: a sad song at 3 a.m., few hues, lots of air
+   IDEA   the lyric sheet on a music stand in a dark vocal booth, lit line by line like a teleprompter
+   PICTURE the beat's real waveform (hooks tinted rose) with a playhead, plus a live piano keyboard of chord and melody
+   COLOUR night ground #101116, ivory ink #efe9df, faded rose #e88792 for hooks and the live line, slate for the rest
+   TYPE   Instrument Serif for title, chord and lyrics; Inter for controls and times
+   LAYOUT sticky player bar on top; below lyrics left and a sticky "jetzt" panel right; phone: player, keyboard, lyrics, plan */
+:root{color-scheme:dark;--bg:#101116;--panel:#171920;--line:#2a2d36;--ink:#efe9df;--mute:#9ba0ac;--dim:#4f5461;--rose:#e88792;--rose-d:#6e3a43;--key:#ece6dc;--ph:150px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{padding-top:clamp(24px,4vw,48px);padding-bottom:18px}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+h1{font:400 clamp(44px,6vw,64px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;color:var(--mute);max-width:46ch}
+.facts{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px;margin:0}
+.facts dt{color:var(--mute);font-size:13px}
+.facts dd{margin:0;font-weight:500;white-space:nowrap}
+.player{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:12px;padding-bottom:12px}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:10px}
+#play{width:52px;height:52px;border-radius:50%;border:0;background:var(--rose);color:#1a0e11;display:grid;place-items:center;cursor:pointer;flex:none}
+#play:hover{filter:brightness(1.08)}
+#play:focus-visible,.tg input:focus-visible,.pl:focus-visible,.ln:focus-visible,.sb:focus-visible,#copy:focus-visible,#wave:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#play.wait{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.clock{font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{font-weight:600}.clock span{color:var(--mute)}
+#where{color:var(--mute);white-space:nowrap}
+#where b{color:var(--ink);font-weight:500}
+.tgs{display:flex;flex-wrap:wrap;gap:6px 16px;margin-left:auto}
+.tg{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--mute);white-space:nowrap}
+.tg input{width:18px;height:18px;accent-color:var(--rose);margin:0}
+#wave{position:relative;height:clamp(64px,11vh,104px);cursor:pointer;touch-action:none}
+#wave canvas{position:absolute;inset:0;width:100%;height:100%}
+#msg{color:var(--rose);font-size:14px;margin:6px 0 0}
+#msg:empty{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start;padding-top:28px;padding-bottom:64px}
+.side{position:sticky;top:calc(var(--ph) + 20px);display:flex;flex-direction:column;gap:22px;max-height:calc(100vh - var(--ph) - 36px);overflow:auto;scrollbar-width:thin}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.now .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#chord{font:400 clamp(44px,5vw,58px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em}
+.meta{color:var(--mute);font-size:14px;text-align:right}
+.dots{display:flex;gap:7px;justify-content:flex-end;margin-top:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--dim);transition:background .08s}
+.dots i.on{background:var(--rose)}
+.dots i.on:first-child{background:var(--ink)}
+#kb{display:block;width:100%;height:118px;margin-top:16px}
+#kb .w{fill:var(--key);stroke:#0b0c10;stroke-width:1}
+#kb .b{fill:#1f2129}
+#kb .w.c{fill:#f2bec5}
+#kb .b.c{fill:#b65a68}
+#kb .m{fill:var(--rose)}
+#kb text{font:500 13px Inter,sans-serif;fill:#6a6560}
+.tones{margin:12px 0 0;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 18px}
+.tones b{color:var(--ink);font-weight:500}
+h3{font:600 15px/1.3 Inter,sans-serif;margin:0 0 10px}
+.plan ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer}
+.pl:hover{background:#1f222b}
+.pl.on{background:#232631}
+.pl .pn{font-weight:500}
+.pl.hk .pn{color:var(--rose)}
+.pl .pt,.pl .pb{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.tips ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.tips li+li{margin-top:6px}
+.tips b{color:var(--ink);font-weight:500}
+.lyrics{display:flex;flex-direction:column;gap:34px}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#copy{border:1px solid var(--line);background:none;border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer;color:var(--mute)}
+#copy:hover{color:var(--ink);border-color:var(--dim)}
+.ls h2{margin:0 0 4px}
+.sb{display:inline-flex;align-items:baseline;gap:10px;border:0;background:none;padding:6px 0;cursor:pointer;font:600 15px Inter,sans-serif;min-height:44px}
+.sb span{color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}
+.hk .sb{color:var(--rose)}
+.note{margin:0 0 10px;color:var(--mute);font-size:14px;font-style:italic;max-width:60ch}
+.ln{position:relative;margin:0;padding:5px 0 7px 18px;font:400 clamp(21px,2.1vw,25px)/1.3 "Instrument Serif",Georgia,serif;color:var(--mute);cursor:pointer;border-radius:4px;transition:color .2s}
+.ln em{color:var(--dim);font-size:.85em}
+.ln:hover{color:var(--ink)}
+.ln.past{color:var(--dim)}
+.ln.on{color:var(--ink)}
+.ln.on::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--rose)}
+.ln.on::after{content:"";position:absolute;left:18px;bottom:2px;height:2px;width:calc((100% - 18px) * var(--p,0));background:var(--rose);border-radius:2px}
+.foot{color:var(--mute);font-size:14px;padding-bottom:40px}
+.foot code{color:var(--ink);overflow-wrap:anywhere}
+@media(max-width:899px){
+.grid{grid-template-columns:minmax(0,1fr)}
+.side{display:contents}
+.now{order:1}.lyrics{order:2}.plan{order:3}.tips{order:4}
+}
+@media(max-width:600px){
+.facts{grid-template-columns:repeat(2,auto)}
+.tgs{margin-left:0;width:100%}
+.ctl{gap:6px 14px}
+#kb{height:96px}
+#wave{height:56px}
+.lyrics{gap:28px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Egoist</h1>
+      <p class="sub">Emotionaler Piano-Beat mit Songtext. Drück auf Play, die Zeile im Takt leuchtet mit.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Tempo</dt><dd>75 BPM</dd></div>
+      <div><dt>Tonart</dt><dd>F-Moll</dd></div>
+      <div><dt>Länge</dt><dd>3:47</dd></div>
+      <div><dt>Takte</dt><dd>68 + Schluss</dd></div>
+    </dl>
+  </div>
+</header>
+
+<section class="band player" id="player" aria-label="Player">
+  <div class="wrap">
+    <div class="ctl">
+      <button id="play" aria-label="Abspielen"><svg id="ico" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3.5v15l12-7.5z" fill="currentColor"/></svg></button>
+      <div class="clock"><b id="cur">0:00</b><span> / 3:47</span></div>
+      <div id="where"><b id="secname">Intro</b> <span id="barno">Takt 1</span></div>
+      <div class="tgs">
+        <label class="tg"><input type="checkbox" id="follow" checked> Text folgt</label>
+        <label class="tg"><input type="checkbox" id="loop"> Abschnitt wiederholen</label>
+      </div>
+    </div>
+    <div id="wave" tabindex="0" role="slider" aria-label="Position im Beat" aria-valuemin="0" aria-valuemax="227" aria-valuenow="0"><canvas id="cv"></canvas></div>
+    <p id="msg" role="status"></p>
+  </div>
+  <audio id="audio" src="egoist.mp3" preload="metadata"></audio>
+</section>
+
+<main class="band">
+  <div class="wrap grid">
+    <div class="lyrics" id="lyrics">
+      <div class="lhead"><h3 style="margin:0">Songtext</h3><button id="copy">Text kopieren</button></div>
+    </div>
+    <aside class="side">
+      <div class="card now" aria-live="off">
+        <div class="row">
+          <div id="chord">Fm9</div>
+          <div class="meta"><span id="beatlbl">Schlag 1</span><div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div></div>
+        </div>
+        <svg id="kb" role="img" aria-label="Klaviatur mit aktuellem Akkord und Melodieton"></svg>
+        <p class="tones"><span>Akkordtöne <b id="tones">F, A♭, C, E♭, G</b></span><span>Melodie <b id="melnote">–</b></span></p>
+      </div>
+      <div class="card plan">
+        <h3>Aufbau</h3>
+        <ol id="plan"></ol>
+      </div>
+      <div class="card tips">
+        <h3>Beim Aufnehmen</h3>
+        <ul>
+          <li><b>Eine Zeile = ein Takt</b> (3,2 s). Die Linie unter der Zeile zeigt, wie viel vom Takt noch übrig ist.</li>
+          <li><b>Hook</b> melodisch, gern mit leichtem Auto-Tune in F-Moll; die rosa Taste ist der Melodieton des Pianos.</li>
+          <li><b>Part 1</b> ruhig erzählen, <b>Part 2</b> von Zeile zu Zeile steigern, die letzten zwei Zeilen wieder leise.</li>
+          <li><b>Bridge</b> fast flüstern. „… nur dich nicht“ kommt trocken auf den Schlussakkord.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="band foot"><div class="wrap">WAV, MP3, MIDI und das Render-Skript liegen im Repo unter <code>egoist-beat/</code>. Eine Zeile anklicken springt einen Schlag vor ihren Einsatz.</div></footer>
+
+<script id="data" type="application/json">{"duration":227.2,"bar":3.2,"beat":0.8,"bars":68,"endChord":217.6,"sections":[{"name":"Intro","note":"gesprochen, nah am Mikro, über das gefilterte Piano","lines":[{"dir":"","text":"„Du siehst nur dich“, hast du gesagt.","t":0.0},{"dir":"","text":"Ich hab' gelacht.","t":3.2},{"dir":"","text":"Heute lach' ich nicht mehr.","t":6.4},{"dir":"(geflüstert)","text":"Egoist …","t":9.6}],"mode":"intro","start":0.0,"end":12.8,"bars":4},{"name":"Hook","note":"Drums und 808 setzen ein","lines":[{"dir":"","text":"Ich war ein Egoist, hab' nur mich geseh'n,","t":12.8},{"dir":"","text":"hab' gesagt: „Ich bleib'“ – und war längst am Geh'n.","t":16.0},{"dir":"","text":"Du hast mir alles gegeben, ich hab' alles genomm'n,","t":19.2},{"dir":"","text":"und jetzt wart' ich auf dich, doch du wirst nicht mehr komm'n.","t":22.4},{"dir":"","text":"Ich war ein Egoist, und du warst mein Licht,","t":25.6},{"dir":"","text":"hab' so viel geredet – zugehört hab' ich nicht.","t":28.8},{"dir":"","text":"Jetzt ist alles so leise, nur mein Herz schlägt noch laut:","t":32.0},{"dir":"","text":"Ich hab' mein Haus aus Stolz auf deine Tränen gebaut.","t":35.2}],"mode":"hook","start":12.8,"end":38.4,"bars":8},{"name":"Part 1","note":"ruhig, erzählend","lines":[{"dir":"","text":"Drei Uhr nachts und die Wohnung ist still,","t":38.4},{"dir":"","text":"deine Jacke hängt noch da, als ob sie bleiben will.","t":41.6},{"dir":"","text":"Zwei Tassen auf dem Tisch, doch nur eine ist warm,","t":44.8},{"dir":"","text":"ich halt' dein Foto fest, doch nicht mehr dich in mei'm Arm.","t":48.0},{"dir":"","text":"Du hast gewartet mit dem Essen bis um zehn,","t":51.2},{"dir":"","text":"ich war im Studio, hab' deinen Anruf nicht geseh'n.","t":54.4},{"dir":"","text":"Hab' gesagt: „Nur noch der Song, dann bin ich da“ –","t":57.6},{"dir":"","text":"doch aus „gleich“ wurde „morgen“ und aus „morgen“ ein Jahr.","t":60.8},{"dir":"","text":"Du hast gefragt: „Bist du überhaupt noch hier?“","t":64.0},{"dir":"","text":"Ich hab' „ja“ gesagt – doch mit den Augen nicht bei dir.","t":67.2},{"dir":"","text":"Ich hab' gezählt, wie viele Fremde mich kenn'n,","t":70.4},{"dir":"","text":"doch nie gefragt, warum deine Augen so brenn'n.","t":73.6},{"dir":"","text":"Ich wollte Gold an der Wand und mein' Namen im Licht,","t":76.8},{"dir":"","text":"du wolltest nur, dass ich dich seh' – doch ich sah nur mich.","t":80.0},{"dir":"","text":"Und am Morgen war da nur noch Stille im Flur,","t":83.2},{"dir":"","text":"dein Schlüssel auf dem Tisch – und von dir keine Spur.","t":86.4}],"mode":"verse1","start":38.4,"end":89.6,"bars":16},{"name":"Hook","note":"","lines":[{"dir":"","text":"Ich war ein Egoist, hab' nur mich geseh'n,","t":89.6},{"dir":"","text":"hab' gesagt: „Ich bleib'“ – und war längst am Geh'n.","t":92.8},{"dir":"","text":"Du hast mir alles gegeben, ich hab' alles genomm'n,","t":96.0},{"dir":"","text":"und jetzt wart' ich auf dich, doch du wirst nicht mehr komm'n.","t":99.2},{"dir":"","text":"Ich war ein Egoist, und du warst mein Licht,","t":102.4},{"dir":"","text":"hab' so viel geredet – zugehört hab' ich nicht.","t":105.6},{"dir":"","text":"Jetzt ist alles so leise, nur mein Herz schlägt noch laut:","t":108.8},{"dir":"","text":"Ich hab' mein Haus aus Stolz auf deine Tränen gebaut.","t":112.0}],"mode":"hook","start":89.6,"end":115.2,"bars":8},{"name":"Part 2","note":"die ersten 2 Takte ohne Hi-Hats, danach steigern","lines":[{"dir":"","text":"Jetzt steh' ich vorm Spiegel und erkenn' mich nicht mehr,","t":115.2},{"dir":"","text":"seh' nur einen, der gewinnt – doch von innen ist er leer.","t":118.4},{"dir":"","text":"Hab' früh gelernt: „Vertrau' nur dir, sonst fällst du hin“,","t":121.6},{"dir":"","text":"und hab' jeden weggestoßen, der mich sah, wie ich bin.","t":124.8},{"dir":"","text":"Deine Nummer hundertmal getippt und nie gewählt,","t":128.0},{"dir":"","text":"weil mein Stolz mir noch erzählt, dass Schwäche nicht zählt.","t":131.2},{"dir":"","text":"Die Jungs sagen: „Vergiss sie, du findest 'ne Neue“ –","t":134.4},{"dir":"","text":"doch ich such' in jedem Blick nur nach deiner Treue.","t":137.6},{"dir":"","text":"Ich hab' Applaus und volle Hallen, alles, was ich wollte,","t":140.8},{"dir":"","text":"doch kein Saal ist laut genug für das, was ich dir sagen sollte.","t":144.0},{"dir":"","text":"„Es tut mir leid“ – drei Wörter, doch sie kommen zu spät,","t":147.2},{"dir":"","text":"wie ein Ticket für 'nen Zug, der schon lange nicht mehr fährt.","t":150.4},{"dir":"","text":"Ich hab' gehört, du lachst wieder, er hält dich an der Hand,","t":153.6},{"dir":"","text":"und ich hoff', er sieht in dir, was ich nie in dir erkannt.","t":156.8},{"dir":"","text":"Denn Liebe heißt nicht „ich“, Liebe heißt „wir“ –","t":160.0},{"dir":"","text":"und ich hab's erst kapiert, als ich allein war mit mir.","t":163.2}],"mode":"verse2","start":115.2,"end":166.4,"bars":16},{"name":"Bridge","note":"gesungen, leise; nur Piano, Streicher und Chor. Der Snare-Wirbel im letzten Takt führt in die letzte Hook.","lines":[{"dir":"","text":"Und wenn du dieses Lied mal hörst,","t":166.4},{"dir":"","text":"weißt du, dass es dir gehört.","t":169.6},{"dir":"","text":"Hab' gelernt zu geben – spät, doch ich hab's gelernt:","t":172.8},{"dir":"","text":"Man sieht das Licht erst richtig, wenn es sich entfernt.","t":176.0}],"mode":"bridge","start":166.4,"end":179.2,"bars":4},{"name":"Hook","note":"volle Besetzung, Piano-Melodie in zwei Oktaven","lines":[{"dir":"","text":"Ich war ein Egoist, hab' nur mich geseh'n,","t":179.2},{"dir":"","text":"hab' gesagt: „Ich bleib'“ – und war längst am Geh'n.","t":182.4},{"dir":"","text":"Du hast mir alles gegeben, ich hab' alles genomm'n,","t":185.6},{"dir":"","text":"und jetzt wart' ich auf dich, doch du wirst nicht mehr komm'n.","t":188.8},{"dir":"","text":"Ich war ein Egoist, und du warst mein Licht,","t":192.0},{"dir":"","text":"hab' so viel geredet – zugehört hab' ich nicht.","t":195.2},{"dir":"","text":"Jetzt ist alles so leise, nur mein Herz schlägt noch laut:","t":198.4},{"dir":"","text":"Ich hab' mein Haus aus Stolz auf deine Tränen gebaut.","t":201.6}],"mode":"hook3","start":179.2,"end":204.8,"bars":8},{"name":"Outro","note":"Drums aus, nur Piano; die letzte Zeile kommt auf den Schlussakkord (3:38)","lines":[{"dir":"","text":"Ich war ein Egoist …","t":204.8},{"dir":"","text":"und du warst mein Licht.","t":208.0},{"dir":"","text":"Jetzt seh' ich alles klar –","t":211.2},{"dir":"(Pause)","text":"… nur dich nicht.","t":217.6}],"mode":"outro","start":204.8,"end":217.6,"bars":4}],"peaks":[80,72,71,76,75,76,80,97,81,92,73,76,87,88,84,67,76,82,70,79,78,71,77,78,75,83,78,85,93,86,92,97,97,92,90,82,90,86,97,95,92,92,89,86,90,80,78,94,99,94,100,100,100,100,100,100,100,100,97,98,100,100,100,100,100,100,100,100,100,100,100,99,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,97,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,99,92,100,100,100,99,92,93,100,100,96,100,100,96,100,100,97,84,87,90,88,100,99,93,100,100,100,100,100,100,100,100,88,100,100,99,89,100,100,93,100,100,100,100,92,93,100,100,98,100,100,100,100,100,100,92,97,82,83,100,96,88,100,100,100,100,100,100,88,77,92,87,100,95,86,100,99,95,100,99,100,95,94,91,100,100,92,99,100,98,89,100,100,100,100,99,90,97,81,79,100,95,99,100,100,100,95,92,92,89,100,91,85,100,100,100,100,96,93,94,85,100,100,100,98,100,100,100,93,100,100,96,96,96,97,100,100,98,100,100,100,100,100,100,99,99,98,95,100,100,100,100,100,98,100,100,100,100,96,85,100,100,97,100,100,100,100,100,99,87,94,90,89,100,100,97,100,100,99,100,100,100,98,100,99,100,100,100,100,100,100,100,100,93,100,100,95,97,90,87,84,100,100,100,100,100,100,100,100,97,95,100,100,100,100,100,100,100,100,100,100,100,98,100,100,100,100,100,100,100,100,100,100,100,100,99,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,98,100,94,99,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,85,100,100,100,100,100,100,100,92,85,100,100,92,88,100,100,100,100,98,95,90,80,94,100,100,96,100,100,99,100,100,100,98,96,91,100,100,99,99,100,100,100,100,100,100,100,100,100,100,100,99,100,100,98,85,100,100,100,100,85,88,100,100,97,100,100,99,100,100,100,94,81,94,95,100,100,98,100,100,98,100,100,100,100,96,87,100,100,93,100,100,100,100,100,100,97,100,99,100,100,100,100,100,100,100,100,100,100,97,99,95,89,100,100,95,100,100,100,100,100,95,94,88,99,100,100,100,98,100,99,90,100,100,100,100,100,98,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,96,100,100,96,93,100,97,100,100,100,100,95,93,97,100,100,97,100,100,100,100,100,100,100,100,96,98,100,100,99,100,100,100,100,100,100,100,100,98,100,100,100,100,97,98,100,93,99,95,98,95,84,96,85,85,93,99,97,86,90,85,88,98,76,78,77,91,81,93,100,100,95,96,87,96,96,97,100,99,98,95,100,97,100,100,97,97,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,99,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,99,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,93,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,97,90,91,93,84,89,93,92,96,88,83,86,75,81,83,76,82,85,88,82,88,84,86,91,88,88,80,79,85,82,84,92,96,91,94,85,93,88,91,91,94,89,88,95,100,84,79,81,71,70,64,81,70,49,80,66,39,37,59,44,55,34,51,72,89,50,60,41,49,31,33,20,48,25,12,38,23,12,11,7,2],"loop":[{"b":0,"len":4,"name":"Fm9","notes":[53,56,60,63,67],"bass":41},{"b":4,"len":4,"name":"D♭maj9","notes":[49,53,56,60,63],"bass":37},{"b":8,"len":2,"name":"A♭maj7","notes":[44,51,55,60,63],"bass":32},{"b":10,"len":2,"name":"E♭/G","notes":[43,51,55,58,63],"bass":31},{"b":12,"len":2,"name":"B♭m9","notes":[46,53,56,60,61],"bass":34},{"b":14,"len":1,"name":"C7sus4","notes":[48,55,58,60,65],"bass":36},{"b":15,"len":1,"name":"C7♭9","notes":[48,55,58,61,64],"bass":36}],"mel":[[0.0,1.2,75],[1.2,0.4,77],[1.6,0.8,79],[2.4,0.4,77],[2.8,0.4,75],[3.2,1.2,77],[4.4,0.4,75],[4.8,1.2,72],[6.0,0.4,68],[6.4,0.8,72],[7.2,0.8,75],[8.0,1.2,70],[9.2,0.4,67],[9.6,0.4,68],[10.0,0.4,70],[10.4,0.8,73],[11.2,0.8,72],[12.0,0.6,73],[12.6,0.2,72],[12.8,1.2,75],[14.0,0.4,77],[14.4,0.8,79],[15.2,0.4,77],[15.6,0.4,75],[16.0,1.2,77],[17.2,0.4,75],[17.6,1.2,72],[18.8,0.4,68],[19.2,0.8,72],[20.0,0.8,75],[20.8,1.2,70],[22.0,0.4,67],[22.4,0.4,68],[22.8,0.4,70],[23.2,0.8,73],[24.0,0.8,72],[24.8,0.6,73],[25.4,0.2,72],[25.6,1.2,75],[26.8,0.4,77],[27.2,0.8,79],[28.0,0.4,77],[28.4,0.4,75],[28.8,1.2,77],[30.0,0.4,75],[30.4,1.2,72],[31.6,0.4,68],[32.0,0.8,72],[32.8,0.8,75],[33.6,1.2,70],[34.8,0.4,67],[35.2,0.4,68],[35.6,0.4,70],[36.0,0.8,72],[36.8,0.4,70],[37.2,0.4,67],[37.6,0.8,64],[89.6,1.2,75],[90.8,0.4,77],[91.2,0.8,79],[92.0,0.4,77],[92.4,0.4,75],[92.8,1.2,77],[94.0,0.4,75],[94.4,1.2,72],[95.6,0.4,68],[96.0,0.8,72],[96.8,0.8,75],[97.6,1.2,70],[98.8,0.4,67],[99.2,0.4,68],[99.6,0.4,70],[100.0,0.8,73],[100.8,0.8,72],[101.6,0.6,73],[102.2,0.2,72],[102.4,1.2,75],[103.6,0.4,77],[104.0,0.8,79],[104.8,0.4,77],[105.2,0.4,75],[105.6,1.2,77],[106.8,0.4,75],[107.2,1.2,72],[108.4,0.4,68],[108.8,0.8,72],[109.6,0.8,75],[110.4,1.2,70],[111.6,0.4,67],[112.0,0.4,68],[112.4,0.4,70],[112.8,0.8,72],[113.6,0.4,70],[114.0,0.4,67],[114.4,0.8,64],[166.4,1.2,75],[167.6,0.4,77],[168.0,0.8,79],[168.8,0.4,77],[169.2,0.4,75],[169.6,1.2,77],[170.8,0.4,75],[171.2,1.2,72],[172.4,0.4,68],[172.8,0.8,72],[173.6,0.8,75],[174.4,1.2,70],[175.6,0.4,67],[176.0,0.4,68],[176.4,0.4,70],[176.8,0.8,73],[177.6,0.8,72],[178.4,0.6,73],[179.0,0.2,72],[179.2,1.2,75],[180.4,0.4,77],[180.8,0.8,79],[181.6,0.4,77],[182.0,0.4,75],[182.4,1.2,77],[183.6,0.4,75],[184.0,1.2,72],[185.2,0.4,68],[185.6,0.8,72],[186.4,0.8,75],[187.2,1.2,70],[188.4,0.4,67],[188.8,0.4,68],[189.2,0.4,70],[189.6,0.8,73],[190.4,0.8,72],[191.2,0.6,73],[191.8,0.2,72],[192.0,1.2,75],[193.2,0.4,77],[193.6,0.8,79],[194.4,0.4,77],[194.8,0.4,75],[195.2,1.2,77],[196.4,0.4,75],[196.8,1.2,72],[198.0,0.4,68],[198.4,0.8,72],[199.2,0.8,75],[200.0,1.2,70],[201.2,0.4,67],[201.6,0.4,68],[202.0,0.4,70],[202.4,0.8,72],[203.2,0.4,70],[203.6,0.4,67],[204.0,0.8,64],[204.8,1.2,75],[206.0,0.4,77],[206.4,0.8,79],[207.2,0.4,77],[207.6,0.4,75],[208.0,1.2,77],[209.2,0.4,75],[209.6,1.2,72],[210.8,0.4,68],[211.2,0.8,72],[212.0,0.8,75],[212.8,1.2,70],[214.0,0.4,67],[214.4,0.4,68],[214.8,0.4,70],[215.2,0.8,72],[216.0,0.4,70],[216.4,0.4,67],[216.8,0.8,64]],"final":{"name":"Fm","notes":[53,56,60,65,68]}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = id => document.getElementById(id);
+const A = $('audio'), cv = $('cv'), kb = $('kb');
+const css = getComputedStyle(document.documentElement);
+const C = k => css.getPropertyValue(k).trim();
+const COL = {ink: C('--ink'), dim: C('--dim'), mute: C('--mute'), rose: C('--rose'), roseD: C('--rose-d')};
+const NN = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { t = Math.max(0, t); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'); };
+const fmtR = t => fmt(Math.round(t));
+const T = () => (isFinite(A.duration) && A.duration > 0) ? A.duration : D.duration;
+const secAt = t => { let i = 0; D.sections.forEach((s, k) => { if (t >= s.start) i = k; }); return i; };
+const isHook = t => D.sections[secAt(t)].mode.startsWith('hook');
+
+/* Songtext und Aufbau */
+$('lyrics').insertAdjacentHTML('beforeend', D.sections.map((s, si) =>
+  `<section class="ls${s.mode.startsWith('hook') ? ' hk' : ''}"><h2><button class="sb" data-t="${s.start}" data-s="${si}">${esc(s.name)}<span>${fmtR(s.start)}</span></button></h2>` +
+  (s.note ? `<p class="note">${esc(s.note)}</p>` : '') +
+  s.lines.map(l => `<p class="ln" tabindex="0" data-t="${l.t}" data-s="${si}">${l.dir ? `<em>${esc(l.dir)}</em> ` : ''}${esc(l.text)}</p>`).join('') +
+  `</section>`).join(''));
+const lines = [...document.querySelectorAll('.ln')].map(el => ({el, t: +el.dataset.t}));
+lines.forEach((l, i) => l.n = i + 1 < lines.length ? lines[i + 1].t : D.endChord + 4);
+$('plan').innerHTML = D.sections.map((s, si) =>
+  `<li><button class="pl${s.mode.startsWith('hook') ? ' hk' : ''}" data-t="${s.start}" data-s="${si}"><span class="pn">${esc(s.name)}</span><span class="pt">${fmtR(s.start)}</span><span class="pb">${s.bars} Takte</span></button></li>`).join('');
+const planBtns = [...document.querySelectorAll('.pl')];
+
+/* Klaviatur C3 bis C6 */
+let keys = {};
+const drawKb = () => {
+  const W = kb.clientWidth, H = kb.clientHeight, wh = [], bl = [];
+  let wi = 0;
+  for (let n = 48; n <= 84; n++) ([1,3,6,8,10].includes(n % 12) ? bl.push([n, wi]) : wh.push([n, wi++]));
+  const ww = W / wh.length, bw = ww * .62, bh = H * .6;
+  kb.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  kb.innerHTML = wh.map(([n, i]) => `<rect class="w" data-n="${n}" x="${i * ww + .5}" y=".5" width="${ww - 1}" height="${H - 1}" rx="3"/>`).join('') +
+    bl.map(([n, i]) => `<rect class="b" data-n="${n}" x="${i * ww - bw / 2}" y="0" width="${bw}" height="${bh}" rx="2"/>`).join('') +
+    wh.filter(([n]) => n % 12 === 0 && ww >= 22).map(([n, i]) => `<text x="${i * ww + ww / 2}" y="${H - 9}" text-anchor="middle">C${n / 12 - 1}</text>`).join('');
+  keys = {};
+  kb.querySelectorAll('rect').forEach(r => keys[r.dataset.n] = r);
+  lastKey = '';
+  update();
+};
+const roKb = new ResizeObserver(drawKb);
+roKb.observe(kb);
+let lastKey = '';
+const fold = n => { while (n < 48) n += 12; while (n >= 72) n -= 12; return n; };
+const chordAt = t => {
+  if (t >= D.endChord) return D.final;
+  const b = (t / D.beat) % 16;
+  return D.loop.find(c => b >= c.b && b < c.b + c.len) || D.loop[0];
+};
+let mi = 0;
+const melAt = t => {
+  if (mi >= D.mel.length || D.mel[mi][0] > t) mi = 0;
+  while (mi + 1 < D.mel.length && D.mel[mi + 1][0] <= t) mi++;
+  const e = D.mel[mi];
+  return e && e[0] <= t && t < e[0] + e[1] ? e[2] : null;
+};
+
+/* Wellenform */
+let W = 0, H = 0, dpr = 1;
+const sizeWave = () => { const r = cv.getBoundingClientRect(); dpr = devicePixelRatio || 1; W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); drawWave(); };
+const roWave = new ResizeObserver(sizeWave);
+roWave.observe(cv);
+function drawWave() {
+  if (!W) return;
+  const c = cv.getContext('2d'), tot = T(), px = A.currentTime / tot * W;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.clearRect(0, 0, W, H);
+  for (const s of D.sections) {
+    const x0 = s.start / tot * W, x1 = Math.min(W, s.end / tot * W);
+    if (s.mode.startsWith('hook')) { c.fillStyle = 'rgba(232,135,146,.09)'; c.fillRect(x0, 0, x1 - x0, H); }
+    c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(Math.round(x0), 0, 1, H);
+  }
+  const n = Math.max(40, Math.floor(W / 3)), bw = W / n, P = D.peaks;
+  for (let i = 0; i < n; i++) {
+    const a = Math.floor(i / n * P.length), b = Math.max(a + 1, Math.floor((i + 1) / n * P.length));
+    let v = 0; for (let k = a; k < b; k++) v = Math.max(v, P[k]);
+    const h = Math.max(2, v / 100 * (H - 10)), x = i * bw, hk = isHook((i + .5) / n * tot);
+    c.fillStyle = x + bw / 2 <= px ? (hk ? COL.rose : COL.ink) : (hk ? COL.roseD : COL.dim);
+    c.fillRect(x + .5, (H - h) / 2, Math.max(1, bw - 1), h);
+  }
+  c.fillStyle = COL.mute;
+  for (let i = 0; i < A.buffered.length; i++) c.fillRect(A.buffered.start(i) / tot * W, H - 2, (A.buffered.end(i) - A.buffered.start(i)) / tot * W, 2);
+  c.fillStyle = COL.ink;
+  c.fillRect(Math.round(px) - 1, 0, 2, H);
+}
+
+/* Zustand pro Frame */
+let act = -1, curSec = -1, loopSec = -1, raf = 0;
+function update() {
+  let t = A.currentTime;
+  if (loopSec >= 0 && !A.paused) {
+    const s = D.sections[loopSec];
+    if (t >= s.end - .03 || t < s.start - .5) { A.currentTime = s.start; t = s.start; }
+  }
+  $('cur').textContent = fmt(t);
+  $('wave').setAttribute('aria-valuenow', Math.round(t));
+  const si = secAt(t);
+  if (si !== curSec) { curSec = si; $('secname').textContent = D.sections[si].name; planBtns.forEach((b, k) => b.classList.toggle('on', k === si)); }
+  const ending = t >= D.endChord;
+  $('barno').textContent = ending ? 'Schlussakkord' : `Takt ${Math.min(D.bars, Math.floor(t / D.bar) + 1)}`;
+  const beat = Math.floor(t / D.beat) % 4;
+  [...$('dots').children].forEach((d, k) => d.classList.toggle('on', !ending && k === beat));
+  $('beatlbl').textContent = ending ? 'ausklingen' : `Schlag ${beat + 1}`;
+  const ch = chordAt(t), mel = melAt(t), key = ch.name + '|' + mel;
+  if (key !== lastKey) {
+    lastKey = key;
+    $('chord').textContent = ch.name;
+    $('tones').textContent = [...new Set(ch.notes.map(n => NN[n % 12]))].join(', ');
+    $('melnote').textContent = mel ? NN[mel % 12] : '–';
+    const lit = new Set(ch.notes.map(fold));
+    for (const n in keys) { keys[n].classList.toggle('c', lit.has(+n)); keys[n].classList.toggle('m', +n === mel); }
+  }
+  let a = -1;
+  for (let i = 0; i < lines.length; i++) { if (lines[i].t <= t + .35) a = i; else break; }
+  if (a !== act) {
+    lines.forEach((l, i) => { l.el.classList.toggle('on', i === a); l.el.classList.toggle('past', i < a); });
+    if (a >= 0 && $('follow').checked && !A.paused) lines[a].el.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'});
+    act = a;
+  }
+  if (a >= 0) { const l = lines[a]; l.el.style.setProperty('--p', Math.min(1, Math.max(0, (t - l.t) / (l.n - l.t))).toFixed(3)); }
+  drawWave();
+}
+const loop = () => { update(); raf = A.paused ? 0 : requestAnimationFrame(loop); };
+
+/* Bedienung */
+const setIcon = playing => {
+  $('ico').innerHTML = playing ? '<path d="M5 3.5h4v15H5zM13 3.5h4v15h-4z" fill="currentColor"/>' : '<path d="M6 3.5v15l12-7.5z" fill="currentColor"/>';
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Abspielen');
+};
+const toggle = async () => {
+  try { if (A.paused) await A.play(); else A.pause(); $('msg').textContent = ''; }
+  catch (e) { $('msg').textContent = 'Die Wiedergabe wurde vom Browser blockiert. Tipp noch einmal auf Play.'; }
+};
+const seek = t => {
+  t = Math.max(0, Math.min(T() - .05, t));
+  A.currentTime = t;
+  if ($('loop').checked) loopSec = secAt(t + .9);
+  update();
+};
+$('play').addEventListener('click', toggle);
+A.addEventListener('play', () => { setIcon(true); if (!raf) raf = requestAnimationFrame(loop); });
+A.addEventListener('pause', () => { setIcon(false); update(); });
+A.addEventListener('ended', () => { setIcon(false); update(); });
+A.addEventListener('waiting', () => $('play').classList.add('wait'));
+A.addEventListener('playing', () => $('play').classList.remove('wait'));
+A.addEventListener('seeked', update);
+A.addEventListener('progress', drawWave);
+A.addEventListener('loadedmetadata', drawWave);
+A.addEventListener('error', () => { $('msg').textContent = 'Die Audiodatei konnte nicht geladen werden.'; });
+cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * T()); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pl,.sb');
+  if (b) { seek(+b.dataset.t); if ($('loop').checked) loopSec = +b.dataset.s; return; }
+  const l = e.target.closest('.ln');
+  if (l) seek(+l.dataset.t - D.beat);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input')) return;
+  if (e.key === 'Enter' && e.target.classList.contains('ln')) { seek(+e.target.dataset.t - D.beat); return; }
+  if (e.target.closest('button')) return;
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); seek(A.currentTime + D.bar); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); seek(A.currentTime - D.bar); }
+});
+$('loop').addEventListener('change', e => { loopSec = e.target.checked ? secAt(A.currentTime) : -1; });
+$('copy').addEventListener('click', async () => {
+  const txt = 'Egoist\n\n' + D.sections.map(s => `[${s.name}]\n` + s.lines.map(l => (l.dir ? l.dir + ' ' : '') + l.text).join('\n')).join('\n\n');
+  try { await navigator.clipboard.writeText(txt); $('copy').textContent = 'Kopiert'; }
+  catch (e) { $('copy').textContent = 'Kopieren nicht erlaubt'; }
+  setTimeout(() => $('copy').textContent = 'Text kopieren', 2200);
+});
+const roPlayer = new ResizeObserver(() => document.documentElement.style.setProperty('--ph', $('player').offsetHeight + 'px'));
+roPlayer.observe($('player'));
+update();
+}
+</script>
+</body>
+</html>

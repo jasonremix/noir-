@@ -1,5 +1,11 @@
 # noir-
 
+## Egoist – emotionaler Piano-Beat + Songtext
+
+Beat (75 BPM, F-Moll, 3:47) und Songtext zu „Egoist“, alles in `egoist-beat/`:
+Master-WAV und MP3 in `egoist-beat/exports/`, MIDI für die DAW, Text mit Zeitmarken in `egoist-beat/Songtext.md`.
+Der Beat wird von `egoist-beat/render_beat.py` reproduzierbar erzeugt (Details in `egoist-beat/README.md`).
+
 ## Heldenzeit (Jason Remix) – Uptempo · Release-Teaser
 
 15-Sekunden-Motion-Graphic zur Ankündigung von „Heldenzeit (Jason Remix) – Uptempo“ von WELLLO × Jason Remix

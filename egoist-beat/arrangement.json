@@ -1,0 +1,108 @@
+{
+  "title": "Egoist",
+  "bpm": 75,
+  "half_time_bpm": 150,
+  "key": "F-Moll",
+  "bar_seconds": 3.2,
+  "duration": 227.2,
+  "loudness": {
+    "integrated_lufs": -9.9,
+    "lra": 3.4,
+    "true_peak_dbfs": -1.4
+  },
+  "sections": [
+    {
+      "name": "Intro",
+      "mode": "intro",
+      "bars": 4,
+      "start": 0.0,
+      "end": 12.8
+    },
+    {
+      "name": "Hook",
+      "mode": "hook",
+      "bars": 8,
+      "start": 12.8,
+      "end": 38.4
+    },
+    {
+      "name": "Part 1",
+      "mode": "verse1",
+      "bars": 16,
+      "start": 38.4,
+      "end": 89.6
+    },
+    {
+      "name": "Hook",
+      "mode": "hook",
+      "bars": 8,
+      "start": 89.6,
+      "end": 115.2
+    },
+    {
+      "name": "Part 2",
+      "mode": "verse2",
+      "bars": 16,
+      "start": 115.2,
+      "end": 166.4
+    },
+    {
+      "name": "Bridge",
+      "mode": "bridge",
+      "bars": 4,
+      "start": 166.4,
+      "end": 179.2
+    },
+    {
+      "name": "Hook",
+      "mode": "hook3",
+      "bars": 8,
+      "start": 179.2,
+      "end": 204.8
+    },
+    {
+      "name": "Outro",
+      "mode": "outro",
+      "bars": 4,
+      "start": 204.8,
+      "end": 217.6
+    }
+  ],
+  "chords": [
+    {
+      "name": "Fm9",
+      "beat": 0,
+      "beats": 4
+    },
+    {
+      "name": "Dbmaj9",
+      "beat": 4,
+      "beats": 4
+    },
+    {
+      "name": "Abmaj7",
+      "beat": 8,
+      "beats": 2
+    },
+    {
+      "name": "Eb/G",
+      "beat": 10,
+      "beats": 2
+    },
+    {
+      "name": "Bbm9",
+      "beat": 12,
+      "beats": 2
+    },
+    {
+      "name": "C7sus4",
+      "beat": 14,
+      "beats": 1
+    },
+    {
+      "name": "C7b9",
+      "beat": 15,
+      "beats": 1
+    }
+  ]
+}
