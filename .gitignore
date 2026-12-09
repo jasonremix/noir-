@@ -3,3 +3,5 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# third-party vocal stems are never committed (the repo is public); renders go to out/
+wildflower-depri/src_audio/
