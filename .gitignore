@@ -3,3 +3,9 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# FREIRAUM: regenerable or scratch audio, and frames of the third-party reference video (kept local only)
+freiraum-next-chapter/audio/sfx.wav
+freiraum-next-chapter/audio/vo/*_16k.wav
+freiraum-next-chapter/docs/reference/_frames/
+freiraum-next-chapter/docs/reference/*.png
+freiraum-next-chapter/docs/reference/_list.txt

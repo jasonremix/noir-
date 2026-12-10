@@ -1,0 +1,23 @@
+{
+ "source": "/tmp/claude-0/s/649931643167/scratchpad/ref/reference.mp4",
+ "duration": 21,
+ "threshold": 0.25,
+ "note": "hard cuts only; seamless transitions (match cuts, morphs, irises) are not counted",
+ "cuts": [
+  3.933,
+  6.167,
+  6.9,
+  15.767
+ ],
+ "shots": [
+  3.933,
+  2.234,
+  0.733,
+  8.867,
+  5.233
+ ],
+ "shot_count": 5,
+ "mean_shot_s": 4.2,
+ "median_shot_s": 3.933,
+ "cuts_per_10s": 1.9
+}
