@@ -1,0 +1,6 @@
+# the song (audio, vocal stem) and its lyrics stay local: the repo is public
+audio/
+lyrics.json
+lipsync.json
+docs/lyrics.txt
+docs/candidates.txt
