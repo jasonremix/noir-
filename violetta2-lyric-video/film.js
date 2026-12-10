@@ -64,7 +64,7 @@ function wordLook(w, size, style) {
     return { f: `italic 500 ${hs}px ${DISP}`, size: hs, track: 0, hero: true,
       opt: { grad: ['#FFFFFF', C.lilac, C.lav], glow: 'rgba(185,160,242,0.75)', glowBlur: 26 } };
   }
-  if (s === 'Maserati') return { f: `300 ${size}px ${UI}`, size, track: Math.round(size * 0.16), badge: true,
+  if (s === 'Mansory') return { f: `300 ${size}px ${UI}`, size, track: Math.round(size * 0.16), badge: true,
     opt: { fill: C.white, glow: GLOW, glowBlur: 20 } };
   const acc = style === 'stack' || style === 'punch' || style === 'slit' ? ACCENT.has(s) : false;
   return { f: `600 ${size}px ${UI}`, size, track: -Math.round(size * 0.012), accent: acc,
@@ -139,18 +139,19 @@ function lifetimes() {
   LYR.forEach((L, i) => {
     L.tin = L.words[0].t0 - LEAD;
     const next = LYR[i + 1];
-    const ex = EXIT[L.style];
+    let ex = EXIT[L.style];
     let tExit;
     const nextIn = next ? next.words[0].t0 - LEAD : 1e9;
     if (L.style === 'punch') tExit = Math.max(L.t1 - 0.02, nextIn - 0.16);
     else if (L.style === 'stamp') tExit = Math.max(L.t1 - 0.03, nextIn - 0.02);
     else if (L.style === 'slit') tExit = Math.max(L.t1, nextIn - ex);
+    else if (L.style === 'halo' && nextIn - L.t1 < 0.45) { ex = 0.2; tExit = Math.max(L.t1 - 0.12, nextIn - 0.18); L.early = true; }
     else tExit = Math.max(L.t1 + 0.05, Math.min(L.t1 + 1.4, nextIn - ex * 0.85));
     tExit = Math.min(tExit, SECTION_END[L.section] - ex);
     if (L.style === 'echo') tExit = 117.6;
     if (L.section === 'hookB2' && L.text.startsWith('Und fahr')) tExit = 31.12;
     if (L.text.startsWith('Wenn ich will')) tExit = 90.12;
-    L.tExit = Math.max(tExit, L.t1 - 0.02);
+    L.tExit = L.early ? tExit : Math.max(tExit, L.t1 - 0.02);
     L.tGone = L.style === 'echo' ? 123.6 : L.tExit + ex;
     // the last refrain line is gone by the final-drop cut: the orbit shot opens clean
     if (L.section === 'final2' && L.text.startsWith('Und fahr')) { L.tExit = T.fdrop - 0.2; L.tGone = T.fdrop + 0.02; }
@@ -897,7 +898,8 @@ function drawDriftLine(ctx, L, t) {
 function drawHaloLine(ctx, L, t) {
   const lay = layoutLine(L);
   const ex = prog(t, L.tExit, L.tGone);
-  const ay = H * 0.4 - (lay.rows - 1) * lay.size * 0.7 - E.inCubic(ex) * 28;
+  // leaving lines sink toward the planet while the next one opens above
+  const ay = H * 0.4 - (lay.rows - 1) * lay.size * 0.7 + E.outCubic(ex) * 44;
   for (const it of lay.items) {
     const k = wk(t, it.w, 0.5);
     if (k <= 0) continue;
@@ -1190,6 +1192,7 @@ M.film({
     LYR.forEach((L) => { L.si = cnt[L.style] = (cnt[L.style] ?? -1) + 1; });
     VIO = LYR.flatMap((L) => L.words.filter((w) => strip(w.d) === 'Violetta').map((w) => w.t0));
     lifetimes();
+    if (PARAMS.has('debug')) window.__lyr = LYR;   // timing checks (scripts in the scratchpad), never in renders
     buildTrails();
     S.glowW = FX.glow(256, C.white);
     S.glowL = FX.glow(256, C.lav, 0.1);

@@ -73,3 +73,11 @@ Remaining, not blocking: the outro (121–135 s) is a single slow pull-out by de
 down with no vocal); the dive's limb band (45.5 s) is a bright transition frame.
 Checks failed: none.
 Verdict: READY
+
+## After delivery · lyric correction
+The artist corrected the hook line to "Ich hole dich ab im Mansory." (five places, see docs/lyrics_check.md);
+the five lines were re-aligned and the film re-rendered. A scripted check of every line handover (two lines
+on screen at once) then found two in the final refrain that shared one position for 0.2–0.4 s
+(1:44 and 1:48, present since round 3): halo lines now leave 0.12 s before their last word ends and sink
+44 px toward the planet while the next line opens above. All other handovers are either at different
+positions (sweep, punch, slit, drift, stamp → drift) or a 2-frame crossfade.

@@ -24,9 +24,9 @@ No pre-chorus exists in the song and none is invented.
 | 0.0–2.9 | **Opening** | black → a hairline horizon draws out from the centre; violet haze breathes up from below | — | first light on the first musical onset (~1.0 s) |
 | 2.9–16.5 | **Hook A · Horizon** | slow push-in on the horizon; dust motes in depth of field; kick lifts the horizon glow | focus-rise: each word rises 26 px from behind its baseline and racks from soft to sharp; *Violetta* cascades in per letter, lavender | lines centred just above the horizon |
 | 16.5–29.2 | **Hook B · Night drive** | first light trail whips through on the downbeat; trails pass at three depths (parallax), camera dollies forward | light-sweep: a bright edge wipes each word on | lines alternate lower-left / upper-right thirds |
-| 27.0–31.2 | **"…um die Welt"** | camera tilts up, the horizon bends into the curve of a planet | Maserati badge; "um die Welt" rides the curve | the bend completes on 31.25 |
+| 27.0–31.2 | **"…um die Welt"** | camera tilts up, the horizon bends into the curve of a planet | Mansory badge; "um die Welt" rides the curve | the bend completes on 31.25 |
 | 31.2–38.6 | **Orbit I · rise** | the planet's rim rises, sun breaks over the limb (anamorphic flare) on the drop; an orbit ring sweeps in | — | no type: the visual high point #1 |
-| 38.6–44.2 | **Orbit II · around the world** | light trails race along the ring around the planet; camera orbits | — | trails = the Maserati going "einmal um die Welt" |
+| 38.6–44.2 | **Orbit II · around the world** | light trails race along the ring around the planet; camera orbits | — | trails = the Mansory going "einmal um die Welt" |
 | 44.2–46.0 | **Dive** | camera dives into the glowing rim; the atmosphere turns to haze | — | the haze becomes the verse's smoke (no cut) |
 | 46.0–60.7 | **Verse 1 · Smoke** | slow violet smoke layers, a soft light from top-left | spring stack: left column, current line big, the last line above it dimmed | accent words lavender (Piatella, Herz, Bunker, Klunker, aktiv, Activi) |
 | 60.7–75.5 | **Verse 2 · Fernlicht** | smoke clears to a night road; two headlights approach from the far distance, trails cross | depth punch: words land from 1.25× scale out of the depth | "Fernlicht" 1:14.8: the headlights flare full frame (not white: lavender bloom) |

@@ -2,8 +2,8 @@
 # Only the spoken form after '|' is for the aligner (umlauts romanized for the MMS model); the film shows the
 # part before '|'. Windows ('@ t0 t1 name') sit in the vocal pauses Whisper found.
 @ 1.90 11.50 hookA
-Ich schuld’ dich ab, Maserati.
-Und schuld’ dich ab, Maserati.
+Ich hole dich ab im Mansory.
+Und hole dich ab im Mansory.
 Bist meine schöne|schone Violetta.
 Du bist meine schöne|schone Violetta.
 @ 11.40 16.00 hookA2
@@ -16,7 +16,7 @@ Du hast mir wieder meine Liebe gefunden.
 Du bist meine schöne|schone Violetta.
 Du bist meine schöne|schone Violetta.
 @ 26.40 31.90 hookB2
-Ich schuld’ dich ab, Maserati.
+Ich hole dich ab im Mansory.
 Und fahr’ einmal um die Welt, du bist meine schöne|schone Violetta.
 @ 45.30 90.25 verse
 Du hast meine schöne|schone Violetta.
@@ -46,13 +46,13 @@ Wenn ich will, hab’ ich wieder alles gebunkert.
 @ 90.25 99.20 bridge
 Bunker, Bunker, Bunker, Bunker.
 Egal was passiert, bist meine schöne|schone Violetta.
-Ich-Ich schuld’ dich ab, Maserati.
+Ich-Ich hole dich ab im Mansory.
 Fahr’ einmal um die Welt, nur du und ich.
 @ 102.20 106.30 final
 Bist meine schöne|schone Violetta.
 Du bist meine schöne|schone Violetta.
 @ 106.30 112.60 final2
-Ich schuld’ dich ab, Maserati.
+Ich hole dich ab im Mansory.
 Und fahr’ einmal um die Welt, bist meine schöne|schone Violetta.
 @ 112.60 116.20 echo
 Du-Du bist meine schöne|schone Violetta.

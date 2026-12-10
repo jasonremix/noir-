@@ -11,7 +11,7 @@ the motifs, and every motif returns, so the film has one identity:
 |---|---|---|
 | **Horizon line** — one hairline of light across the dark | the opening, "Violetta" | Hook A, bends into the planet |
 | **Orbit** — a dark planet with a lavender rim, a light ring around it | "fahr’ einmal um die Welt" | instrumental, final refrain, outro, end card |
-| **Light trails** — headlight streaks passing in the night | "Maserati", "Fernlicht" | Hook B, verse 2, around the orbit |
+| **Light trails** — headlight streaks passing in the night | "Mansory", "Fernlicht" | Hook B, verse 2, around the orbit |
 | **Smoke** — slow violet haze | "rauch’", "Piatella", "Joints" | verse 1 |
 | **Corridor** — vertical light slats receding | "Bunker", "Keller" | verse 3, bridge (doors close) |
 | **Two lights** — two small points circling each other | "nur du und ich" | bridge, end card (the ×) |
@@ -34,7 +34,7 @@ No other hues. White light is the highlight; lavender is the single accent.
   Main line 92–104 px at 1080p (>= 80 px rule), max two rows, never reflowed while it plays.
 - **Display: Cormorant Garamond Italic 500/600** — only for the hero word *Violetta* (1.6–2.4× the
   line size, lavender with a white core) and the artist names on the end card (roman caps).
-- "Maserati" is set in Manrope 300 with wide tracking (a badge, not a shout).
+- "Mansory" is set in Manrope 300 with wide tracking (a badge, not a shout).
 - Line-final full stops are not shown; commas, apostrophes (’) and hyphens are kept as written.
 - Every word enters on its own sung time (lyrics.json, aligned to the vocal), ~2 frames early (the eye
   leads the ear). One entrance style per section, so the type never repeats a trick:

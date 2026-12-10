@@ -2,45 +2,51 @@
  "source": "docs/lyrics.txt aligned to audio/stems/vocals.wav (MMS_FA)",
  "lines": [
   {
-   "text": "Ich schuld’ dich ab, Maserati.",
+   "text": "Ich hole dich ab im Mansory.",
    "section": "hookA",
    "words": [
     {
      "w": "Ich",
-     "t0": 2.882,
-     "t1": 2.942,
-     "score": 0.011
+     "t0": 2.962,
+     "t1": 3.123,
+     "score": 0.568
     },
     {
-     "w": "schuld’",
-     "t0": 3.082,
-     "t1": 3.343,
-     "score": 0.471
+     "w": "hole",
+     "t0": 3.143,
+     "t1": 3.323,
+     "score": 0.395
     },
     {
      "w": "dich",
-     "t0": 3.363,
+     "t0": 3.323,
      "t1": 3.503,
-     "score": 0.447
+     "score": 0.501
     },
     {
-     "w": "ab,",
+     "w": "ab",
      "t0": 3.523,
      "t1": 3.664,
      "score": 0.468
     },
     {
-     "w": "Maserati.",
+     "w": "im",
+     "t0": 3.704,
+     "t1": 3.744,
+     "score": 0.036
+    },
+    {
+     "w": "Mansory.",
      "t0": 3.804,
-     "t1": 4.245,
-     "score": 0.175
+     "t1": 4.185,
+     "score": 0.323
     }
    ],
-   "t0": 2.882,
-   "t1": 4.245
+   "t0": 2.962,
+   "t1": 4.185
   },
   {
-   "text": "Und schuld’ dich ab, Maserati.",
+   "text": "Und hole dich ab im Mansory.",
    "section": "hookA",
    "words": [
     {
@@ -50,32 +56,38 @@
      "score": 0.518
     },
     {
-     "w": "schuld’",
-     "t0": 4.926,
-     "t1": 5.187,
-     "score": 0.341
+     "w": "hole",
+     "t0": 4.966,
+     "t1": 5.167,
+     "score": 0.577
     },
     {
      "w": "dich",
-     "t0": 5.207,
+     "t0": 5.167,
      "t1": 5.367,
-     "score": 0.342
+     "score": 0.388
     },
     {
-     "w": "ab,",
+     "w": "ab",
      "t0": 5.387,
      "t1": 5.508,
      "score": 0.446
     },
     {
-     "w": "Maserati.",
+     "w": "im",
+     "t0": 5.588,
+     "t1": 5.628,
+     "score": 0.016
+    },
+    {
+     "w": "Mansory.",
      "t0": 5.688,
-     "t1": 6.149,
-     "score": 0.135
+     "t1": 6.109,
+     "score": 0.243
     }
    ],
    "t0": 4.766,
-   "t1": 6.149
+   "t1": 6.109
   },
   {
    "text": "Bist meine schöne Violetta.",
@@ -426,20 +438,20 @@
    "t1": 26.4
   },
   {
-   "text": "Ich schuld’ dich ab, Maserati.",
+   "text": "Ich hole dich ab im Mansory.",
    "section": "hookB2",
    "words": [
     {
      "w": "Ich",
-     "t0": 26.44,
-     "t1": 26.822,
-     "score": 0.005
+     "t0": 26.862,
+     "t1": 27.062,
+     "score": 0.606
     },
     {
-     "w": "schuld’",
-     "t0": 27.002,
-     "t1": 27.243,
-     "score": 0.611
+     "w": "hole",
+     "t0": 27.082,
+     "t1": 27.303,
+     "score": 0.26
     },
     {
      "w": "dich",
@@ -448,19 +460,25 @@
      "score": 0.436
     },
     {
-     "w": "ab,",
+     "w": "ab",
      "t0": 27.604,
      "t1": 27.725,
      "score": 0.459
     },
     {
-     "w": "Maserati.",
+     "w": "im",
+     "t0": 27.805,
+     "t1": 27.865,
+     "score": 0.026
+    },
+    {
+     "w": "Mansory.",
      "t0": 27.946,
      "t1": 28.407,
-     "score": 0.356
+     "score": 0.415
     }
    ],
-   "t0": 26.44,
+   "t0": 26.862,
    "t1": 28.407
   },
   {
@@ -1770,20 +1788,20 @@
    "t1": 93.774
   },
   {
-   "text": "Ich-Ich schuld’ dich ab, Maserati.",
+   "text": "Ich-Ich hole dich ab im Mansory.",
    "section": "bridge",
    "words": [
     {
      "w": "Ich-Ich",
-     "t0": 94.194,
-     "t1": 94.475,
-     "score": 0.138
+     "t0": 94.335,
+     "t1": 94.555,
+     "score": 0.241
     },
     {
-     "w": "schuld’",
-     "t0": 94.515,
-     "t1": 94.735,
-     "score": 0.477
+     "w": "hole",
+     "t0": 94.575,
+     "t1": 94.795,
+     "score": 0.329
     },
     {
      "w": "dich",
@@ -1792,20 +1810,26 @@
      "score": 0.573
     },
     {
-     "w": "ab,",
+     "w": "ab",
      "t0": 95.075,
      "t1": 95.216,
      "score": 0.528
     },
     {
-     "w": "Maserati.",
+     "w": "im",
+     "t0": 95.276,
+     "t1": 95.336,
+     "score": 0.002
+    },
+    {
+     "w": "Mansory.",
      "t0": 95.416,
-     "t1": 95.976,
-     "score": 0.251
+     "t1": 95.916,
+     "score": 0.424
     }
    ],
-   "t0": 94.194,
-   "t1": 95.976
+   "t0": 94.335,
+   "t1": 95.916
   },
   {
    "text": "Fahr’ einmal um die Welt, nur du und ich.",
@@ -1940,7 +1964,7 @@
    "t1": 106.019
   },
   {
-   "text": "Ich schuld’ dich ab, Maserati.",
+   "text": "Ich hole dich ab im Mansory.",
    "section": "final2",
    "words": [
     {
@@ -1950,10 +1974,10 @@
      "score": 0.928
     },
     {
-     "w": "schuld’",
-     "t0": 107.183,
-     "t1": 107.484,
-     "score": 0.626
+     "w": "hole",
+     "t0": 107.223,
+     "t1": 107.504,
+     "score": 0.425
     },
     {
      "w": "dich",
@@ -1962,16 +1986,22 @@
      "score": 0.603
     },
     {
-     "w": "ab,",
+     "w": "ab",
      "t0": 107.845,
      "t1": 107.965,
      "score": 0.517
     },
     {
-     "w": "Maserati.",
+     "w": "im",
+     "t0": 108.025,
+     "t1": 108.086,
+     "score": 0.017
+    },
+    {
+     "w": "Mansory.",
      "t0": 108.186,
      "t1": 108.688,
-     "score": 0.354
+     "score": 0.401
     }
    ],
    "t0": 106.922,

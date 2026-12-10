@@ -39,3 +39,14 @@ Settle each one by ear with the user, or score the candidates against the vocal:
 ## Vocal with no words transcribed (vocalise? missed words?)
 - 13.7-16.3 s
 - 119.5-121.3 s
+
+## Corrections from the artist (after the first delivery)
+The line is **"Ich hole dich ab im Mansory."** (not "Ich schuld’ dich ab, Maserati."), in all five places:
+0:03 "Ich hole dich ab im Mansory.", 0:05 "Und hole dich ab im Mansory.", 0:27 "Ich hole dich ab im Mansory.",
+1:34 "Ich-Ich hole dich ab im Mansory.", 1:47 "Ich hole dich ab im Mansory." `songtext_user.txt`, `lyrics.txt` and
+`lyrics.json` updated; the five lines re-aligned (all other lines unchanged, 0 ms shift). The new reading fits the
+vocal far better: the line-initial "Ich" scored 0.01 before and 0.57–0.93 now, "Mansory" 0.24–0.42 against
+"Maserati" 0.14–0.36. Line 0:27 now starts at 26.86 s (the old 26.44 s was the tail of the previous "Violetta").
+For information only (text kept as the artist wrote it): `--candidates` over 2.7–4.5 s ranks
+"ich hol dich ab im mansory" 2.00 < "ich hole dich ab im mansory" 2.20 < "ich schuld dich ab mansory" 2.53,
+so the sung form may be the elided "hol’".
