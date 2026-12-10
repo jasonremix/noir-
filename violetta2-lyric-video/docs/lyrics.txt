@@ -1,0 +1,58 @@
+# Violetta 2 — lyric sheet for align.py. TEXT = the user's corrected sheet (docs/songtext_user.txt), verbatim.
+# Only the spoken form after '|' is for the aligner (umlauts romanized for the MMS model); the film shows the
+# part before '|'. Windows ('@ t0 t1 name') sit in the vocal pauses Whisper found.
+@ 1.90 11.50 hookA
+Ich schuld’ dich ab, Maserati.
+Und schuld’ dich ab, Maserati.
+Bist meine schöne|schone Violetta.
+Du bist meine schöne|schone Violetta.
+@ 11.40 16.00 hookA2
+Bist wieder meine schöne|schone Violetta.
+@ 16.00 26.40 hookB
+Bist meine schöne|schone Violetta.
+Wegen dir hab’ ich keine Liebe gefunden.
+Du meine schöne|schone Violetta.
+Du hast mir wieder meine Liebe gefunden.
+Du bist meine schöne|schone Violetta.
+Du bist meine schöne|schone Violetta.
+@ 26.40 31.90 hookB2
+Ich schuld’ dich ab, Maserati.
+Und fahr’ einmal um die Welt, du bist meine schöne|schone Violetta.
+@ 45.30 90.25 verse
+Du hast meine schöne|schone Violetta.
+Ich rauch’ wieder mal Piatella.
+Denn mein Herz ist wieder mal gebrochen.
+Doch ich konnte dir leider nicht mehr gehorchen.
+Ja, ich komm’ aus dem Bunker.
+Verstecke wieder alles unter ’nem Klunker.
+Denn ich bin wieder mal aktiv.
+Doch auch wieder mal Joint mit Activi.
+Ja, du hast mein Herz wieder mal gebrochen.
+Doch ich konnte dir leider nicht gehorchen.
+Rauch’ fette Joints wie ein König.|konig
+Geh beiseite, denn ich bin wieder brenzlig.
+Denn ich rauch’ fette Blue Magic.
+Ja, das Leben ist wieder mal fantastisch.
+Ja, es wird wieder mal komplett hektisch.
+Denn ich seh’ wieder mal von weitem Fernlicht.
+Ja, du hast mein Herz gebrochen.
+Egal was passiert, ich konnte dir nicht gehorchen.
+Ich rauch’ wieder Piatella.
+Denn du bist meine schöne|schone Violetta.
+Ja, wir essen zusammen aus dem Teller.
+Heute versteck’ ich wieder alles in einem Keller.
+Ja, ich schnapp’ mir deine Schwester.
+Wenn ich will, hab’ ich wieder alles gebunkert.
+@ 90.25 99.20 bridge
+Bunker, Bunker, Bunker, Bunker.
+Egal was passiert, bist meine schöne|schone Violetta.
+Ich-Ich schuld’ dich ab, Maserati.
+Fahr’ einmal um die Welt, nur du und ich.
+@ 102.20 106.30 final
+Bist meine schöne|schone Violetta.
+Du bist meine schöne|schone Violetta.
+@ 106.30 112.60 final2
+Ich schuld’ dich ab, Maserati.
+Und fahr’ einmal um die Welt, bist meine schöne|schone Violetta.
+@ 112.60 116.20 echo
+Du-Du bist meine schöne|schone Violetta.

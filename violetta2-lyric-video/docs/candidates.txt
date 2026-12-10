@@ -1,0 +1,27 @@
+# Disputed spots between the user's sheet and Whisper (scored only as information; the user's sheet stays)
+@ 2.2 6.1
+ich schuld dich ab maserati und schuld dich ab maserati
+ich schuld dich ab menswi und schuld dich ab menswi
+ich hol dich ab maserati und hol dich ab maserati
+@ 93.6 96.0
+ich ich schuld dich ab maserati
+ich schuld dich ab maserati
+@ 103.9 105.9
+du bist meine schone violetta
+du du bist meine schone violetta
+du du du bist meine schone violetta
+@ 112.6 115.6
+du du bist meine schone violetta
+du bist meine schone violetta
+@ 45.3 47.5
+du hast meine schone violetta
+du warst meine schone violetta
+@ 28.2 31.6
+und fahr einmal um die welt du bist meine schone violetta
+und fahr einmal um die welt vielen dank
+@ 55.0 57.0
+verstecke wieder alles unter nem klunker
+verstecke wieder alles unter nem blunker
+@ 89.9 92.2
+bunker bunker bunker bunker
+bunkert bunkert bunkert bunkert

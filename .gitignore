@@ -3,3 +3,10 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Violetta 2: the full song (master, normalized copy, vocal/instrumental stems) stays out of the repo
+violetta2-lyric-video/audio/src/
+violetta2-lyric-video/audio/music.wav
+violetta2-lyric-video/audio/stems/
+# Violetta 2 finals are ~190–210 MB (over GitHub's 100 MB file limit) and contain the full song
+exports/Violetta2_*
+!exports/Violetta2_Poster_1920x1080.png

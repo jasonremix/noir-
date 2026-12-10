@@ -1,0 +1,47 @@
+# Draft lyric sheet from Whisper (large-v3, large-v3-turbo). Check docs/lyrics_check.md, fix by ear,
+# then: uv run <skill>/scripts/align.py <film>
+# '@ t0 t1 name' = an alignment window in seconds; one sung line per row; word|spoken_form for
+# acronyms, numbers and symbols (e.g. AI|a_i, 2025|twenty_twenty_five).
+
+@ 2.16 11.24 part1
+Ich schuld dich ab Menswi und schuld dich ab Menswi
+Bist meine schöne Violetta, du bist meine schöne Violetta
+@ 11.48 14.10 part2
+Bist wieder meine schöne Violetta
+@ 15.92 30.38 part3
+Bist meine schöne Violetta, wegen dir hab ich keine Liebe
+gefunden Du meine schöne Violetta, du hast mir wieder meine
+Liebe gefunden Du bist meine schöne Violetta, du bist meine
+schöne Violetta Ich schuld dich ab Menswi und fahr einmal
+um die Welt Vielen Dank.
+@ 45.26 61.40 part4a
+Du hast meine schöne Violetta, ich rauch wieder mal Piatella
+Denn mein Herz ist wieder mal gebrochen, doch ich konnte
+dir leider nicht mehr gehorchen Ja, ich komm aus dem
+Bunker, verstecke wieder alles unter nem Blunker Denn ich bin
+wieder mal
+Doch auch wieder mal Joint mit Aktivi Ja, du hast
+@ 60.60 74.70 part4b
+mein Herz wieder mal gebrochen Doch ich konnte dir leider
+nicht gehorchen Rauch fette Joints wie ein König Geh beiseite,
+denn ich bin wieder brenzlig Denn ich rauch fette Blue
+Magic Ja, das Leben ist wieder mal fantastisch Ja, es
+wird wieder mal komplett hektisch Denn ich seh wieder mal
+@ 73.90 86.38 part4c
+von weitem Fernlicht Ja, du hast mein Herz gebrochen Egal
+was passiert, ich konnte dir nicht gehorchen Ich rauch wieder
+Piatella Denn du bist meine schöne Violetta Ja, wir essen
+zusammen aus dem Teller Ab heute verstecke ich wieder alles
+in einem G -
+@ 87.16 98.22 part5a
+Schwester. Wenn ich will, hab ich wieder alles gebunkert.
+Bunkert, bunkert, bunkert, bunkert. Egal was passiert, bist meine schöne
+Violetta. Ich schuld dich ab, Menzvi. Fahr einmal um die
+Welt, nur du und ich.
+@ 102.28 112.32 part5b
+Bist meine schöne Violetta. Du, du, du bist meine schöne
+Violetta.
+Ich schuld dich ab, Menzvi. Und fahr einmal um die
+Welt. Bist meine schöne Violetta
+@ 112.72 115.60 part6
+Du bist meine schöne Violetta
