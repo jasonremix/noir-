@@ -16,3 +16,8 @@ Der Film ist Code (`heldenzeit-teaser/film.js`, jedes Frame ist eine reine Funkt
 motion-reel-Workflow gebaut: Cover in Tiefenebenen zerlegt (`assets/layers/`), Beat-Raster aus dem Song gemessen
 (180 BPM, `beats.json`), Shotlist und Critique-Log in `heldenzeit-teaser/docs/`.
 `heldenzeit-teaser-outnow/` ist derselbe Film mit der Endkarte „Jetzt überall“ (`film.json` → `"version": "outnow"`).
+
+## Jason Remix – Die Geschichte hinter der Musik (Dokumentarfilm, Vorproduktion)
+
+Audioarchiv, Transkripte, O-Ton-Selects, Schnittstruktur, Voice-over-Konzept, Fehlbericht und Interviewleitfaden
+für die Künstlerdokumentation *Bevor ZAEVEN kam* (Nocturne Pictures): [`jason-remix-doku/`](jason-remix-doku/README.md).

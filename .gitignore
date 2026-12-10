@@ -3,3 +3,14 @@ out/
 # the full, unreleased master stays out of the repo; only the 15 s excerpt is used
 heldenzeit-teaser/audio/src/
 node_modules/
+# Doku "Jason Remix – Die Geschichte hinter der Musik": unveröffentlichte Sprachaufnahmen und daraus
+# geschnittene Selects bleiben lokal (öffentliches Repo); neu erzeugbar mit jason-remix-doku/scripts/
+jason-remix-doku/audio/
+# lokale Download-Pakete der Doku (enthalten Audio und Transkripte)
+jason-remix-doku-pakete/
+# Doku: Dokumente und Transkripte enthalten persönliche Aussagen; bleiben lokal, bis der Künstler
+# entscheidet, ob sie in dieses öffentliche Repo dürfen
+jason-remix-doku/docs/
+jason-remix-doku/transkripte/
+jason-remix-doku/scripts/score_candidates.py
+jason-remix-doku/scripts/__pycache__/
