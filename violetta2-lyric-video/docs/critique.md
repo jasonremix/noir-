@@ -81,3 +81,14 @@ on screen at once) then found two in the final refrain that shared one position 
 (1:44 and 1:48, present since round 3): halo lines now leave 0.12 s before their last word ends and sink
 44 px toward the planet while the next line opens above. All other handovers are either at different
 positions (sweep, punch, slit, drift, stamp → drift) or a 2-frame crossfade.
+
+## Promo cuts (3 previews + out now, 9:16 and 16:9)
+
+- `film.js` is format-aware: the world stays composed on the 16:9 stage (upright: scaled 1.1 about the centre,
+  fills and bounds follow the visible stage rect), the lyrics are laid out in frame coordinates per format
+  (upright: smaller sizes, up to three balanced rows, anchors inside the 9:16 safe area). Regression: 21 stills of
+  the 16:9 lyric video re-rendered after the change, luma difference 0 on every one.
+- Round 1 (stills, both formats): the last Hook-B line was still leaving while OUT NOW stamped in → lines are now
+  gone by the card's downbeat; the upright opening label crowded the upper-right sweep lines → label set larger
+  and the upper sweep anchor moved down; card fine print and "×" too small on a phone → enlarged;
+  preview 1 opened on black → title shows from the first frame.

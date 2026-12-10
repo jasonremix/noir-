@@ -1,11 +1,22 @@
 // Violetta 2 · OLE431 × JASON REMIX (ZAEVEN) · Official Lyric Music Video
 // A pure function of time: window.seek(t) paints frame t (lib/motion.js). 1920×1080, 24 fps.
+// The same film drives the promo cuts (../violetta2-preview-*, ../violetta2-outnow): their film.json sets
+// "offset" (song time of the clip's first frame), "cardIn" and "version"; ?format=9x16 recomposes it upright.
 // Clocks: words on their sung times (lyrics.json, aligned to the vocal stem); sections and light on the
 // measured beat map (beats.json) and the song's own envelopes (audio/env.json). docs/shotlist.md is the plan.
 import * as M from './lib/motion.js';
 import * as FX from './lib/fx.js';
 
-const { W, H, E, clamp, lerp, prog, bump, spring, hash01, noise1, mulberry32, TAU } = M;
+const { E, clamp, lerp, prog, bump, spring, hash01, noise1, mulberry32, TAU } = M;
+// The world is composed on a 16:9 stage (W × H). The frame (FW × FH) is the output format: for 16:9 the
+// two are the same; upright (9:16) the stage is scaled by SC about its centre and VIS is the part of the
+// stage the frame shows. Type is laid out in frame coordinates, per format (LY).
+const W = 1920, H = 1080;
+const FW = M.W, FH = M.H, V = M.FORMAT.portrait;
+const SC = V ? 1.1 : 1;
+const VIS = { x0: W / 2 - FW / (2 * SC), y0: H / 2 - FH / (2 * SC), w: FW / SC, h: FH / SC };
+// promo cuts (film.json): song time = clip time + OFF
+let OFF = 0, PROMO = null;
 const { rgba, wordSprite, drawSprite } = FX;
 const PARAMS = new URLSearchParams(location.search);
 const FPS = Number(PARAMS.get('fps') || 24);
@@ -53,9 +64,13 @@ function styleFor(L) {
   if (s === 'echo') return 'echo';
   return 'halo';
 }
-const SIZE = { focus: 96, sweep: 92, stack: 86, punch: 90, slit: 84, stamp: 88, drift: 80, halo: 100, echo: 104 };
+const SIZE = V ? { focus: 92, sweep: 84, stack: 76, punch: 84, slit: 76, stamp: 90, drift: 74, halo: 88, echo: 92 }
+  : { focus: 96, sweep: 92, stack: 86, punch: 90, slit: 84, stamp: 88, drift: 80, halo: 100, echo: 104 };
 const HERO = { focus: 1.62, sweep: 1.5, stack: 1.42, punch: 1.45, slit: 1.4, stamp: 1.4, drift: 1.55, halo: 1.9, echo: 1.75 };
-const MAXW = { focus: 1720, sweep: 1320, stack: 1300, punch: 1480, slit: 1180, stamp: 1560, drift: 1300, halo: 1560, echo: 1560 };
+const MAXW = V ? { focus: 820, sweep: 790, stack: 800, punch: 820, slit: 800, stamp: 820, drift: 800, halo: 820, echo: 820 }
+  : { focus: 1720, sweep: 1320, stack: 1300, punch: 1480, slit: 1180, stamp: 1560, drift: 1300, halo: 1560, echo: 1560 };
+// text column: centre x of centred lines (upright: the centre of the safe area, clear of the side buttons)
+const TX = V ? 510 : FW / 2;
 
 function wordLook(w, size, style) {
   const s = strip(w.d);
@@ -94,6 +109,14 @@ function layoutLine(L, sizeIn = SIZE[L.style]) {
       let best = 1, bw = 1e9;
       for (let k = 1; k < items.length; k++) { const m = Math.max(widthOf(0, k), widthOf(k, items.length)); if (m < bw) { bw = m; best = k; } }
       rows = [[0, best], [best, items.length]];
+      if (V && bw > MAXW[L.style] && items.length > 2) {
+        // upright frames: three balanced rows when two are still too wide
+        let b3 = 1e9;
+        for (let k1 = 1; k1 < items.length - 1; k1++) for (let k2 = k1 + 1; k2 < items.length; k2++) {
+          const m = Math.max(widthOf(0, k1), widthOf(k1, k2), widthOf(k2, items.length));
+          if (m < b3) { b3 = m; rows = [[0, k1], [k1, k2], [k2, items.length]]; }
+        }
+      }
     }
     const widest = Math.max(...rows.map(([a, b]) => widthOf(a, b)));
     if (widest > MAXW[L.style] && tries < 7) { size = Math.round(size * 0.94); continue; }
@@ -155,6 +178,10 @@ function lifetimes() {
     L.tGone = L.style === 'echo' ? 123.6 : L.tExit + ex;
     // the last refrain line is gone by the final-drop cut: the orbit shot opens clean
     if (L.section === 'final2' && L.text.startsWith('Und fahr')) { L.tExit = T.fdrop - 0.2; L.tGone = T.fdrop + 0.02; }
+    // promo cuts: whatever is still on screen is gone by the card's downbeat
+    if (PROMO && L.tin < PROMO.cardIn && L.tGone > PROMO.cardIn - 0.04) {
+      L.tGone = PROMO.cardIn - 0.04; L.tExit = Math.min(L.tExit, L.tGone - 0.28);
+    }
     L.exitDur = L.tGone - L.tExit;
   });
 }
@@ -301,7 +328,7 @@ function drawRing(ctx, t, p, alpha, drawOn = 1) {
       const th = th0 + (i / N) * TAU;
       const [x, y] = ringPoint(p, th);
       const front = Math.sin(th) > 0 ? 1 : 0.55;
-      if (prev && !hidden(p, th, x, y) && !prev.h && x > -200 && x < W + 200 && y > -200 && y < H + 200) {
+      if (prev && !hidden(p, th, x, y) && !prev.h && x > VIS.x0 - 200 && x < VIS.x0 + VIS.w + 200 && y > VIS.y0 - 200 && y < VIS.y0 + VIS.h + 200) {
         ctx.globalAlpha = alpha * la * front;
         ctx.strokeStyle = C.lilac;
         ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(x, y); ctx.stroke();
@@ -358,7 +385,7 @@ function drawHorizonLights(ctx, t, p, amt) {
   for (let i = 0; i < 38; i++) {
     const born = ss(6.6 + 8.6 * hash01(i, 31), 7.6 + 8.6 * hash01(i, 31), t);
     if (born <= 0) continue;
-    const x = W / 2 + (hash01(i, 32) - 0.5) * W * 0.94 * (0.35 + 0.65 * hash01(i, 33));
+    const x = W / 2 + (hash01(i, 32) - 0.5) * VIS.w * 0.94 * (0.35 + 0.65 * hash01(i, 33));
     const dx = (x - p.cx) / p.R;
     if (Math.abs(dx) >= 0.98) continue;
     const depth = hash01(i, 34) ** 2;
@@ -420,12 +447,12 @@ function vbloom(t) {
 
 // ---------------------------------------------------------------- shared atmosphere
 function drawHaze(ctx, t, amt = 1, floor = 1) {
-  ctx.fillStyle = C.void; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = C.void; ctx.fillRect(VIS.x0, VIS.y0, VIS.w, VIS.h);
   if (amt <= 0) return;
   // floor glow + slow nebula
   let g = ctx.createRadialGradient(W / 2, H * 1.15, 0, W / 2, H * 1.15, H * 1.25);
   g.addColorStop(0, rgba(C.violet, 0.55 * floor * amt)); g.addColorStop(0.5, rgba(C.aub, 0.35 * floor * amt)); g.addColorStop(1, rgba(C.deep, 0));
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = g; ctx.fillRect(VIS.x0, VIS.y0, VIS.w, VIS.h);
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
   ctx.globalAlpha = 0.34 * amt;
@@ -447,7 +474,7 @@ function drawDust(ctx, t, amt, { drift = 1, wind = 0 } = {}) {
     const sp = (0.006 + 0.02 * (1 - z)) * drift;
     const u = (hash01(i, 22) + wind * t * (0.02 + 0.05 * (1 - z)) + 0.02 * noise1(t * 0.1 + i, 7)) % 1;
     const v = ((hash01(i, 23) - t * sp) % 1 + 1) % 1;
-    const x = (u + 1) % 1 * (W + 200) - 100, y = v * (H + 200) - 100;
+    const x = VIS.x0 + (u + 1) % 1 * (VIS.w + 200) - 100, y = VIS.y0 + v * (VIS.h + 200) - 100;
     const tw = 0.6 + 0.4 * noise1(t * 0.7 + i * 3.1, 11);
     if (z < 0.16) {
       const r = 26 + 60 * (0.16 - z) / 0.16;
@@ -551,7 +578,7 @@ function drawRoad(ctx, t, amt) {
   ctx.globalAlpha = amt;
   let g = ctx.createLinearGradient(0, hy, 0, H);
   g.addColorStop(0, rgba(C.aub, 0.55)); g.addColorStop(0.4, rgba(C.deep, 0.5)); g.addColorStop(1, rgba(C.void, 0.2));
-  ctx.fillStyle = g; ctx.fillRect(0, hy, W, H - hy);
+  ctx.fillStyle = g; ctx.fillRect(VIS.x0, hy, VIS.w, VIS.y0 + VIS.h - hy);
   ctx.globalCompositeOperation = 'lighter';
   // horizon line
   const hg = ctx.createLinearGradient(0, 0, W, 0);
@@ -660,7 +687,7 @@ function drawSlabs(ctx, t) {
   const g = slabGap(t) * H, yT = H / 2 - g / 2, yB = H / 2 + g / 2;
   ctx.save();
   ctx.fillStyle = C.void;
-  ctx.fillRect(0, -10, W, yT + 10); ctx.fillRect(0, yB, W, H - yB + 10);
+  ctx.fillRect(VIS.x0, VIS.y0 - 10, VIS.w, yT - VIS.y0 + 10); ctx.fillRect(VIS.x0, yB, VIS.w, VIS.y0 + VIS.h - yB + 10);
   // lit edges
   ctx.globalCompositeOperation = 'lighter';
   for (const y of [yT, yB]) {
@@ -684,7 +711,7 @@ function drawTwoLights(ctx, t) {
   if (t < T.egal - 0.4 || t > T.hit + 0.05) return;
   const a = ss(T.egal - 0.4, T.egal + 0.8, t);
   const meet = E.inOutCubic(prog(t, 96.9, T.meet));
-  const rx = lerp(560, 0, meet), ry = lerp(70, 0, meet);
+  const rx = lerp(V ? 400 : 560, 0, meet), ry = lerp(70, 0, meet);
   const ph = 1.1 * (t - T.egal) + 2.2 * meet * meet;
   const cx = W / 2, cy = H / 2 - 4;
   ctx.save();
@@ -721,11 +748,11 @@ const wk = (t, w, d) => prog(t, w.t0 - LEAD, w.t0 - LEAD + d);
 function drawFocusLine(ctx, L, t) {
   const lay = layoutLine(L);
   const ex = prog(t, L.tExit, L.tGone);
-  const ay = H * 0.505 - (lay.rows - 1) * lay.size * 0.55 - E.inCubic(ex) * 36;
+  const ay = FH * (V ? 0.38 : 0.505) - (lay.rows - 1) * lay.size * 0.55 - E.inCubic(ex) * 36;
   for (const it of lay.items) {
     const k = E.outCubic(wk(t, it.w, 0.5));
     if (k <= 0) continue;
-    const x = itemX(it, W / 2, 0.5), y = ay + it.y;
+    const x = itemX(it, TX, 0.5), y = ay + it.y;
     const a = (1 - E.inQuad(ex));
     if (it.lk.hero) {
       for (const [j, g] of heroGlyphs(it).entries()) {
@@ -743,6 +770,7 @@ function drawFocusLine(ctx, L, t) {
 
 function sweepPos(L) {
   // alternate lower-left / upper-right thirds
+  if (V) return L.si % 2 === 0 ? { ax: 84, ay: FH * 0.72, align: 0 } : { ax: 930, ay: FH * 0.295, align: 1 };
   return L.si % 2 === 0 ? { ax: 190, ay: H * 0.76, align: 0 } : { ax: W - 190, ay: H * 0.3, align: 1 };
 }
 function drawSweepLine(ctx, L, t) {
@@ -750,7 +778,7 @@ function drawSweepLine(ctx, L, t) {
   const pos = sweepPos(L);
   const ex = E.inCubic(prog(t, L.tExit, L.tGone));
   const dir = pos.align === 1 ? -1 : 1;
-  const ay = pos.ay - (pos.ay > H / 2 ? lay.height : 0);
+  const ay = pos.ay - (pos.ay > FH / 2 ? lay.height : 0);
   for (const it of lay.items) {
     const k = wk(t, it.w, 0.32);
     if (k <= 0) continue;
@@ -778,7 +806,7 @@ function drawSweepLine(ctx, L, t) {
 
 function drawStack(ctx, t) {
   const lines = LYR.filter((l) => l.style === 'stack');
-  const yC = H * 0.62, ax = 180;
+  const yC = FH * (V ? 0.6 : 0.62), ax = V ? 84 : 180;
   for (let i = 0; i < lines.length; i++) {
     const L = lines[i];
     if (t < L.tin) continue;
@@ -815,15 +843,15 @@ function drawStack(ctx, t) {
 function drawPunchLine(ctx, L, t) {
   const lay = layoutLine(L);
   const ex = E.outQuad(prog(t, L.tExit, L.tGone));
-  const ay = H * (L.si % 2 ? 0.47 : 0.31) - (lay.rows - 1) * lay.size * 0.62 - ex * 90;
+  const ay = FH * (L.si % 2 ? (V ? 0.48 : 0.47) : (V ? 0.33 : 0.31)) - (lay.rows - 1) * lay.size * 0.62 - ex * 90;
   const sc0 = 1 - 0.2 * ex;
   ctx.save();
-  ctx.translate(W / 2, ay); ctx.scale(sc0, sc0); ctx.translate(-W / 2, -ay);
+  ctx.translate(TX, ay); ctx.scale(sc0, sc0); ctx.translate(-TX, -ay);
   for (const it of lay.items) {
     const k = wk(t, it.w, 0.3);
     if (k <= 0) continue;
     const e = E.outExpo(k);
-    const x = itemX(it, W / 2, 0.5), y = ay + it.y;
+    const x = itemX(it, TX, 0.5), y = ay + it.y;
     const a = Math.min(1, k * 2.5) * (1 - ex);
     drawSprite(ctx, sprite(it, { blur: 7 }), x, y, { alpha: (1 - e) * a, scale: 1 + 0.3 * (1 - e) });
     drawSprite(ctx, sprite(it), x, y, { alpha: e * a, scale: 1 + 0.28 * (1 - e) });
@@ -834,7 +862,7 @@ function drawPunchLine(ctx, L, t) {
 function drawSlitLine(ctx, L, t) {
   const lay = layoutLine(L);
   const ex = prog(t, L.tExit, L.tGone);
-  const ay = H * (L.si % 2 ? 0.6 : 0.4) - (lay.rows - 1) * lay.size * 0.6 + lay.size * 0.32;
+  const ay = FH * (L.si % 2 ? (V ? 0.56 : 0.6) : (V ? 0.38 : 0.4)) - (lay.rows - 1) * lay.size * 0.6 + lay.size * 0.32;
   // type-on: letters appear one by one inside each word's sung span; a light caret leads
   let caret = null;
   for (const it of lay.items) {
@@ -843,7 +871,7 @@ function drawSlitLine(ctx, L, t) {
     const dur = Math.max(0.1, Math.min(0.3, it.w.t1 - it.w.t0));
     const k = prog(t, it.w.t0 - LEAD, it.w.t0 - LEAD + dur);
     if (k <= 0) continue;
-    const x = itemX(it, W / 2, 0.5), y = ay + it.y;
+    const x = itemX(it, TX, 0.5), y = ay + it.y;
     const shown = Math.ceil(k * n);
     MEAS.font = it.lk.f; MEAS.letterSpacing = `${it.lk.track}px`;
     const wpx = shown >= n ? s.c.width : MEAS.measureText([...it.w.d].slice(0, shown).join('')).width + s.ox;
@@ -870,27 +898,27 @@ function drawSlitLine(ctx, L, t) {
 function drawStampLine(ctx, L, t) {
   const lay = layoutLine(L);
   const ex = prog(t, L.tExit, L.tGone);
-  const ay = H / 2 - 30;
+  const ay = V ? FH / 2 - 33 - (lay.rows - 1) * lay.size * 0.5 : H / 2 - 30;
   for (const it of lay.items) {
     const k = prog(t, it.w.t0 - LEAD, it.w.t0 - LEAD + 0.13);
     if (k <= 0) continue;
     const e = E.outExpo(k);
-    const x = itemX(it, W / 2, 0.5), y = ay + it.y - E.inQuad(ex) * 70;
+    const x = itemX(it, TX, 0.5), y = ay + it.y - E.inQuad(ex) * 70;
     const a = Math.min(1, k * 3) * (1 - ex);
     drawSprite(ctx, sprite(it, { fill: C.white, glow: 'rgba(185,160,242,0.7)', glowBlur: 24 }), x, y, { alpha: a, scale: 1 + 0.75 * (1 - e) });
   }
 }
 
-const DRIFT_Y = [70, -46, 92];
+const DRIFT_Y = V ? [84, -60, 112] : [70, -46, 92];
 function drawDriftLine(ctx, L, t) {
   const lay = layoutLine(L);
   const ex = prog(t, L.tExit, L.tGone);
   const di = L.si;
-  const ay = H / 2 + lay.size * 0.36 - (lay.rows - 1) * lay.size * 0.62 + DRIFT_Y[di % 3];
+  const ay = FH / 2 + lay.size * 0.36 - (lay.rows - 1) * lay.size * 0.62 + DRIFT_Y[di % 3];
   for (const it of lay.items) {
     const k = E.outCubic(wk(t, it.w, 0.6));
     if (k <= 0) continue;
-    const x = itemX(it, W / 2, 0.5), y = ay + it.y + (1 - k) * 16 - E.inQuad(ex) * 22;
+    const x = itemX(it, TX, 0.5), y = ay + it.y + (1 - k) * 16 - E.inQuad(ex) * 22;
     drawSprite(ctx, sprite(it), x, y, { alpha: k * (1 - E.inQuad(ex)) });
   }
 }
@@ -899,11 +927,11 @@ function drawHaloLine(ctx, L, t) {
   const lay = layoutLine(L);
   const ex = prog(t, L.tExit, L.tGone);
   // leaving lines sink toward the planet while the next one opens above
-  const ay = H * 0.4 - (lay.rows - 1) * lay.size * 0.7 + E.outCubic(ex) * 44;
+  const ay = FH * (V ? 0.34 : 0.4) - (lay.rows - 1) * lay.size * 0.7 + E.outCubic(ex) * 44;
   for (const it of lay.items) {
     const k = wk(t, it.w, 0.5);
     if (k <= 0) continue;
-    const x = itemX(it, W / 2, 0.5), y = ay + it.y;
+    const x = itemX(it, TX, 0.5), y = ay + it.y;
     const a = 1 - E.inQuad(ex);
     // bloom: a lavender glow flashes on the word as it is sung and settles
     const bloom = Math.exp(-(((t - it.w.t0) / 0.28) ** 2)) * 0.9;
@@ -917,8 +945,8 @@ const ECHO = [115.11, 115.39, 115.58, 115.84, 116.06, 116.31, 116.51, 116.76, 11
 function drawEchoLine(ctx, L, t) {
   const lay = layoutLine(L);
   const ex = E.inOutCubic(prog(t, L.tExit, L.tExit + 2.6));
-  const ay = H * 0.47 - (lay.rows - 1) * lay.size * 0.6;
-  const cx = W / 2, cy = ay + lay.height / 2 - lay.size * 0.35;
+  const ay = FH * (V ? 0.4 : 0.47) - (lay.rows - 1) * lay.size * 0.6;
+  const cx = TX, cy = ay + lay.height / 2 - lay.size * 0.35;
   const drawAll = (alpha, scale, dy, blur = 0) => {
     ctx.save();
     ctx.translate(cx, cy + dy); ctx.scale(scale, scale); ctx.translate(-cx, -cy);
@@ -926,7 +954,7 @@ function drawEchoLine(ctx, L, t) {
       const k = wk(t, it.w, 0.32);
       if (k <= 0) continue;
       const e = E.outExpo(k);
-      const x = itemX(it, W / 2, 0.5), y = ay + it.y;
+      const x = itemX(it, TX, 0.5), y = ay + it.y;
       drawSprite(ctx, sprite(it, blur ? { blur } : {}), x, y, { alpha: alpha * Math.min(1, k * 2.5), scale: 1 + 0.2 * (1 - e) });
     }
     ctx.restore();
@@ -956,6 +984,7 @@ function drawLyrics(ctx, t) {
       continue;
     }
     if (t < L.tin || t > L.tGone) continue;
+    if (PROMO && L.tin >= PROMO.cardIn - 0.3) continue;   // promo cuts: no new line under the card
     switch (L.style) {
       case 'focus': drawFocusLine(ctx, L, t); break;
       case 'sweep': drawSweepLine(ctx, L, t); break;
@@ -1044,15 +1073,20 @@ function orbitWorld(ctx, t, p, { lit = 1, atmo = 1, sun = 1, ring = 1, comets = 
   });
 }
 
-function draw(ctx, u, t) {
+function draw(ctx, u, tau) {
+  const t = tau + OFF;            // song time
   const sh = stampShake(t);
   ctx.save();
+  if (V) { ctx.fillStyle = C.void; ctx.fillRect(0, 0, FW, FH); }
   ctx.translate(sh[0], sh[1]);
   const pulseAmt = ss(T.drop - 0.1, T.drop + 0.3, t) * (1 - ss(T.dive - 0.5, T.dive, t)) + ss(T.hit, T.hit + 0.4, t) * (1 - ss(121, 124, t));
   if (pulseAmt > 0) {
     const zp = 1 + 0.016 * pulseAmt * kick(t);
-    ctx.translate(W / 2, H / 2); ctx.scale(zp, zp); ctx.translate(-W / 2, -H / 2);
+    ctx.translate(FW / 2, FH / 2); ctx.scale(zp, zp); ctx.translate(-FW / 2, -FH / 2);
   }
+  // the world on its stage (upright: scaled about the centre)
+  ctx.save();
+  if (V) { ctx.translate(FW / 2, FH / 2); ctx.scale(SC, SC); ctx.translate(-W / 2, -H / 2); }
 
   // ---- background worlds
   if (t < T.verse + 0.8) {
@@ -1134,6 +1168,8 @@ function draw(ctx, u, t) {
     drawDust(ctx, t, 0.9 * (1 - 0.7 * ss(130, 137, t)), { drift: 1 });
   }
 
+  ctx.restore();
+
   // ---- type
   drawLyrics(ctx, t);
   drawEndCard(ctx, t);
@@ -1144,40 +1180,192 @@ function draw(ctx, u, t) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = Math.min(1, fl) * 0.9;
-    ctx.drawImage(S.glowW, W / 2 - W * 1.2, H / 2 - W * 1.2, W * 2.4, W * 2.4);
+    ctx.drawImage(S.glowW, FW / 2 - W * 1.2, FH / 2 - W * 1.2, W * 2.4, W * 2.4);
     ctx.fillStyle = rgba(C.lilac, 0.55 * Math.min(1, fl));
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, FW, FH);
     ctx.restore();
+  }
+  ctx.restore();
+  // ---- promo cuts: title, card
+  drawPromo(ctx, tau, t);
+}
+
+// ---------------------------------------------------------------- promo cuts (film.json "version": preview | outnow)
+// Opening: artists + title for the first seconds (out now: with OUT NOW, held until the card). The card lands on
+// a downbeat ("cardIn", song time): the world dims and keeps moving, title, both artists with equal billing, the call.
+const TITLE = 'Violetta 2', ART1 = 'OLE431', ART2 = 'JASON REMIX', ART2SUB = '(ZAEVEN)';
+const LINK = V ? 'LINK IN BIO' : 'LINK IN DER BESCHREIBUNG';
+const fUI = (w) => (sz) => `${w} ${sz}px ${UI}`;
+const fTitle = (sz) => `italic 500 ${sz}px CormorantLNi`;
+const fName = (sz) => `500 ${sz}px CormorantLN`;
+const TITLE_OPT = { grad: ['#FFFFFF', C.lilac, C.lav], glow: 'rgba(185,160,242,0.75)', glowBlur: 26 };
+const NAME_OPT = { fill: C.white, glow: 'rgba(160,110,240,0.55)', glowBlur: 22 };
+// a text sprite, shrunk until it fits maxW; trackEm in em
+function tsp(str, face, size, opt = {}, trackEm = 0, maxW = 1e9, blur = 0) {
+  let sz = size, s;
+  for (let i = 0; i < 12; i++) {
+    s = wordSprite(str, face(sz), { shade: 0, ...opt, track: Math.round(sz * trackEm), blur });
+    if (s.adv <= maxW) break;
+    sz = Math.round(sz * 0.95);
+  }
+  return s;
+}
+// rack focus in: blurred → sharp, a small rise (k 0..1)
+function rack(ctx, str, face, size, opt, trackEm, maxW, cx, y, k, alpha = 1, scale = 1) {
+  if (k <= 0 || alpha <= 0) return;
+  const sh = tsp(str, face, size, opt, trackEm, maxW);
+  const sb = tsp(str, face, size, opt, trackEm, maxW, 9);
+  const x = cx - sh.adv / 2, yy = y + (1 - k) * 16;
+  drawSprite(ctx, sb, x, yy, { alpha: alpha * (1 - k) * Math.min(1, k * 4), scale });
+  drawSprite(ctx, sh, x, yy, { alpha: alpha * k * k, scale });
+}
+function drawPromo(ctx, tau, t) {
+  if (!PROMO) return;
+  const out = PROMO.kind === 'outnow';
+  const c = PROMO.cardIn;
+  const cx = TX;
+  const mw = V ? 820 : 1500;
+  ctx.save();
+  // ---- opening title
+  const la = (out ? 1 - ss(c - 0.45, c - 0.05, t) : 1 - ss(3.7, 4.5, tau));
+  if (la > 0.01) {
+    const k = E.outCubic(prog(tau, -0.35, 0.7));
+    const y0 = V ? 306 : 92;
+    let y = y0;
+    if (out) {
+      rack(ctx, 'OUT NOW', fUI(600), V ? 36 : 28, { fill: C.lilac, glow: 'rgba(185,160,242,0.7)', glowBlur: 16 }, 0.32, mw, cx, y, k, la);
+      y += V ? 76 : 62;
+    }
+    rack(ctx, TITLE, fTitle, V ? 74 : 58, TITLE_OPT, 0, mw, cx, y, E.outCubic(prog(tau, -0.3, 0.8)), la);
+    y += V ? 50 : 42;
+    rack(ctx, `${ART1} × ${ART2} ${ART2SUB}`, fUI(500), V ? 27 : 22, { fill: '#E9E1FF', glow: 'rgba(185,160,242,0.4)', glowBlur: 12 }, 0.16, mw, cx, y, E.outCubic(prog(tau, -0.2, 0.95)), la * 0.92);
+  }
+  // ---- the card
+  const a0 = prog(t, c - 0.12, c + 0.55);
+  if (a0 > 0) {
+    const life = t - c;
+    const dim = E.outCubic(a0);
+    ctx.globalAlpha = 0.62 * dim; ctx.fillStyle = C.void; ctx.fillRect(0, 0, FW, FH);
+    ctx.globalAlpha = 1;
+    // slow push on the whole card
+    const push = 1 + 0.02 * E.inOutSine(clamp(life / 4));
+    const cy0 = V ? FH * 0.48 : FH * 0.5;
+    ctx.translate(cx, cy0); ctx.scale(push, push); ctx.translate(-cx, -cy0);
+    // violet light behind the block
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.5 * dim * (1 + 0.6 * Math.exp(-Math.max(0, life) / 0.35));
+    const gw = V ? 1300 : 1900, gh = V ? 1500 : 1000;
+    ctx.drawImage(S.glowV, cx - gw / 2, cy0 - gh / 2, gw, gh);
+    ctx.restore();
+    const K = (d) => E.outCubic(prog(t, c + d - 0.08, c + d + 0.62));
+    // layout per format/kind: [y of OUT NOW, title, hairline, names..., call]
+    const L = V
+      ? (out ? { now: 566, title: 752, tSize: 150, hair: 812, n1: 912, x: 976, n2: 1062, sub: 1112, cta: 1262, ctaS: 1312, link: 1356 }
+             : { title: 700, tSize: 176, hair: 770, n1: 880, x: 946, n2: 1032, sub: 1082, cta: 1252, ctaS: 1304, link: 1348 })
+      : (out ? { now: 300, title: 468, tSize: 128, hair: 520, n: 616, sub: 660, cta: 800, link: 850 }
+             : { title: 420, tSize: 150, hair: 478, n: 584, sub: 628, cta: 774, link: 824 });
+    // OUT NOW: stamped on the downbeat
+    if (out) {
+      const k = prog(t, c - 0.06, c + 0.1);
+      if (k > 0) {
+        const e = E.outExpo(k);
+        const s = tsp('OUT NOW', fUI(600), V ? 118 : 104, { fill: C.white, glow: 'rgba(185,160,242,0.8)', glowBlur: 28 }, 0.14, mw);
+        drawSprite(ctx, s, cx - s.adv / 2, L.now, { alpha: Math.min(1, k * 3), scale: 1 + 0.55 * (1 - e) });
+      }
+    }
+    const d0 = out ? 0.28 : 0;
+    // title
+    rack(ctx, TITLE, fTitle, L.tSize, TITLE_OPT, 0, mw, cx, L.title, K(d0), 1, lerp(1.06, 1, K(d0)));
+    // hairline
+    const hk = K(d0 + 0.16);
+    if (hk > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const hw = (V ? 120 : 150) * hk;
+      const lg = ctx.createLinearGradient(cx - hw, 0, cx + hw, 0);
+      lg.addColorStop(0, rgba(C.lav, 0)); lg.addColorStop(0.5, rgba(C.white, 0.9)); lg.addColorStop(1, rgba(C.lav, 0));
+      ctx.fillStyle = lg; ctx.fillRect(cx - hw, L.hair - 0.75, hw * 2, 1.5);
+      ctx.restore();
+    }
+    // names: same face, size, colour and timing (equal billing)
+    const kn = K(d0 + 0.3);
+    const xo = { fill: C.lilac, glow: 'rgba(185,160,242,0.8)', glowBlur: 20 };
+    const zo = { fill: '#E9E1FF', glow: 'rgba(185,160,242,0.45)', glowBlur: 14 };
+    if (V) {
+      rack(ctx, ART1, fName, 70, NAME_OPT, 0.16, mw, cx, L.n1, kn);
+      rack(ctx, '×', (sz) => `italic 400 ${sz}px ${DISP}`, 76, xo, 0, mw, cx, L.x + 6, kn);
+      rack(ctx, ART2, fName, 70, NAME_OPT, 0.16, mw, cx, L.n2, kn);
+      rack(ctx, ART2SUB, fUI(500), 30, zo, 0.34, mw, cx, L.sub, kn, 0.92);
+    } else {
+      const ns = 56, tr = 0.16;
+      const s1 = tsp(ART1, fName, ns, NAME_OPT, tr), s2 = tsp(ART2, fName, ns, NAME_OPT, tr);
+      const sx = tsp('×', (sz) => `italic 400 ${sz}px ${DISP}`, 66, xo);
+      const gap = 34, total = s1.adv + gap + sx.adv + gap + s2.adv;
+      const x1 = cx - total / 2, xx = x1 + s1.adv + gap, x2 = xx + sx.adv + gap;
+      rack(ctx, ART1, fName, ns, NAME_OPT, tr, mw, x1 + s1.adv / 2, L.n, kn);
+      rack(ctx, '×', (sz) => `italic 400 ${sz}px ${DISP}`, 66, xo, 0, mw, xx + sx.adv / 2, L.n - 2, kn);
+      rack(ctx, ART2, fName, ns, NAME_OPT, tr, mw, x2 + s2.adv / 2, L.n, kn);
+      rack(ctx, ART2SUB, fUI(500), 24, zo, 0.34, mw, x2 + s2.adv / 2, L.sub, kn, 0.92);
+    }
+    // the call
+    const kc = K(d0 + 0.62);
+    const callO = { fill: C.white, glow: 'rgba(185,160,242,0.55)', glowBlur: 16 };
+    const smallO = { fill: C.lav, glow: 'rgba(185,160,242,0.35)', glowBlur: 10 };
+    if (out) {
+      if (V) {
+        rack(ctx, 'JETZT AUF SPOTIFY', fUI(600), 46, callO, 0.16, mw, cx, L.cta, kc);
+        rack(ctx, '& ALLEN PLATTFORMEN', fUI(500), 29, smallO, 0.26, mw, cx, L.ctaS + 4, kc, 0.95);
+        rack(ctx, LINK, fUI(500), 29, { ...smallO, fill: C.lilac }, 0.26, mw, cx, L.link + 12, K(d0 + 0.8), 0.95);
+      } else {
+        rack(ctx, 'JETZT AUF SPOTIFY & ALLEN PLATTFORMEN', fUI(600), 38, callO, 0.14, mw, cx, L.cta, kc);
+        rack(ctx, LINK, fUI(500), 25, smallO, 0.3, mw, cx, L.link, K(d0 + 0.8), 0.95);
+      }
+    } else if (V) {
+      rack(ctx, 'JETZT ÜBERALL', fUI(600), 50, callO, 0.2, mw, cx, L.cta, kc);
+      rack(ctx, 'AUF SPOTIFY & ALLEN PLATTFORMEN', fUI(500), 28, smallO, 0.2, mw, cx, L.ctaS + 4, kc, 0.95);
+      rack(ctx, LINK, fUI(500), 28, { ...smallO, fill: C.lilac }, 0.26, mw, cx, L.link + 12, K(d0 + 0.8), 0.95);
+    } else {
+      rack(ctx, 'JETZT ÜBERALL', fUI(600), 42, callO, 0.2, mw, cx, L.cta, kc);
+      rack(ctx, `AUF SPOTIFY & ALLEN PLATTFORMEN · ${LINK}`, fUI(500), 24, smallO, 0.24, mw, cx, L.link, K(d0 + 0.8), 0.95);
+    }
   }
   ctx.restore();
 }
 
 // After the motion-blur accumulation: vignette, grain (dither against banding), final fade to black.
-function post(ctx, u, t) {
+function post(ctx, u, tau) {
+  const t = tau + OFF;
   ctx.drawImage(S.vig, 0, 0);
-  const f = Math.floor(t * FPS);
+  const f = Math.floor(tau * FPS);
   const tile = S.grain[f % S.grain.length];
   const ox = Math.floor(hash01(f, 5) * 256), oy = Math.floor(hash01(f, 6) * 256);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = 1;
-  for (let y = -oy; y < H; y += 256) for (let x = -ox; x < W; x += 256) ctx.drawImage(tile, x, y);
+  for (let y = -oy; y < FH; y += 256) for (let x = -ox; x < FW; x += 256) ctx.drawImage(tile, x, y);
   ctx.restore();
-  // opening from black and the last frames to black
-  const black = Math.max(1 - ss(0, 0.5, t), ss(146.2, 146.45, t));
-  if (black > 0) { ctx.globalAlpha = black; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  // opening from black and the last frames to black (promo cuts: open on the image, close to black)
+  const dur = window.DURATION;
+  const black = PROMO ? ss(dur - 0.5, dur - 0.08, tau) : Math.max(1 - ss(0, 0.5, t), ss(146.2, 146.45, t));
+  if (black > 0) { ctx.globalAlpha = black; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, FW, FH); ctx.globalAlpha = 1; }
 }
 
 M.film({
   fonts: [`600 100px ${UI}`, `300 100px ${UI}`, `500 40px ${UI}`, `italic 500 100px ${DISP}`, `italic 400 100px ${DISP}`, `500 100px ${DISP}`],
   hits: HITS,
-  samples: (t) => (t > T.dive - 0.2 && t < T.verse + 0.3) || (t > T.fern && t < T.v3 + 0.6) || (t > T.hit - 0.4 && t < T.hit + 0.8) || (t > 90.2 && t < 92) ? 10 : 6,
+  samples: (tau) => { const t = tau + OFF; return (t > T.dive - 0.2 && t < T.verse + 0.3) || (t > T.fern && t < T.v3 + 0.6) || (t > T.hit - 0.4 && t < T.hit + 0.8) || (t > 90.2 && t < 92) ? 10 : 6; },
   async init() {
     const [lyr, env] = await Promise.all([fetch('lyrics.json').then((r) => r.json()), fetch('audio/env.json').then((r) => r.json())]);
     ENV = env;
     // end-card names: the display face with lining figures (OLE431, not old-style 4-3-1)
     const ln = new FontFace('CormorantLN', await fetch('fonts/display-500-normal.woff2').then((r) => r.arrayBuffer()), { weight: '500', featureSettings: '"lnum" 1' });
     await ln.load(); document.fonts.add(ln);
+    // promo cuts: the title "Violetta 2" in the hero italic, also with lining figures
+    const lni = new FontFace('CormorantLNi', await fetch('fonts/display-500-italic.woff2').then((r) => r.arrayBuffer()), { style: 'italic', weight: '500', featureSettings: '"lnum" 1' });
+    await lni.load(); document.fonts.add(lni);
+    OFF = Number(M.CFG.offset || 0);
+    PROMO = M.CFG.version ? { kind: M.CFG.version, cardIn: Number(M.CFG.cardIn) } : null;
     // envelope followers (fast attack, ~120 ms release), computed once: constants, not frame state
     const follow = (arr, rel) => { const o = new Float32Array(arr.length); let v = 0; for (let i = 0; i < arr.length; i++) { v = Math.max(arr[i], v * rel); o[i] = v; } return o; };
     KICK = follow(env.kick, 0.92);
@@ -1203,7 +1391,7 @@ M.film({
     S.neb = FX.cloud(320, 11, { scale: 2.0, lo: 0.25, hi: 0.95, gamma: 1.2, color: C.violet, color2: C.lila, edge: 0.72, oct: 4 });
     S.smoke = [1, 2, 3, 4].map((s) => FX.cloud(320, 100 + s * 13, { scale: 3.0, lo: 0.42, hi: 0.86, gamma: 1.6, color: C.lila, color2: C.lav, edge: 0.55 }));
     S.grain = FX.grainTiles(6, 256, 7);
-    S.vig = FX.vignette(W, H, C.void, 0.75);
+    S.vig = FX.vignette(FW, FH, C.void, 0.75);
     // warm the sprite cache so the first frames don't pay for it
     for (const L of LYR) { const lay = layoutLine(L); lay.items.forEach((it) => { sprite(it); if (it.lk.hero) heroGlyphs(it); }); }
   },
