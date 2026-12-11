@@ -6,11 +6,51 @@ import { env, http, log } from "./deps.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
+// ------------------------------------------------------------------ sender addresses
+// MAIL_FROM, NEWSLETTER_FROM and MAIL_REPLY_TO are typed by hand into the Netlify settings, often on a
+// phone. Phone keyboards slip in typographic brackets (‹ › « »), a space after a dot ("zaeven. eu"),
+// curly quotes or invisible characters, and Resend then rejects every mail. cleanAddress() repairs
+// those slips and returns "Name <address>" (or just the address); "" if no usable address is left.
+const OPEN = /[‹«＜〈⟨❮⟪]/g;
+const CLOSE = /[›»＞〉⟩❯⟫]/g;
+const INVISIBLE = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+const ADDRESS = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
+
+export function cleanAddress(raw) {
+  let s = String(raw ?? "").normalize("NFKC").replace(INVISIBLE, "").replace(/\s+/g, " ").trim();
+  if (!s) return "";
+  s = s.replace(OPEN, "<").replace(CLOSE, ">");
+  let name = "";
+  let addr = s;
+  const bracket = s.match(/^(.*?)<([^<>]*)>?\s*$/); // "Name <address>", closing bracket optional
+  const plain = !bracket && s.match(/^(.*?)\s*([^\s@<>]+\s*@.+)$/); // "Name address" without brackets
+  if (bracket) [, name, addr] = bracket;
+  else if (plain) [, name, addr] = plain;
+  addr = addr.replace(/[\s<>"“”„‚‘’]+/g, "").replace(/^mailto:/i, "").replace(/[.,;:]+$/, "");
+  if (!ADDRESS.test(addr)) return "";
+  const at = addr.lastIndexOf("@");
+  addr = addr.slice(0, at) + addr.slice(at).toLowerCase();
+  name = name.replace(/["“”„‚‘’<>]/g, "").replace(/\s+/g, " ").trim();
+  if (!name) return addr;
+  return /[,;:@()[\]\\]/.test(name) ? `"${name.replace(/\\/g, "")}" <${addr}>` : `${name} <${addr}>`;
+}
+
+function senderFrom(name) {
+  const raw = env(name);
+  const clean = cleanAddress(raw);
+  if (raw && !clean) log(`${name} ist keine gültige Absenderadresse und wird ignoriert: ${JSON.stringify(raw)}`);
+  return clean;
+}
+
+const ticketSender = () => senderFrom("MAIL_FROM");
+const newsletterSender = () => (env("NEWSLETTER_FROM") && senderFrom("NEWSLETTER_FROM")) || senderFrom("MAIL_FROM");
+const replyTo = () => senderFrom("MAIL_REPLY_TO") || undefined;
+
 export async function sendTicketMail({ order, origin }) {
   const key = env("RESEND_API_KEY");
-  const from = env("MAIL_FROM");
+  const from = ticketSender();
   if (!key || !from) {
-    log("Ticket-Mail übersprungen: RESEND_API_KEY oder MAIL_FROM fehlt", order.id);
+    log("Ticket-Mail übersprungen: RESEND_API_KEY oder MAIL_FROM fehlt oder ist ungültig", order.id);
     return false;
   }
   const base = (origin || "").replace(/\/$/, "");
@@ -45,7 +85,7 @@ ${rows.map((r) => `<table role="presentation" width="100%" cellpadding="0" cells
 <div style="font-size:18px;font-weight:bold;letter-spacing:3px;margin-top:10px;font-family:'Courier New',monospace">${r.code}</div>
 ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="display:inline-block;margin-top:12px;background:#7a2f8e;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;text-transform:uppercase;letter-spacing:1px;font-size:14px">Ticket mit QR-Code öffnen</a>` : ""}
 </td></tr></table>`).join("")}
-<p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#4b3d50">Jeder Code gilt einmal. Gib ihn nicht weiter und poste ihn nicht. Wer den QR-Code zuerst zeigt, kommt rein.${base ? ` Alle Infos und die Ticket-AGB findest du auf <a href="${base}" style="color:#7a2f8e">${esc(base.replace(/^https?:\/\//, ""))}</a>.` : ""}</p>
+<p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#4b3d50">Jeder Code gilt einmal. Poste ihn nicht öffentlich: Wer den QR-Code zuerst zeigt, kommt rein.${base ? ` Alle Infos und die Ticket-AGB findest du auf <a href="${base}" style="color:#7a2f8e">${esc(base.replace(/^https?:\/\//, ""))}</a>.` : ""}</p>
 </td></tr></table>
 <p style="font-size:11px;color:#4b3d50;margin:16px 0 0">Bestellnummer ${esc(order.id.slice(-12))}</p>
 </td></tr></table></body></html>`;
@@ -65,7 +105,7 @@ ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="d
     body: JSON.stringify({
       from,
       to: [order.email],
-      reply_to: env("MAIL_REPLY_TO") || undefined,
+      reply_to: replyTo(),
       subject: `Deine Tickets · ${TOUR.name}`,
       html,
       text,
@@ -80,9 +120,9 @@ ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="d
 }
 
 // ------------------------------------------------------------------ newsletter mails (Resend)
-// Ready means: API key and sender are set. Without them the newsletter takes no sign-ups.
+// Ready means: API key and a usable sender are set. Without them the newsletter takes no sign-ups.
 // NEWSLETTER_FROM is an optional own sender for the newsletter; otherwise MAIL_FROM is used.
-export const mailReady = () => Boolean(env("RESEND_API_KEY") && env("MAIL_FROM"));
+export const mailReady = () => Boolean(env("RESEND_API_KEY") && newsletterSender());
 
 function resendHeaders(idempotencyKey) {
   const h = { authorization: `Bearer ${env("RESEND_API_KEY")}`, "content-type": "application/json" };
@@ -91,9 +131,9 @@ function resendHeaders(idempotencyKey) {
 }
 
 const payload = (m) => ({
-  from: env("NEWSLETTER_FROM") || env("MAIL_FROM"),
+  from: newsletterSender(),
   to: [m.to],
-  reply_to: env("MAIL_REPLY_TO") || undefined,
+  reply_to: replyTo(),
   subject: m.subject,
   html: m.html,
   text: m.text,

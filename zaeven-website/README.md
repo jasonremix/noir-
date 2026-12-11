@@ -88,7 +88,7 @@ Netlify → Site configuration → **Environment variables** → „Add a variab
 | `TICKET_SECRET` | ja | lange Zufallszeichenfolge, z. B. 40 Zeichen aus einem Passwort-Generator. **Nach Verkaufsstart nie mehr ändern**, sonst passen die Ticket-Codes nicht mehr. |
 | `CHECKIN_PIN` | für den Einlass | mindestens 6 Zeichen; damit meldet sich das Einlass-Team an |
 | `RESEND_API_KEY` | für E-Mails | Schlüssel aus Schritt 4 |
-| `MAIL_FROM` | für E-Mails | Absender, z. B. `ZAEVEN Tickets <tickets@deine-domain.de>` (Domain muss bei Resend bestätigt sein) |
+| `MAIL_FROM` | für E-Mails | Absender, z. B. `ZAEVEN Tickets <tickets@deine-domain.de>` (Domain muss bei Resend bestätigt sein). Typische Tippfehler vom Handy wie `‹ ›` statt `< >` oder ein Leerzeichen in der Adresse korrigiert die Seite selbst; ist der Wert gar keine Adresse, steht das im Funktions-Log. |
 | `MAIL_REPLY_TO` | nein | Adresse, an die Antworten auf Ticket- und Newsletter-Mails gehen |
 | `NEWSLETTER_FROM` | nein | eigener Absender für den Newsletter, z. B. `ZAEVEN Tour <news@deine-domain.de>`. Ohne ihn kommt der Newsletter von `MAIL_FROM`. |
 | `SITE_URL` | nein | nur falls die Links in den Newsletter-Mails auf eine andere Adresse zeigen sollen als die Hauptdomain der Netlify-Seite |
@@ -195,7 +195,7 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 30 automatische Tests (Ticketshop und Newsletter)
+npm test                 # 36 automatische Tests (Ticketshop, Newsletter, E-Mail-Absender)
 npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
 
 # Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:

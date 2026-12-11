@@ -34,7 +34,7 @@ const env = {
   STRIPE_WEBHOOK_SECRET: "whsec_dev",
   CHECKIN_PIN: process.env.CHECKIN_PIN || "123456",
   RESEND_API_KEY: "re_dev",
-  MAIL_FROM: "ZAEVEN Tickets <tickets@localhost>",
+  MAIL_FROM: "ZAEVEN Tickets <tickets@zaeven.test>",
   URL: BASE,
   PRESALE_START: process.env.PRESALE_START || "",
   SHOP_PAUSED: process.env.SHOP_PAUSED || "",
