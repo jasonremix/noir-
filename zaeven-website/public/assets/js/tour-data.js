@@ -20,7 +20,7 @@ export const TOUR = {
     city: "14770 Brandenburg an der Havel",
   },
 
-  presaleStart: "2026-12-11T18:00:00+01:00",
+  presaleStart: "2026-12-11T16:00:00+01:00",
 
   currency: "eur",
   maxPerOrder: 10,

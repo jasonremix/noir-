@@ -103,7 +103,7 @@ test("confirm: welcome issue goes out immediately, once, with one-click unsubscr
   assert.equal(w.subject, "Willkommen im ZAEVEN Tour-Newsletter");
   for (const s of TOUR.shows) assert.ok(w.html.includes(s.city), `welcome lists ${s.city}`);
   assert.match(w.html, /29,90/);
-  assert.match(w.html, /Freitag, 11\.12\.2026 um 18:00 Uhr/);
+  assert.match(w.html, /Freitag, 11\.12\.2026 um 16:00 Uhr/);
   assert.match(w.headers["List-Unsubscribe"], /^<https:\/\/zaeven\.example\/api\/newsletter\/abmelden\?t=u\./);
   assert.equal(w.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
   assert.match(w.text, /Abmelden: https:\/\/zaeven\.example\/newsletter\.html\?abmelden=u\./);

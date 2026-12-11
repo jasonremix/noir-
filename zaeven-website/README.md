@@ -3,7 +3,7 @@
 Offizielle Website zur ersten ZAEVEN-Tour, gestaltet nach dem Tourposter, mit eigenem Ticketshop.
 
 - **Startseite:**
-  - Countdown bis zum Vorverkauf (Fr, 11.12.2026, 18 Uhr)
+  - Countdown bis zum Vorverkauf (Fr, 11.12.2026, 16 Uhr)
   - 12 Tourdaten
   - Ticketshop (Stehplatz 29,90 €, VIP 45,00 €)
   - Ticket-Alarm per E-Mail
@@ -141,7 +141,7 @@ Danach:
    - `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` auf die **Live**-Werte umstellen (Live-Webhook separat anlegen).
    - Echte Kontingente eintragen und neu deployen.
 
-Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 18:00 Uhr**. Die Uhrzeit kommt vom Server, an der Handy-Uhr lässt sich nichts drehen.
+Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. Die Uhrzeit kommt vom Server, an der Handy-Uhr lässt sich nichts drehen.
 
 ---
 
