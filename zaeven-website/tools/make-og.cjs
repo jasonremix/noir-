@@ -30,7 +30,7 @@ const OUT = path.join(__dirname, '..', 'public', 'assets', 'img', 'og.jpg');
       <div style="background:var(--paper-light);padding:26px 28px 24px;box-shadow:6px 6px 0 var(--purple);transform:rotate(-1.5deg)">
         <p style="margin:0 0 6px;font:700 22px/1 var(--f-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--purple)">Vorverkauf ab</p>
         <p style="margin:0;font:700 64px/0.95 var(--f-cond);letter-spacing:.01em">11.12.2026</p>
-        <p style="margin:6px 0 0;font:600 28px/1 var(--f-cond);letter-spacing:.06em;text-transform:uppercase">Freitag · 18 Uhr</p>
+        <p style="margin:6px 0 0;font:600 28px/1 var(--f-cond);letter-spacing:.06em;text-transform:uppercase">Freitag · 16 Uhr</p>
       </div>
       <div style="background:var(--ink);color:var(--paper-light);padding:18px 24px;transform:rotate(1deg)">
         <p style="margin:0;font:700 30px/1.05 var(--f-cond);letter-spacing:.06em;text-transform:uppercase">12 Städte</p>
