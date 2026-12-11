@@ -65,6 +65,16 @@ async function danke() {
         $("[data-order-actions]").hidden = false;
         return;
       }
+      if (data.status === "processing") {
+        spinner.hidden = true;
+        status.textContent = `Danke für deine Bestellung! Du zahlst per Lastschrift. Die Bank bestätigt die Zahlung meist innerhalb weniger Werktage. Bis dahin sind deine Tickets für dich reserviert. Sobald die Zahlung da ist, kommen sie per E-Mail${data.email ? ` an ${data.email}` : ""}.`;
+        return;
+      }
+      if (data.status === "failed") {
+        spinner.hidden = true;
+        status.textContent = "Die Lastschrift ist leider nicht durchgegangen. Die Tickets wurden wieder freigegeben. Du kannst sie im Ticketshop neu kaufen.";
+        return;
+      }
       if (data.status === "expired") {
         spinner.hidden = true;
         status.textContent = "Die Bezahlung ist abgelaufen. Es wurde nichts abgebucht.";

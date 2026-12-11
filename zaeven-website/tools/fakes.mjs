@@ -94,6 +94,16 @@ export function fakeStripe({ baseUrl = "http://localhost" } = {}) {
       s.payment_intent = "pi_test_" + id.slice(-10);
       return structuredClone(s);
     },
+    // checkout done with a delayed method (SEPA-Lastschrift): complete, but not paid yet
+    processing(id, { name = "Testkäufer", email = "fan@example.com" } = {}) {
+      const s = sessions.get(id);
+      s.status = "complete";
+      s.payment_status = "unpaid";
+      s.customer_details = { email, name };
+      s.custom_fields = [{ key: "ticketname", type: "text", text: { value: name } }];
+      s.payment_intent = "pi_test_" + id.slice(-10);
+      return structuredClone(s);
+    },
     expire(id) {
       const s = sessions.get(id);
       s.status = "expired";

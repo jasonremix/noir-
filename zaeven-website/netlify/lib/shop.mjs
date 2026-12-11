@@ -14,6 +14,9 @@ import { ShopError, env, store, stripe, now, log } from "./deps.mjs";
 import { sendTicketMail } from "./mail.mjs";
 
 const HOLD_MS = 35 * 60 * 1000; // Stripe sessions expire after 31 min; the hold lives a little longer
+// SEPA-Lastschrift and other delayed methods: the bank can take up to 14 business days to confirm.
+// Until Stripe reports success or failure, the seats stay reserved for the buyer.
+const PROCESSING_HOLD_MS = 21 * 24 * 60 * 60 * 1000;
 const LOW_STOCK = 20;
 
 // ------------------------------------------------------------------ small helpers
@@ -261,6 +264,12 @@ export async function fulfill(sessionOrId, { origin } = {}) {
     : sessionOrId;
   const id = session.id;
   if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") {
+    if (session.status === "complete") {
+      // Checkout is done but the money is not there yet (SEPA-Lastschrift): keep the seats, no tickets yet.
+      if (await store().get(`failed/${id}`, { type: "json" })) return { status: "failed" };
+      await holdWhileProcessing(session);
+      return { status: "processing", email: session.customer_details?.email || session.customer_email || "" };
+    }
     return { status: session.status === "expired" ? "expired" : "pending" };
   }
   const existing = await store().get(`order/${id}`, { type: "json" });
@@ -336,10 +345,33 @@ export async function fulfill(sessionOrId, { origin } = {}) {
   return order;
 }
 
+// A delayed payment is on its way: stretch the 35-minute hold until the bank has answered.
+async function holdWhileProcessing(session) {
+  const cart = decodeCart(session.metadata?.cart);
+  const rid = session.metadata?.rid;
+  if (!rid || !cart.length) return;
+  const t = now();
+  for (const item of cart) {
+    const cap = capacityOf(showById(item.showId), item.categoryId);
+    await updateInv(invKey(item.showId, item.categoryId), (inv) => {
+      if (session.id in inv.orders || inv.holds[rid]?.processing) return null;
+      const lost = !(inv.holds[rid]?.exp > t);
+      inv.holds[rid] = { qty: item.qty, exp: t + PROCESSING_HOLD_MS, processing: true };
+      if (lost && cap !== null) {
+        const { sold, held } = tally(inv, t);
+        if (sold + held > cap) log(`WARNUNG: ${item.showId} ${item.categoryId} ist um ${sold + held - cap} überbucht (Lastschrift kam nach Ablauf der Reservierung), Bestellung ${session.id}`);
+      }
+      return inv;
+    });
+  }
+}
+
 // Session expired or async payment failed: give the reserved tickets back.
 export async function releaseSession(session) {
   const cart = decodeCart(session.metadata?.cart);
   const rid = session.metadata?.rid;
+  // a failed Lastschrift: remember it, so a later visit to the thank-you page does not reserve the seats again
+  if (session.status === "complete" && session.id) await store().setJSON(`failed/${session.id}`, { at: new Date(now()).toISOString() });
   if (rid && cart.length) await release(cart, rid);
 }
 
@@ -349,7 +381,18 @@ export async function handleRefund(charge) {
     log(`Teilerstattung für ${charge.payment_intent}: Tickets bleiben gültig. Einzelne Tickets bitte im Einlass-Tool prüfen.`);
     return { status: "partial" };
   }
-  const pi = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+  return cancelOrder(charge.payment_intent, "refund");
+}
+
+// The buyer had the payment reversed (e.g. a Lastschrift returned by the bank, or a card chargeback):
+// the tickets of the order are cancelled and the seats go back on sale, the same as after a full refund.
+export async function handleDispute(dispute) {
+  log(`Rückbuchung/Streitfall ${dispute.id} für ${dispute.payment_intent}: Tickets werden storniert.`);
+  return cancelOrder(dispute.payment_intent, "dispute");
+}
+
+async function cancelOrder(paymentIntent, reason) {
+  const pi = typeof paymentIntent === "string" ? paymentIntent : paymentIntent?.id;
   const link = pi && (await store().get(`pi/${pi}`, { type: "json" }));
   if (!link) return { status: "unknown" };
   const order = await store().get(`order/${link.sessionId}`, { type: "json" });
@@ -365,7 +408,7 @@ export async function handleRefund(charge) {
       return inv;
     });
   }
-  const next = { ...order, status: "refunded", refundedAt: new Date(now()).toISOString() };
+  const next = { ...order, status: "refunded", cancelReason: reason, refundedAt: new Date(now()).toISOString() };
   await store().setJSON(`order/${order.id}`, next);
   return next;
 }
@@ -397,7 +440,7 @@ export async function orderView(sessionId, { origin } = {}) {
   let order = await store().get(`order/${sessionId}`, { type: "json" });
   if (!order) {
     const res = await fulfill(sessionId, { origin });
-    if (!res.tickets) return res; // pending / expired
+    if (!res.tickets) return res.email ? { ...res, email: maskEmail(res.email) } : res; // pending / processing / failed / expired
     order = res;
   }
   const tickets = [];
