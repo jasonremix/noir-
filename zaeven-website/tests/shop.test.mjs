@@ -9,7 +9,7 @@ import availabilityFn from "../netlify/functions/availability.mjs";
 import checkinFn from "../netlify/functions/checkin.mjs";
 import { memoryStore, fakeStripe } from "../tools/fakes.mjs";
 
-const OPEN = Date.parse("2027-02-01T10:00:00+01:00");
+const OPEN = Date.parse(TOUR.presaleStart);
 let clock, store, stripe, mails;
 
 function setCapacity(showId, catId, n) {
@@ -227,7 +227,7 @@ test("HTTP: checkout and availability endpoints speak JSON, check-in needs the P
   const av = await availabilityFn(new Request("https://zaeven.example/api/availability"));
   const data = await av.json();
   assert.equal(data.shows.frankfurt.stehplatz.status, "available");
-  assert.equal(data.presaleStart, "2027-02-01T09:00:00.000Z");
+  assert.equal(data.presaleStart, new Date(OPEN).toISOString());
 
   const wrong = await checkinFn(new Request("https://x/api/checkin", { method: "POST", body: JSON.stringify({ pin: "falsch", action: "login" }) }));
   assert.equal(wrong.status, 401);
