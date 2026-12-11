@@ -20,7 +20,7 @@ export const TOUR = {
     city: "14770 Brandenburg an der Havel",
   },
 
-  presaleStart: "2027-02-01T10:00:00+01:00",
+  presaleStart: "2026-12-11T18:00:00+01:00",
 
   currency: "eur",
   maxPerOrder: 10,
@@ -31,18 +31,18 @@ export const TOUR = {
   ],
 
   shows: [
-    { id: "berlin", code: "BER", date: "2027-08-06", city: "Berlin", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "muenchen", code: "MUC", date: "2027-08-13", city: "München", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "leipzig", code: "LEJ", date: "2027-08-20", city: "Leipzig", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "hamburg", code: "HAM", date: "2027-08-27", city: "Hamburg", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "kiel", code: "KEL", date: "2027-09-03", city: "Kiel", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "gelsenkirchen", code: "GEL", date: "2027-09-10", city: "Gelsenkirchen", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "magdeburg", code: "MAG", date: "2027-09-17", city: "Magdeburg", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "koeln", code: "CGN", date: "2027-09-24", city: "Köln", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "saarbruecken", code: "SCN", date: "2027-10-01", city: "Saarbrücken", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "frankfurt", code: "FRA", date: "2027-10-08", city: "Frankfurt am Main", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "cottbus", code: "CBU", date: "2027-10-15", city: "Cottbus", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
-    { id: "potsdam", code: "POT", date: "2027-10-22", city: "Potsdam", venue: "", doors: "", start: "", capacity: { stehplatz: null, vip: null } },
+    { id: "berlin", code: "BER", date: "2027-08-06", city: "Berlin", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "muenchen", code: "MUC", date: "2027-08-13", city: "München", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "leipzig", code: "LEJ", date: "2027-08-20", city: "Leipzig", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "hamburg", code: "HAM", date: "2027-08-27", city: "Hamburg", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "kiel", code: "KEL", date: "2027-09-03", city: "Kiel", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "gelsenkirchen", code: "GEL", date: "2027-09-10", city: "Gelsenkirchen", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "magdeburg", code: "MAG", date: "2027-09-17", city: "Magdeburg", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "koeln", code: "CGN", date: "2027-09-24", city: "Köln", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "saarbruecken", code: "SCN", date: "2027-10-01", city: "Saarbrücken", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "frankfurt", code: "FRA", date: "2027-10-08", city: "Frankfurt am Main", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "cottbus", code: "CBU", date: "2027-10-15", city: "Cottbus", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "potsdam", code: "POT", date: "2027-10-22", city: "Potsdam", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
   ],
 
   // Links in der Fußzeile. Leere Einträge werden nicht angezeigt.

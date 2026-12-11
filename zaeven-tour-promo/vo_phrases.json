@@ -1,0 +1,68 @@
+[
+ {
+  "label": "Säwen",
+  "beat": 1.5,
+  "t0": 0.625,
+  "t1": 1.375
+ },
+ {
+  "label": "Tour 2027",
+  "beat": 4,
+  "t0": 1.667,
+  "t1": 3.662
+ },
+ {
+  "label": "Die erste Tournee",
+  "beat": 9,
+  "t0": 3.75,
+  "t1": 4.78
+ },
+ {
+  "label": "Berlin",
+  "beat": 12,
+  "t0": 5.0,
+  "t1": 5.63
+ },
+ {
+  "label": "München",
+  "beat": 14,
+  "t0": 5.833,
+  "t1": 6.398
+ },
+ {
+  "label": "Hamburg",
+  "beat": 16,
+  "t0": 6.667,
+  "t1": 7.252
+ },
+ {
+  "label": "Köln",
+  "beat": 18,
+  "t0": 7.5,
+  "t1": 8.015
+ },
+ {
+  "label": "und acht weitere Städte",
+  "beat": 20,
+  "t0": 8.333,
+  "t1": 9.878
+ },
+ {
+  "label": "Vorverkauf ab ersten Februar",
+  "beat": 24,
+  "t0": 10.0,
+  "t1": 11.975
+ },
+ {
+  "label": "zehn Uhr",
+  "beat": 29,
+  "t0": 12.083,
+  "t1": 12.933
+ },
+ {
+  "label": "Tickets auf Säwen Punkt E-U",
+  "beat": 32,
+  "t0": 13.333,
+  "t1": 15.643
+ }
+]

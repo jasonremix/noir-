@@ -48,9 +48,18 @@ function showStatus(showId) {
   return "soon";
 }
 
-// "01.02." and "01.02.2027" for the presale start, in German time
-const presaleDM = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" }).format(new Date(TOUR.presaleStart));
-const presaleFull = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date(TOUR.presaleStart));
+// Presale start in German time, all taken from tour-data.js:
+// "Freitag", "11.12.", "11.12.2026", "18:00" and "18 Uhr"
+const presaleParts = Object.fromEntries(
+  new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Berlin" })
+    .formatToParts(new Date(TOUR.presaleStart))
+    .map((x) => [x.type, x.value])
+);
+const presaleWeekday = presaleParts.weekday;
+const presaleDM = `${presaleParts.day}.${presaleParts.month}.`;
+const presaleFull = `${presaleDM}${presaleParts.year}`;
+const presaleHM = `${presaleParts.hour}:${presaleParts.minute}`;
+const presaleH = presaleParts.minute === "00" ? `${Number(presaleParts.hour)} Uhr` : `${presaleHM} Uhr`;
 
 // ------------------------------------------------------------------ countdown
 function tickCountdown() {
@@ -76,7 +85,7 @@ function applyOpenState() {
   if (lead) {
     lead.textContent = open
       ? "Stadt wählen, Ticketart wählen, Anzahl wählen. Bezahlt wird sicher über Stripe, dein Ticket kommt per E-Mail."
-      : "Der Vorverkauf startet am Montag, 01.02.2027 um 10:00 Uhr. Preise und Städte kannst du dir jetzt schon ansehen.";
+      : `Der Vorverkauf startet am ${presaleWeekday}, ${presaleFull} um ${presaleHM} Uhr. Preise und Städte kannst du dir jetzt schon ansehen.`;
   }
   const claim = $("[data-footer-claim]");
   if (claim) claim.textContent = open ? "Tickets jetzt im Vorverkauf" : `Tickets ab ${presaleFull} im Vorverkauf`;
@@ -158,7 +167,7 @@ function selectShow(id) {
 
 function availText(st) {
   switch (st.status) {
-    case "presale": return `Ab ${presaleDM} um 10 Uhr`;
+    case "presale": return `Ab ${presaleDM} um ${presaleH}`;
     case "soon": return "Bald verfügbar";
     case "soldout": return "Ausverkauft";
     case "past": return "Konzert ist vorbei";
@@ -223,14 +232,14 @@ function renderShopState() {
   const btn = $("[data-add-to-cart]");
   const status = $("[data-shop-status]");
   let reason = "";
-  if (st.status === "presale") reason = `Der Vorverkauf startet am ${presaleFull} um 10:00 Uhr.`;
+  if (st.status === "presale") reason = `Der Vorverkauf startet am ${presaleFull} um ${presaleHM} Uhr.`;
   else if (st.status === "soon") reason = `Für ${show.city} sind noch keine Tickets im Verkauf.`;
   else if (st.status === "soldout") reason = `${cat.name} in ${show.city} ist ausverkauft.`;
   else if (st.status === "past") reason = "Dieses Konzert ist vorbei.";
   else if (room <= 0) reason = `Mehr als ${TOUR.maxPerOrder} Tickets pro Bestellung gehen nicht.`;
   else if (left <= 0) reason = "Alle verfügbaren Tickets liegen schon in deinem Warenkorb.";
   btn.disabled = Boolean(reason);
-  btn.textContent = st.status === "presale" ? `Ab ${presaleDM} · 10 Uhr` : "In den Warenkorb";
+  btn.textContent = st.status === "presale" ? `Ab ${presaleDM} · ${presaleH}` : "In den Warenkorb";
   status.textContent = reason;
 
   // preview ticket
