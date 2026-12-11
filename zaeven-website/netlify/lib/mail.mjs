@@ -78,3 +78,49 @@ ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="d
   }
   return true;
 }
+
+// ------------------------------------------------------------------ newsletter mails (Resend)
+// Ready means: API key and sender are set. Without them the newsletter takes no sign-ups.
+// NEWSLETTER_FROM is an optional own sender for the newsletter; otherwise MAIL_FROM is used.
+export const mailReady = () => Boolean(env("RESEND_API_KEY") && env("MAIL_FROM"));
+
+function resendHeaders(idempotencyKey) {
+  const h = { authorization: `Bearer ${env("RESEND_API_KEY")}`, "content-type": "application/json" };
+  if (idempotencyKey) h["idempotency-key"] = idempotencyKey.slice(0, 256);
+  return h;
+}
+
+const payload = (m) => ({
+  from: env("NEWSLETTER_FROM") || env("MAIL_FROM"),
+  to: [m.to],
+  reply_to: env("MAIL_REPLY_TO") || undefined,
+  subject: m.subject,
+  html: m.html,
+  text: m.text,
+  headers: m.headers && Object.keys(m.headers).length ? m.headers : undefined,
+});
+
+// One mail. Returns true if Resend accepted it.
+export async function sendMail(mail, { idempotencyKey } = {}) {
+  if (!mailReady()) return false;
+  const res = await http("https://api.resend.com/emails", {
+    method: "POST",
+    headers: resendHeaders(idempotencyKey),
+    body: JSON.stringify(payload(mail)),
+  });
+  if (!res.ok) log("Resend antwortet", res.status, await res.text().catch(() => ""));
+  return res.ok;
+}
+
+// Up to 100 mails in one request (Resend batch API). Returns true if Resend accepted them.
+export async function sendBatch(mails, { idempotencyKey } = {}) {
+  if (!mailReady()) return false;
+  if (mails.length > 100) throw new Error("Resend batch: höchstens 100 Mails pro Aufruf");
+  const res = await http("https://api.resend.com/emails/batch", {
+    method: "POST",
+    headers: resendHeaders(idempotencyKey),
+    body: JSON.stringify(mails.map(payload)),
+  });
+  if (!res.ok) log("Resend (Batch) antwortet", res.status, await res.text().catch(() => ""));
+  return res.ok;
+}

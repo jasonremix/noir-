@@ -224,7 +224,8 @@ export async function createCheckout({ items, origin }) {
 // ------------------------------------------------------------------ tickets
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base32, no I L O U
 
-function ticketSecret() {
+// Also signs the newsletter links (confirm / unsubscribe), so they cannot be guessed.
+export function ticketSecret() {
   const s = env("TICKET_SECRET");
   if (s) return s;
   const fallback = env("STRIPE_SECRET_KEY");

@@ -6,6 +6,8 @@
 //
 // Payments go to a fake "test checkout" page; tickets, e-mails (saved to out/dev-mail/) and the door
 // check-in (PIN 123456) work like on Netlify, with data kept in memory until the server stops.
+// Newsletter: sign up on the start page, open the confirmation mail from out/dev-mail/, and trigger
+// the Friday send at /__dev/newsletter-versand.
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -26,6 +28,7 @@ if (process.env.DEV_CAPACITY) {
 }
 
 const stripe = fakeStripe({ baseUrl: BASE });
+let mailCount = 0;
 const env = {
   TICKET_SECRET: "dev-secret",
   STRIPE_WEBHOOK_SECRET: "whsec_dev",
@@ -43,9 +46,12 @@ setDeps({
   fetch: async (url, init) => {
     const body = JSON.parse(init.body);
     await fs.mkdir(MAILDIR, { recursive: true });
-    const file = path.join(MAILDIR, `${Date.now()}.html`);
-    await fs.writeFile(file, `<!-- an: ${body.to} | betreff: ${body.subject} | anhänge: ${body.attachments.map((a) => a.filename).join(", ")} -->\n${body.html}`);
-    console.log(`  ✉  Ticket-Mail an ${body.to} gespeichert: ${path.relative(ROOT, file)}`);
+    for (const mail of Array.isArray(body) ? body : [body]) {
+      const file = path.join(MAILDIR, `${Date.now()}-${++mailCount}.html`);
+      const att = mail.attachments?.length ? ` | anhänge: ${mail.attachments.map((a) => a.filename).join(", ")}` : "";
+      await fs.writeFile(file, `<!-- an: ${mail.to} | betreff: ${mail.subject}${att} -->\n${mail.html}`);
+      console.log(`  ✉  Mail an ${mail.to} („${mail.subject}“) gespeichert: ${path.relative(ROOT, file)}`);
+    }
     return new Response("{}", { status: 200 });
   },
 });
@@ -57,7 +63,10 @@ const fns = {
   "/api/order": (await import("../netlify/functions/order.mjs")).default,
   "/api/ticket": (await import("../netlify/functions/ticket.mjs")).default,
   "/api/checkin": (await import("../netlify/functions/checkin.mjs")).default,
+  "/api/newsletter": (await import("../netlify/functions/newsletter.mjs")).default,
+  "/api/newsletter/abmelden": (await import("../netlify/functions/newsletter.mjs")).default,
 };
+const { weeklyRun } = await import("../netlify/lib/newsletter.mjs");
 
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -115,6 +124,13 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(303, { location: paid.success_url.replace("{CHECKOUT_SESSION_ID}", paid.id) });
       return res.end();
     }
+    if (url.pathname === "/__dev/newsletter-versand") {
+      // Freitagsversand sofort auslösen: jede bestätigte Adresse bekommt ihre nächste Ausgabe.
+      const result = await weeklyRun({ origin: BASE, force: true });
+      console.log(`  📰 Newsletter-Testversand: ${result.sent} Mail(s)`);
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+      return res.end(JSON.stringify(result, null, 2));
+    }
     if (url.pathname === "/" && req.method === "POST") {
       // Netlify Forms stand-in
       console.log("  📝 Formular:", Object.fromEntries(new URLSearchParams(body.toString())));
@@ -144,4 +160,5 @@ server.listen(PORT, () => {
   console.log(`ZAEVEN-Website läuft auf ${BASE}`);
   console.log(`  Vorverkauf ab: ${env.PRESALE_START || TOUR.presaleStart}${process.env.DEV_CAPACITY ? ` · Kontingent je Ticketart: ${process.env.DEV_CAPACITY}` : " · keine Kontingente gesetzt"}`);
   console.log(`  Einlass: ${BASE}/einlass.html (PIN ${env.CHECKIN_PIN})`);
+  console.log(`  Newsletter-Freitagsversand sofort auslösen: ${BASE}/__dev/newsletter-versand`);
 });

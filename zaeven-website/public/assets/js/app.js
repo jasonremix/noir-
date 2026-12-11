@@ -435,6 +435,50 @@ function initAlarm() {
   });
 }
 
+// ------------------------------------------------------------------ tour newsletter (double opt-in)
+function initNewsletter() {
+  const form = $("[data-newsletter-form]");
+  if (!form) return;
+  const status = $("[data-newsletter-status]");
+  const citySel = $("[data-news-city]", form);
+  TOUR.shows.forEach((s) => citySel.add(new Option(`${s.city} (${formatDate(s.date).short})`, s.id)));
+  const say = (text, kind) => {
+    status.textContent = text;
+    status.className = `form-status form-status--${kind}`;
+  };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!form.email.value.trim() || !form.email.validity.valid) {
+      say("Bitte gib eine gültige E-Mail-Adresse ein.", "error");
+      form.email.focus();
+      return;
+    }
+    if (!form.consent.checked) {
+      say("Bitte setz den Haken, damit wir dir den Newsletter schicken dürfen.", "error");
+      form.consent.focus();
+      return;
+    }
+    const btn = $("button[type=submit]", form);
+    btn.disabled = true;
+    say("", "ok");
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "subscribe", email: form.email.value, city: citySel.value, consent: true, website: form.website.value }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Das hat nicht geklappt. Bitte versuch es noch einmal.");
+      form.reset();
+      say("Fast geschafft! Wir haben dir gerade eine E-Mail geschickt. Klick dort auf „Anmeldung bestätigen“, dann kommt sofort deine erste Ausgabe.", "ok");
+    } catch (err) {
+      say(err.message.startsWith("Failed") ? "Das hat nicht geklappt. Bitte versuch es noch einmal." : err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
 // ------------------------------------------------------------------ misc
 function initNav() {
   const toggle = $(".nav-toggle");
@@ -499,6 +543,7 @@ async function start() {
   initShopForm();
   initCart();
   initAlarm();
+  initNewsletter();
   applyOpenState();
   renderDates();
   renderShop();

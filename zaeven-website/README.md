@@ -7,6 +7,7 @@ Offizielle Website zur ersten ZAEVEN-Tour, gestaltet nach dem Tourposter, mit ei
   - 12 Tourdaten
   - Ticketshop (Stehplatz 29,90 €, VIP 45,00 €)
   - Ticket-Alarm per E-Mail
+  - Tour-Newsletter: jeden Freitag eine neue Info zur Tour, die erste Mail kommt sofort
   - FAQ
 - **Kasse:** Stripe Checkout. Karte, Apple Pay, Google Pay, PayPal usw., je nachdem, was im Stripe-Konto aktiviert ist.
 - **Tickets:**
@@ -20,11 +21,12 @@ Alles läuft auf **Netlify** (Hosting, Functions, Blobs-Speicher, Forms). Eine e
 
 ```
 public/                 die Website (HTML, CSS, JS, Bilder, Schriften)
-  assets/js/tour-data.js  ← Termine, Preise, Kontingente, VVK-Start: HIER wird gepflegt
-netlify/functions/      Kasse, Stripe-Webhook, Bestellung, Ticket, Einlass, Verfügbarkeit
-netlify/lib/            Shop-Logik, E-Mail, Hilfen
+  assets/js/tour-data.js  ← Termine, Preise, Kontingente, VVK-Start, Veranstalter: HIER wird gepflegt
+netlify/functions/      Kasse, Stripe-Webhook, Bestellung, Ticket, Einlass, Verfügbarkeit, Newsletter
+netlify/lib/            Shop-Logik, E-Mail, Newsletter, Hilfen
+  newsletter-content.mjs  ← Texte und Reihenfolge der Newsletter-Ausgaben
 tools/                  lokaler Testserver, Bild-Generator, Deploy-Helfer
-tests/                  automatische Tests des Ticketshops
+tests/                  automatische Tests von Ticketshop und Newsletter
 DESIGN.md               Farben, Schriften, Komponenten
 ```
 
@@ -71,6 +73,10 @@ Netlify → Site configuration → **Forms** → „Enable form detection“, da
 
 Ohne Resend funktioniert der Shop trotzdem: Das Ticket erscheint dann nur auf der Danke-Seite. Man kann es dort drucken, als Screenshot sichern oder einzeln öffnen. Die E-Mail fehlt. Für den echten Verkauf sollte Resend eingerichtet sein.
 
+Der **Tour-Newsletter** braucht Resend zwingend. Ohne `RESEND_API_KEY` und `MAIL_FROM` nimmt das Formular keine Anmeldungen an und sagt das freundlich.
+
+Bei Resend unter Domains → die eigene Domain → „Click tracking“ und „Open tracking“ **ausgeschaltet** lassen. So steht es auch in der Datenschutzerklärung.
+
 ### 5. Umgebungsvariablen bei Netlify
 
 Netlify → Site configuration → **Environment variables** → „Add a variable“. Geheimnisse gehören **nur hierhin**, nie in den Code und nie ins Repository.
@@ -83,7 +89,9 @@ Netlify → Site configuration → **Environment variables** → „Add a variab
 | `CHECKIN_PIN` | für den Einlass | mindestens 6 Zeichen; damit meldet sich das Einlass-Team an |
 | `RESEND_API_KEY` | für E-Mails | Schlüssel aus Schritt 4 |
 | `MAIL_FROM` | für E-Mails | Absender, z. B. `ZAEVEN Tickets <tickets@deine-domain.de>` (Domain muss bei Resend bestätigt sein) |
-| `MAIL_REPLY_TO` | nein | Adresse, an die Antworten auf die Ticket-Mail gehen |
+| `MAIL_REPLY_TO` | nein | Adresse, an die Antworten auf Ticket- und Newsletter-Mails gehen |
+| `NEWSLETTER_FROM` | nein | eigener Absender für den Newsletter, z. B. `ZAEVEN Tour <news@deine-domain.de>`. Ohne ihn kommt der Newsletter von `MAIL_FROM`. |
+| `SITE_URL` | nein | nur falls die Links in den Newsletter-Mails auf eine andere Adresse zeigen sollen als die Hauptdomain der Netlify-Seite |
 | `PRESALE_START` | nein | nur zum Testen: z. B. `2026-12-01T10:00:00+01:00`, öffnet den Shop sofort. **Vor dem echten Start wieder löschen.** |
 | `SHOP_PAUSED` | nein | `1` hält den Verkauf sofort an (z. B. bei einer Panne) |
 | `STRIPE_TERMS_CONSENT` | nein | `1` = Käufer müssen in der Stripe-Kasse die AGB bestätigen (dazu in Stripe unter Settings → Public details die AGB-URL eintragen) |
@@ -105,7 +113,11 @@ Sobald die Hallen feststehen, die Zahlen eintragen, z. B.:
 
 ### 7. Rechtstexte ausfüllen
 
-In `public/impressum.html`, `public/datenschutz.html` und `public/agb.html` sind alle offenen Stellen **pink markiert** (`[…]`): Name und Anschrift des Veranstalters, Kontakt, Steuernummer bzw. USt-ID, Regeln für Weiterverkauf und Alter usw.
+Veranstalter, Anschrift, Newsletter, Weiterverkauf, Altersregel und Rückgabefrist stehen schon drin. Die restlichen offenen Stellen sind **pink markiert** (`[…]`):
+
+- Impressum: Name der Inhaberin bzw. des Inhabers (bei GmbH/UG: Geschäftsführung und Handelsregister), Kontakt-E-Mail, Telefon (optional), USt-ID (oder Zeile löschen), verantwortliche Person nach § 18 MStV, Bildrechte
+- Datenschutz: Name, Kontakt-E-Mail; Auftragsverarbeitungsverträge (DPA) mit Netlify und Resend im jeweiligen Konto abschließen
+- AGB: Name, Kontakt-E-Mail
 
 Die Texte sind eine solide Vorlage, aber **keine Rechtsberatung**. Vor dem Verkaufsstart bitte von einer Anwältin oder einem Anwalt bzw. einem Rechtstext-Dienst prüfen lassen, gerade die Ticket-AGB.
 
@@ -146,6 +158,36 @@ Der Shop öffnet sich dann von selbst am **Montag, 01.02.2027 um 10:00 Uhr**. Di
 - **Ausverkauft:** Das passiert automatisch. Ab 20 verbleibenden Tickets zeigt die Seite „Nur noch X Tickets“.
 - **Ticket-Alarm-Liste:** Netlify → Forms → `ticket-alarm` → als CSV exportieren, dann zum VVK-Start eine Mail an alle schicken, die zugestimmt haben.
 
+## Tour-Newsletter
+
+So läuft es für Fans:
+
+1. Auf der Startseite E-Mail eintragen, optional eine Stadt wählen, Haken setzen.
+2. **Sofort** kommt eine Mail „Bitte bestätigen“ (Double-Opt-in, gesetzlich nötig).
+3. Nach dem Klick auf „Anmeldung bestätigen“ kommt **sofort** die erste Ausgabe: Willkommen, alle 12 Termine, VVK-Start und Preise.
+4. Danach kommt **jeden Freitag ab 17 Uhr** eine neue Ausgabe. Wer erst kurz vorher bestätigt hat (weniger als 3 Tage), bekommt die nächste Ausgabe eine Woche später.
+5. In jeder Mail steht unten „Newsletter abmelden“. Ein Klick, und die Adresse ist gelöscht. Viele Mail-Apps (z. B. Gmail) zeigen zusätzlich ihren eigenen Abmelde-Knopf.
+
+Die Ausgaben in dieser Reihenfolge, jede Person bekommt jede nur einmal:
+
+- Willkommen
+- Die erste Tournee
+- So kommst du an Tickets
+- Stehplatz oder VIP
+- je ein Tour-Stopp pro Stadt (Städte nach dem Konzert entfallen)
+- Am Konzerttag
+- danach jede Woche ein Update zu den nächsten Terminen, bis die Tour vorbei ist
+
+Wer bei der Anmeldung eine Stadt gewählt hat, bekommt deren Tour-Stopp als erste Freitagsausgabe.
+
+Die Ausgaben bauen sich aus `tour-data.js` zusammen. Sobald dort Locations, Einlasszeiten oder Kontingente stehen, stehen sie auch in den Mails, mit dem aktuellen Ticket-Status („Vorverkauf ab …“, „Nur noch wenige Tickets“, „Ausverkauft“). Texte ändern oder neue Ausgaben ergänzen: `netlify/lib/newsletter-content.mjs`.
+
+Gut zu wissen:
+
+- Der Versand läuft über eine geplante Netlify-Funktion (`newsletter-weekly`, stündlich; sie verschickt nur freitags ab 17 Uhr). Geplante Funktionen laufen **nur auf der veröffentlichten Seite**, nicht in Deploy-Vorschauen. In Netlify unter Logs → Functions → `newsletter-weekly` sieht man jeden Lauf.
+- Die Abonnenten liegen im Netlify-Blobs-Speicher (mit Zeitpunkt und Text der Einwilligung als Nachweis). Unbestätigte Anmeldungen werden nach 14 Tagen gelöscht.
+- Der kostenlose Resend-Tarif hat ein Tages- und ein Monatslimit (zuletzt 100 Mails pro Tag und 3.000 pro Monat; aktuell bei Resend nachsehen). Jede Newsletter-Mail zählt einzeln. Wird das Limit erreicht, macht der Versand beim nächsten stündlichen Lauf weiter. Bei mehr als etwa 100 Abonnenten lohnt sich der bezahlte Tarif, damit alle am Freitag ihre Mail bekommen.
+
 ## Lokal ausprobieren
 
 Voraussetzung: Node.js 20 oder neuer.
@@ -153,14 +195,14 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 16 automatische Tests des Ticketshops
+npm test                 # 30 automatische Tests (Ticketshop und Newsletter)
 npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
 
 # Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:
 PRESALE_START=2026-01-01T00:00:00+01:00 DEV_CAPACITY=300 npm run dev
 ```
 
-Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Der Einlass hat die PIN `123456`. Mit `?vorschau=shop` an der Adresse sieht man die Shop-Ansicht schon vor dem Start; kaufen geht dann trotzdem erst ab VVK-Start.
+Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Newsletter testen: auf der Startseite anmelden, die Bestätigungsmail aus `out/dev-mail/` im Browser öffnen und bestätigen; `http://localhost:8888/__dev/newsletter-versand` löst den Freitagsversand sofort aus. Der Einlass hat die PIN `123456`. Mit `?vorschau=shop` an der Adresse sieht man die Shop-Ansicht schon vor dem Start; kaufen geht dann trotzdem erst ab VVK-Start.
 
 ## Bilder
 
@@ -173,6 +215,6 @@ Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/de
 - [ ] Kontingente pro Stadt und Ticketart (ohne sie verkauft der Shop nichts)
 - [ ] Locations, Einlass- und Beginnzeiten
 - [ ] Was im VIP-Ticket enthalten ist (`note` in `tour-data.js`, FAQ)
-- [ ] Impressum, Datenschutz und AGB ausfüllen und prüfen lassen
-- [ ] Stripe-Konto verifizieren, Resend-Domain bestätigen
+- [ ] Restliche pinke Stellen in Impressum, Datenschutz und AGB ausfüllen und prüfen lassen
+- [ ] Stripe-Konto verifizieren, Resend-Domain bestätigen (ohne Resend kein Newsletter)
 - [ ] Social-Links eintragen

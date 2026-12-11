@@ -404,13 +404,16 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 .story__text .btn { margin-top: var(--s3); }
 
 /* ------------------------------------------------------------------ ticket alarm */
-.alarm__inner { display: grid; justify-items: center; }
+.alarm__inner { display: grid; justify-items: center; gap: var(--s9) var(--s6); }
+@media (min-width: 1000px) { .alarm__inner { grid-template-columns: 1fr 1fr; align-items: stretch; } }
 .alarm__card {
   position: relative; width: 100%; max-width: 640px; padding: var(--s8) clamp(20px, 5vw, 56px) var(--s7);
   background: var(--paper-light) url("../img/paper.jpg"); box-shadow: 6px 6px 0 var(--purple);
   border: 2px solid var(--ink);
 }
 .alarm__tape { position: absolute; top: -26px; left: 50%; width: 170px; translate: -50% 0; rotate: 3deg; }
+.alarm__card--news { box-shadow: 6px 6px 0 var(--pink); }
+.alarm__tape--news { rotate: -4deg; }
 .alarm-form { display: grid; gap: var(--s4); margin-top: var(--s5); }
 .check { display: grid; grid-template-columns: 28px 1fr; gap: var(--s3); align-items: start; font-size: var(--t-sm); line-height: 1.45; color: var(--ink-soft); }
 .check input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--purple); }
