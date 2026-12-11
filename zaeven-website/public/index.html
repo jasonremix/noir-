@@ -267,6 +267,32 @@
             <p class="form-status" role="status" data-alarm-status></p>
           </form>
         </div>
+
+        <div class="alarm__card alarm__card--news" id="newsletter">
+          <img class="alarm__tape alarm__tape--news" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
+          <h2 class="section-title" id="newsletter-title"><span>Tour-Newsletter</span></h2>
+          <p><strong>Jeden Freitag</strong> eine neue Info zur Tour: Tour-Stopps, Tickets, Einlass. Nach der Anmeldung kommt sofort eine Mail. Einmal bestätigen, dann ist direkt die erste Ausgabe da.</p>
+
+          <form class="alarm-form" data-newsletter-form novalidate>
+            <p class="hp"><label>Nicht ausfüllen: <input name="website" tabindex="-1" autocomplete="off"></label></p>
+            <label class="field">
+              <span class="field__label">E-Mail</span>
+              <input class="field__control" type="email" name="email" autocomplete="email" required placeholder="du@beispiel.de">
+            </label>
+            <label class="field">
+              <span class="field__label">Deine Stadt (optional)</span>
+              <select class="field__control" name="city" data-news-city>
+                <option value="">Alle Städte</option>
+              </select>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="consent" value="ja" required>
+              <span>Ja, ich möchte den ZAEVEN Tour-Newsletter: einmal pro Woche eine E-Mail mit Infos zur Tour. Abmelden kann ich mich jederzeit über den Link in jeder Mail. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</span>
+            </label>
+            <button class="btn" type="submit">Newsletter abonnieren</button>
+            <p class="form-status" role="status" data-newsletter-status></p>
+          </form>
+        </div>
       </div>
     </section>
 

@@ -13,6 +13,13 @@ export const TOUR = {
   subtitle: "Die erste Tournee",
   label: "Summer Records",
 
+  // Veranstalter: steht im Fuß jeder Newsletter-Mail (Impressum, Datenschutz und AGB sind eigene Seiten).
+  organizer: {
+    name: "Summer Records",
+    street: "Clara-Zetkin-Straße 37",
+    city: "14770 Brandenburg an der Havel",
+  },
+
   presaleStart: "2027-02-01T10:00:00+01:00",
 
   currency: "eur",

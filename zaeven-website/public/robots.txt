@@ -3,3 +3,4 @@ Allow: /
 Disallow: /einlass.html
 Disallow: /danke.html
 Disallow: /ticket.html
+Disallow: /newsletter.html
