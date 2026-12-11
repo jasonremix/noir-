@@ -1,7 +1,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { TOUR } from "../public/assets/js/tour-data.js";
-import { setDeps, ShopError } from "../netlify/lib/deps.mjs";
+import { setDeps, ShopError, storeName } from "../netlify/lib/deps.mjs";
 import * as shop from "../netlify/lib/shop.mjs";
 import webhook from "../netlify/functions/stripe-webhook.mjs";
 import checkoutFn from "../netlify/functions/checkout.mjs";
@@ -288,4 +288,12 @@ test("presale start can be moved by environment variable (for test runs)", async
   const a = await shop.availability();
   assert.equal(a.shows.berlin.stehplatz.status, "available");
   assert.ok(ShopError);
+});
+
+test("Stripe test keys use their own storage, so test purchases never touch real seats or tickets", () => {
+  const cases = { sk_live_abc: "zaeven-tickets", rk_live_abc: "zaeven-tickets", "": "zaeven-tickets", sk_test_abc: "zaeven-tickets-test", rk_test_abc: "zaeven-tickets-test" };
+  for (const [key, name] of Object.entries(cases)) {
+    setDeps({ env: { STRIPE_SECRET_KEY: key } });
+    assert.equal(storeName(), name, key || "(no key)");
+  }
 });

@@ -25,8 +25,14 @@ export class ShopError extends Error {
   }
 }
 
+// A Stripe test key (sk_test_/rk_test_, e.g. on a deploy preview) gets its own storage:
+// test purchases then never take real seats, and test tickets are not valid at the real door.
+export function storeName() {
+  return /^(sk|rk)_test_/.test(env("STRIPE_SECRET_KEY")) ? "zaeven-tickets-test" : "zaeven-tickets";
+}
+
 export function store() {
-  return overrides.store ?? getStore({ name: "zaeven-tickets", consistency: "strong" });
+  return overrides.store ?? getStore({ name: storeName(), consistency: "strong" });
 }
 
 export function stripe() {
