@@ -1,0 +1,147 @@
+// Local preview of the whole site including the ticket shop, without Stripe or Netlify accounts.
+//
+//   npm run dev                               -> http://localhost:8888 (shop opens on the real presale date)
+//   PRESALE_START=2026-01-01T00:00:00+01:00 DEV_CAPACITY=300 npm run dev
+//                                             -> shop open, 300 tickets per city and ticket type
+//
+// Payments go to a fake "test checkout" page; tickets, e-mails (saved to out/dev-mail/) and the door
+// check-in (PIN 123456) work like on Netlify, with data kept in memory until the server stops.
+import http from "node:http";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { TOUR } from "../public/assets/js/tour-data.js";
+import { setDeps } from "../netlify/lib/deps.mjs";
+import { memoryStore, fakeStripe } from "./fakes.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PUBLIC = path.join(ROOT, "public");
+const MAILDIR = path.join(ROOT, "out", "dev-mail");
+const PORT = Number(process.env.PORT || 8888);
+const BASE = `http://localhost:${PORT}`;
+
+if (process.env.DEV_CAPACITY) {
+  const n = Number(process.env.DEV_CAPACITY);
+  for (const s of TOUR.shows) for (const c of TOUR.categories) s.capacity[c.id] = n;
+}
+
+const stripe = fakeStripe({ baseUrl: BASE });
+const env = {
+  TICKET_SECRET: "dev-secret",
+  STRIPE_WEBHOOK_SECRET: "whsec_dev",
+  CHECKIN_PIN: process.env.CHECKIN_PIN || "123456",
+  RESEND_API_KEY: "re_dev",
+  MAIL_FROM: "ZAEVEN Tickets <tickets@localhost>",
+  URL: BASE,
+  PRESALE_START: process.env.PRESALE_START || "",
+  SHOP_PAUSED: process.env.SHOP_PAUSED || "",
+};
+setDeps({
+  store: memoryStore(),
+  stripe,
+  env,
+  fetch: async (url, init) => {
+    const body = JSON.parse(init.body);
+    await fs.mkdir(MAILDIR, { recursive: true });
+    const file = path.join(MAILDIR, `${Date.now()}.html`);
+    await fs.writeFile(file, `<!-- an: ${body.to} | betreff: ${body.subject} | anhänge: ${body.attachments.map((a) => a.filename).join(", ")} -->\n${body.html}`);
+    console.log(`  ✉  Ticket-Mail an ${body.to} gespeichert: ${path.relative(ROOT, file)}`);
+    return new Response("{}", { status: 200 });
+  },
+});
+
+const fns = {
+  "/api/availability": (await import("../netlify/functions/availability.mjs")).default,
+  "/api/checkout": (await import("../netlify/functions/checkout.mjs")).default,
+  "/api/stripe-webhook": (await import("../netlify/functions/stripe-webhook.mjs")).default,
+  "/api/order": (await import("../netlify/functions/order.mjs")).default,
+  "/api/ticket": (await import("../netlify/functions/ticket.mjs")).default,
+  "/api/checkin": (await import("../netlify/functions/checkin.mjs")).default,
+};
+
+const MIME = {
+  ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
+  ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
+  ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon",
+};
+
+const readBody = (req) => new Promise((resolve) => { const c = []; req.on("data", (d) => c.push(d)); req.on("end", () => resolve(Buffer.concat(c))); });
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+async function toFetchRequest(req, body) {
+  return new Request(BASE + req.url, { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : body });
+}
+
+async function send(res, response) {
+  res.writeHead(response.status, Object.fromEntries(response.headers));
+  res.end(Buffer.from(await response.arrayBuffer()));
+}
+
+function fakeCheckoutPage(s) {
+  const total = (s.amount_total / 100).toFixed(2).replace(".", ",");
+  return `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test-Kasse</title>
+<body style="font-family:system-ui;background:#f6f9fc;margin:0;padding:32px">
+<div style="max-width:440px;margin:auto;background:#fff;border-radius:8px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.1)">
+<p style="background:#fff4d6;padding:8px 12px;border-radius:4px;font-size:14px">Lokale Test-Kasse. Auf Netlify steht hier die echte Stripe-Kasse.</p>
+<ul>${s.line_items.map((l) => `<li>${l.quantity} × ${esc(l.price_data.product_data.name)}</li>`).join("")}</ul>
+<p><strong>Gesamt: ${total} €</strong></p>
+<form method="post" action="/__dev/pay">
+<input type="hidden" name="id" value="${s.id}">
+<p><label>Name auf dem Ticket<br><input name="name" value="Mia Muster" required style="width:100%;padding:8px"></label></p>
+<p><label>E-Mail<br><input name="email" type="email" value="mia@example.com" required style="width:100%;padding:8px"></label></p>
+<p><button style="width:100%;padding:12px;background:#635bff;color:#fff;border:0;border-radius:4px;font-size:16px">${total} € bezahlen (Test)</button></p>
+</form><p><a href="${esc(s.cancel_url)}">Zurück</a></p></div></body></html>`;
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, BASE);
+    const body = await readBody(req);
+
+    if (fns[url.pathname]) return send(res, await fns[url.pathname](await toFetchRequest(req, body)));
+
+    if (url.pathname === "/__dev/checkout") {
+      const s = stripe.sessions.get(url.searchParams.get("id"));
+      if (!s) { res.writeHead(404); return res.end("unbekannte Session"); }
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      return res.end(fakeCheckoutPage(s));
+    }
+    if (url.pathname === "/__dev/pay" && req.method === "POST") {
+      const f = new URLSearchParams(body.toString());
+      const paid = stripe.pay(f.get("id"), { name: f.get("name"), email: f.get("email") });
+      const ev = stripe.signedEvent("checkout.session.completed", paid, env.STRIPE_WEBHOOK_SECRET);
+      const wh = await fns["/api/stripe-webhook"](new Request(BASE + "/api/stripe-webhook", { method: "POST", headers: { "stripe-signature": ev.header }, body: ev.payload }));
+      console.log(`  💳 Test-Zahlung ${paid.id.slice(-8)} → Webhook ${wh.status}`);
+      res.writeHead(303, { location: paid.success_url.replace("{CHECKOUT_SESSION_ID}", paid.id) });
+      return res.end();
+    }
+    if (url.pathname === "/" && req.method === "POST") {
+      // Netlify Forms stand-in
+      console.log("  📝 Formular:", Object.fromEntries(new URLSearchParams(body.toString())));
+      res.writeHead(200, { "content-type": "text/plain" });
+      return res.end("ok");
+    }
+
+    let file = path.join(PUBLIC, decodeURIComponent(url.pathname));
+    if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
+    if (url.pathname.endsWith("/")) file = path.join(file, "index.html");
+    try {
+      const data = await fs.readFile(file);
+      res.writeHead(200, { "content-type": MIME[path.extname(file)] || "application/octet-stream", "cache-control": "no-store" });
+      return res.end(data);
+    } catch {
+      res.writeHead(404, { "content-type": "text/html; charset=utf-8" });
+      return res.end(await fs.readFile(path.join(PUBLIC, "404.html")));
+    }
+  } catch (err) {
+    console.error(err);
+    res.writeHead(500);
+    res.end("Fehler: " + err.message);
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`ZAEVEN-Website läuft auf ${BASE}`);
+  console.log(`  Vorverkauf ab: ${env.PRESALE_START || TOUR.presaleStart}${process.env.DEV_CAPACITY ? ` · Kontingent je Ticketart: ${process.env.DEV_CAPACITY}` : " · keine Kontingente gesetzt"}`);
+  console.log(`  Einlass: ${BASE}/einlass.html (PIN ${env.CHECKIN_PIN})`);
+});

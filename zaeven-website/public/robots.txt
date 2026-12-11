@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /einlass.html
+Disallow: /danke.html
+Disallow: /ticket.html

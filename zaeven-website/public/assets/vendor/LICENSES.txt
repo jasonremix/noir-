@@ -1,0 +1,13 @@
+Drittanbieter-Code in diesem Ordner
+===================================
+
+qrcode.mjs – QR Code Generator for JavaScript
+  Copyright (c) 2009 Kazuhiko Arase, MIT License
+  https://github.com/kazuhikoarase/qrcode-generator
+
+jsQR.js – QR-Code-Leser (nur auf /einlass.html)
+  Copyright 2017 Cosmo Wolfe, Apache License 2.0
+  https://github.com/cozmo/jsQR
+
+Schriften in ../fonts (Barlow, Barlow Condensed, Sedgwick Ave Display, Abril Fatface,
+Playfair Display, DM Serif Display) stehen unter der SIL Open Font License 1.1.

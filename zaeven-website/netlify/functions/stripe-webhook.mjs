@@ -1,0 +1,48 @@
+// Stripe calls this after every payment event. Set it up in the Stripe Dashboard:
+// Developers -> Webhooks -> Add endpoint -> https://DEINE-DOMAIN/api/stripe-webhook
+// Events: checkout.session.completed, checkout.session.async_payment_succeeded,
+//         checkout.session.async_payment_failed, checkout.session.expired, charge.refunded
+import { fulfill, releaseSession, handleRefund } from "../lib/shop.mjs";
+import { env, stripe, log } from "../lib/deps.mjs";
+import { json } from "../lib/http.mjs";
+
+export default async (req) => {
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const secret = env("STRIPE_WEBHOOK_SECRET");
+  if (!secret) return json({ error: "STRIPE_WEBHOOK_SECRET fehlt" }, 503);
+
+  const body = await req.text();
+  let event;
+  try {
+    event = stripe().webhooks.constructEvent(body, req.headers.get("stripe-signature") || "", secret);
+  } catch (err) {
+    log("webhook signature", err.message);
+    return json({ error: "signature" }, 400);
+  }
+
+  try {
+    const obj = event.data.object;
+    switch (event.type) {
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded":
+        await fulfill(obj);
+        break;
+      case "checkout.session.async_payment_failed":
+      case "checkout.session.expired":
+        await releaseSession(obj);
+        break;
+      case "charge.refunded":
+        await handleRefund(obj);
+        break;
+      default:
+        break;
+    }
+    return json({ received: true });
+  } catch (err) {
+    // 500 makes Stripe retry the event later; fulfilment is idempotent
+    log("webhook failed", event.type, event.id, err?.stack || err);
+    return json({ error: "processing" }, 500);
+  }
+};
+
+export const config = { path: "/api/stripe-webhook" };

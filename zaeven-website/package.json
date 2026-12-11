@@ -1,0 +1,19 @@
+{
+  "name": "zaeven-website",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ZAEVEN – Tour 2027: offizielle Website mit Ticketshop (Netlify + Stripe)",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/dev-server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13",
+    "qrcode": "^1.5.4",
+    "stripe": "^23.3.0"
+  }
+}
