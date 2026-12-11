@@ -1,0 +1,6 @@
+# Die Website liegt im Unterordner zaeven-website.
+# Netlify wechselt dorthin und liest die eigentliche Konfiguration aus zaeven-website/netlify.toml
+# (Ordner "public", Functions, Sicherheits-Header). So muss das "Base directory" nicht von Hand
+# in den Netlify-Einstellungen stehen.
+[build]
+  base = "zaeven-website"
