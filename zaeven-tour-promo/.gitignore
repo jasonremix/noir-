@@ -1,0 +1,5 @@
+# derived audio: audio/score.py writes music.wav + vo.wav, sfx.mjs sfx.wav, mix.mjs mix.wav
+audio/music.wav
+audio/vo.wav
+audio/sfx.wav
+audio/mix.wav
