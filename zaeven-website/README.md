@@ -140,6 +140,8 @@ Danach:
 5. Für den Start:
    - `PRESALE_START` löschen.
    - `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` auf die **Live**-Werte umstellen (Live-Webhook separat anlegen).
+
+**Testen, während der Verkauf schon läuft:** In Netlify für `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` bei „Deploy Previews“ eigene **Test**-Werte eintragen und einen Test-Webhook auf die Vorschau-Adresse (`https://deploy-preview-<Nr>--<projekt>.netlify.app/api/stripe-webhook`) anlegen. Mit einem Test-Schlüssel nutzt der Shop einen eigenen Speicher (`zaeven-tickets-test`): Testkäufe belegen keine echten Plätze, und Testtickets gelten nicht am echten Einlass. SEPA testen mit der Stripe-Test-IBAN `DE89370400440532013000` (klappt) oder `DE62370400440532013001` (scheitert).
    - Echte Kontingente eintragen und neu deployen.
 
 Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. Die Uhrzeit kommt vom Server, an der Handy-Uhr lässt sich nichts drehen.
@@ -196,7 +198,7 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 36 automatische Tests (Ticketshop, Newsletter, E-Mail-Absender)
+npm test                 # 38 automatische Tests (Ticketshop, Newsletter, E-Mail-Absender)
 npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
 
 # Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:
