@@ -1,5 +1,10 @@
 # noir-
 
+## ZAEVEN – Tour 2027 · Website mit Ticketshop
+
+Offizielle Tour-Website im Stil des Tourposters, mit eigenem Ticketshop: Stripe-Kasse, E-Tickets mit QR-Code und Einlass-Scanner. 12 Städte, Vorverkauf ab Mo, 01.02.2027, 10 Uhr.
+Code, Anleitung zum Online-Stellen (Netlify) und offene Punkte: [`zaeven-website/README.md`](zaeven-website/README.md).
+
 ## Heldenzeit (Jason Remix) – Uptempo · Release-Teaser
 
 15-Sekunden-Motion-Graphic zur Ankündigung von „Heldenzeit (Jason Remix) – Uptempo“ von WELLLO × Jason Remix

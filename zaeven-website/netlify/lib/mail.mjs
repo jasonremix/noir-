@@ -1,0 +1,80 @@
+// Ticket e-mail via Resend (https://resend.com). Without RESEND_API_KEY no mail is sent:
+// the buyer still sees the tickets on the thank-you page, and Stripe sends its own receipt.
+import QRCode from "qrcode";
+import { TOUR, showById, categoryById, formatDate, formatPrice } from "../../public/assets/js/tour-data.js";
+import { env, http, log } from "./deps.mjs";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+export async function sendTicketMail({ order, origin }) {
+  const key = env("RESEND_API_KEY");
+  const from = env("MAIL_FROM");
+  if (!key || !from) {
+    log("Ticket-Mail übersprungen: RESEND_API_KEY oder MAIL_FROM fehlt", order.id);
+    return false;
+  }
+  const base = (origin || "").replace(/\/$/, "");
+  const rows = [];
+  const attachments = [];
+  let idx = 0;
+  for (const item of order.items) {
+    const show = showById(item.showId);
+    const cat = categoryById(item.categoryId);
+    const d = formatDate(show.date);
+    for (let k = 0; k < item.qty; k++) {
+      const code = order.tickets[idx++];
+      const png = await QRCode.toBuffer(code, { width: 480, margin: 2, errorCorrectionLevel: "M" });
+      attachments.push({ filename: `ZAEVEN-Ticket-${show.city.replace(/\W+/g, "-")}-${code}.png`, content: png.toString("base64") });
+      rows.push({ code, show, cat, d });
+    }
+  }
+
+  const html = `<!doctype html><html lang="de"><body style="margin:0;background:#ebe0db;font-family:Arial,Helvetica,sans-serif;color:#1d1320">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ebe0db;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f4eeea;border:2px solid #1d1320">
+<tr><td style="background:#22102a;color:#f4eeea;padding:22px 24px;font-size:12px;letter-spacing:4px;text-transform:uppercase">Summer Records presents</td></tr>
+<tr><td style="background:#22102a;color:#ffffff;padding:0 24px 22px;font-size:34px;letter-spacing:10px;font-weight:300">ZAEVEN</td></tr>
+<tr><td style="background:#7a2f8e;color:#ffffff;padding:10px 24px;font-size:18px;font-weight:bold;letter-spacing:2px;text-transform:uppercase">Tour 2027 · Deine Tickets</td></tr>
+<tr><td style="padding:24px">
+<p style="margin:0 0 16px;font-size:16px;line-height:1.5">Hi${order.name ? " " + esc(order.name) : ""},<br>danke für deine Bestellung! Hier sind deine Tickets. Jeder QR-Code hängt als Bild an dieser Mail und lässt sich auch über den Link öffnen. Zeig ihn am Einlass auf dem Handy oder ausgedruckt.</p>
+${rows.map((r) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border:2px solid #1d1320;background:#ffffff">
+<tr><td style="padding:14px 16px">
+<div style="font-size:22px;font-weight:bold;text-transform:uppercase">${esc(r.show.city)}</div>
+<div style="font-size:14px;margin-top:4px;text-transform:uppercase;letter-spacing:1px">${r.d.weekday} ${r.d.short}${r.show.venue ? " · " + esc(r.show.venue) : ""}${r.show.doors ? " · Einlass " + esc(r.show.doors) : ""}</div>
+<div style="font-size:14px;margin-top:4px">${esc(r.cat.name)} · ${formatPrice(r.cat.price)}</div>
+<div style="font-size:18px;font-weight:bold;letter-spacing:3px;margin-top:10px;font-family:'Courier New',monospace">${r.code}</div>
+${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="display:inline-block;margin-top:12px;background:#7a2f8e;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;text-transform:uppercase;letter-spacing:1px;font-size:14px">Ticket mit QR-Code öffnen</a>` : ""}
+</td></tr></table>`).join("")}
+<p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#4b3d50">Jeder Code gilt einmal. Gib ihn nicht weiter und poste ihn nicht. Wer den QR-Code zuerst zeigt, kommt rein.${base ? ` Alle Infos und die Ticket-AGB findest du auf <a href="${base}" style="color:#7a2f8e">${esc(base.replace(/^https?:\/\//, ""))}</a>.` : ""}</p>
+</td></tr></table>
+<p style="font-size:11px;color:#4b3d50;margin:16px 0 0">Bestellnummer ${esc(order.id.slice(-12))}</p>
+</td></tr></table></body></html>`;
+
+  const text = [
+    `Hi${order.name ? " " + order.name : ""},`,
+    "danke für deine Bestellung! Deine Tickets für die ZAEVEN Tour 2027:",
+    "",
+    ...rows.map((r) => `${r.show.city} · ${r.d.weekday} ${r.d.short} · ${r.cat.name} · ${r.code}${base ? `\n${base}/ticket.html?c=${r.code}` : ""}`),
+    "",
+    "Zeig den QR-Code am Einlass. Jeder Code gilt einmal.",
+  ].join("\n");
+
+  const res = await http("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "idempotency-key": `tickets-${order.id}` },
+    body: JSON.stringify({
+      from,
+      to: [order.email],
+      reply_to: env("MAIL_REPLY_TO") || undefined,
+      subject: `Deine Tickets · ${TOUR.name}`,
+      html,
+      text,
+      attachments,
+    }),
+  });
+  if (!res.ok) {
+    log("Resend antwortet", res.status, await res.text().catch(() => ""));
+    return false;
+  }
+  return true;
+}
