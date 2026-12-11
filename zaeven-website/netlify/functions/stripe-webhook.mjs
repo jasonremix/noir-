@@ -1,8 +1,9 @@
 // Stripe calls this after every payment event. Set it up in the Stripe Dashboard:
 // Developers -> Webhooks -> Add endpoint -> https://DEINE-DOMAIN/api/stripe-webhook
 // Events: checkout.session.completed, checkout.session.async_payment_succeeded,
-//         checkout.session.async_payment_failed, checkout.session.expired, charge.refunded
-import { fulfill, releaseSession, handleRefund } from "../lib/shop.mjs";
+//         checkout.session.async_payment_failed, checkout.session.expired, charge.refunded,
+//         charge.dispute.created
+import { fulfill, releaseSession, handleRefund, handleDispute } from "../lib/shop.mjs";
 import { env, stripe, log } from "../lib/deps.mjs";
 import { json } from "../lib/http.mjs";
 
@@ -33,6 +34,9 @@ export default async (req) => {
         break;
       case "charge.refunded":
         await handleRefund(obj);
+        break;
+      case "charge.dispute.created":
+        await handleDispute(obj);
         break;
       default:
         break;

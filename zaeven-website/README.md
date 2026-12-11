@@ -53,7 +53,8 @@ Netlify → Site configuration → **Forms** → „Enable form detection“, da
 
 1. Ein Stripe-Konto anlegen (https://dashboard.stripe.com) und das Unternehmen verifizieren. Zum Testen reicht erst einmal der **Testmodus**.
 2. **Zahlungsmethoden:** Settings → Payment methods. Karte, Apple Pay, Google Pay und PayPal einschalten.
-   - **SEPA-Lastschrift und andere „verzögerte“ Methoden ausschalten.** Ihre Zahlung bestätigt sich erst nach Tagen. Bis dahin ist die Reservierung abgelaufen, und eine ausverkaufte Stadt könnte überbucht werden.
+   - **SEPA-Lastschrift** darf an sein. Ihre Zahlung bestätigt sich erst nach Tagen (bis zu 14 Bankarbeitstage). So lange bleiben die Tickets reserviert (21 Tage). Die Tickets kommen erst, wenn Stripe `checkout.session.async_payment_succeeded` meldet. Bei `…async_payment_failed` werden die Plätze wieder frei. Beide Ereignisse muss der Webhook empfangen.
+   - Eine Lastschrift kann der Käufer bei seiner Bank bis zu 8 Wochen lang zurückbuchen lassen. Stripe meldet das als Streitfall (`charge.dispute.created`, auch bei Kreditkarten-Rückbuchungen). Dann storniert der Shop die Tickets der Bestellung und gibt die Plätze wieder frei.
 3. **API-Schlüssel:** Developers → API keys → „Secret key“ kopieren (`sk_test_…` bzw. später `sk_live_…`).
 4. **Webhook:** Developers → Webhooks → „Add endpoint“.
    - URL: `https://<deine-domain>/api/stripe-webhook`

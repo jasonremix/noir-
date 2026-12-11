@@ -182,6 +182,42 @@ test("webhook: checks the signature, fulfils on completion, frees seats on expir
   assert.deepEqual((await shop.availability()).shows.muenchen.stehplatz, { status: "low", remaining: 2 });
 });
 
+test("SEPA-Lastschrift: seats stay reserved while the bank confirms; tickets on success, seats back on failure", async () => {
+  setCapacity("hamburg", "stehplatz", 3);
+  await buy([{ showId: "hamburg", categoryId: "stehplatz", qty: 2 }]);
+  await buy([{ showId: "hamburg", categoryId: "stehplatz", qty: 1 }]);
+  const [ok, bad] = [...stripe.sessions.keys()];
+  const send = async (type, obj) => {
+    const ev = stripe.signedEvent(type, obj, "whsec_test");
+    return webhook(new Request("https://x/api/stripe-webhook", { method: "POST", headers: { "stripe-signature": ev.header }, body: ev.payload }));
+  };
+
+  for (const id of [ok, bad]) assert.equal((await send("checkout.session.completed", stripe.processing(id))).status, 200);
+  assert.equal(mails.length, 0, "no tickets before the money is there");
+  assert.deepEqual(await shop.orderView(ok), { status: "processing", email: "fa***@example.com" });
+
+  clock += 5 * 24 * 60 * 60 * 1000; // days later, long after the normal 35-minute hold
+  assert.equal((await shop.availability()).shows.hamburg.stehplatz.status, "soldout");
+
+  assert.equal((await send("checkout.session.async_payment_succeeded", stripe.pay(ok))).status, 200);
+  assert.equal((await store.get(`order/${ok}`, { type: "json" })).tickets.length, 2);
+  assert.equal(mails.length, 1);
+
+  assert.equal((await send("checkout.session.async_payment_failed", structuredClone(stripe.sessions.get(bad)))).status, 200);
+  assert.deepEqual((await shop.availability()).shows.hamburg.stehplatz, { status: "low", remaining: 1 });
+  assert.deepEqual(await shop.orderView(bad), { status: "failed" });
+  // opening the thank-you page again does not reserve the seat again
+  assert.deepEqual((await shop.availability()).shows.hamburg.stehplatz, { status: "low", remaining: 1 });
+
+  // weeks later the buyer has the Lastschrift returned: tickets are cancelled, seats go back on sale
+  const order = await store.get(`order/${ok}`, { type: "json" });
+  const dispute = { id: "dp_test_1", object: "dispute", payment_intent: order.paymentIntent, reason: "general" };
+  assert.equal((await send("charge.dispute.created", dispute)).status, 200);
+  assert.equal((await store.get(`ticket/${order.tickets[0]}`, { type: "json" })).status, "void");
+  assert.equal((await store.get(`order/${ok}`, { type: "json" })).cancelReason, "dispute");
+  assert.deepEqual((await shop.availability()).shows.hamburg.stehplatz, { status: "low", remaining: 3 });
+});
+
 test("door: valid once, then 'already'; wrong city; unknown code; refund voids", async () => {
   setCapacity("potsdam", "vip", 10);
   await buy([{ showId: "potsdam", categoryId: "vip", qty: 2 }]);
