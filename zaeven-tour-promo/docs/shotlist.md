@@ -15,7 +15,7 @@ scraps, tape); all facts are the site's tour data.
 | 12, 14, 16, 18 | 06.08. BERLIN · 13.08. MÜNCHEN · 27.08. HAMBURG · 24.09. KÖLN, a torn strip each, alternating sides; portrait on the right | each city on its beat | drop, stab per city |
 | 20–23.5 | „+ 8 weitere Städte“, the other eight on the half beats | „Und acht weitere Städte.“ (20) | 8 plucks / ticks |
 | 23.5–24 | Dark panel slides up over the list | – | whoosh |
-| 24–32 | Selfie on dark purple; VORVERKAUF AB · 01.02.2027 (b26) · MONTAG · 10 UHR (b29, pink) | „Vorverkauf ab ersten Februar“ (24), „zehn Uhr.“ (29) | groove, stab on b29, half a beat of air before b32 |
-| 32–48 | End card: the finished poster, TICKETS AUF, ZAEVEN.EU letter by letter on the purple strip (b33.5, „.EU“ from b35), presale line b38; final hit b44 | „Tickets auf Säwen Punkt E-U.“ (32) | impact b32, riff, final stab b44 |
+| 24–32 | The rose-mask photo on dark purple; VORVERKAUF AB · 01.02.2027 (b26) · MONTAG · 10 UHR (b29, pink) | „Vorverkauf ab ersten Februar“ (24), „zehn Uhr.“ (29) | groove, stab on b29, half a beat of air before b32 |
+| 32–48 | End card: the finished poster, TICKETS AUF, ZAEVEN.EU letter by letter on the purple strip (b33.5, „.EU“ from b35), presale line b38, a strip of tape slapped on the URL b40; final hit b44 | „Tickets auf Säwen Punkt E-U.“ (32) | impact b32, riff, final stab b44 |
 
 Safe area: everything that must be read sits between y 250 and 1490 and left of x 930.

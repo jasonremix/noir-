@@ -41,7 +41,7 @@ const HITS = [
   [29, '10 UHR', 'pop', { pitch: 'C5' }],
   [32, 'end card', 'impact'],
   [33.5, 'zaeven.eu stamps', 'whoosh', { len: 0.3, from: 800, to: 3200 }],
-  [38, 'presale line', 'tick'],
+  [38, 'presale line', 'tick'], [40, 'tape on the URL', 'click'],
   [44, 'final hit', 'thud', { pitch: 70, to: 35 }],
 ];
 
@@ -196,10 +196,10 @@ function scene3(ctx, u, IMG) {
   fill(ctx, C.night);
   ctx.save();
   M.zoomAbout(ctx, 1 + pulse(u, u < 31) * 0.8 + 0.06 * E.inCubic(prog(u, 30.5, 32)), W / 2, H * 0.45);
-  // the mirror selfie, big, drifting up
+  // the rose-mask photo, big, drifting up (the opening already showed the selfie)
   const sk = springU(u, 23.6, SPRING.gentle);
-  const sw = 700, sh = sw * 1114 / 926;
-  shadowed(ctx, () => img(ctx, IMG.selfie, (W - sw) / 2 - 20, 210 + (1 - sk) * 160 - (u - 24) * 6, sw, sh, -0.025), 30, 14, 0.5);
+  const sw = 840, sh = sw * 582 / 718;
+  shadowed(ctx, () => img(ctx, IMG.mask, (W - sw) / 2 - 20, 300 + (1 - sk) * 160 - (u - 24) * 6, sw, sh, -0.03), 30, 14, 0.5);
   // a dark fade under the text so it reads over the photo
   const g = ctx.createLinearGradient(0, 900, 0, 1200);
   g.addColorStop(0, 'rgba(34,16,42,0)'); g.addColorStop(1, 'rgba(34,16,42,1)');
@@ -211,7 +211,7 @@ function scene3(ctx, u, IMG) {
   const L = layout(ctx, '01.02.2027', font(178, 700, COND), 2);
   L.glyphs.forEach((gph, j) => {
     const p = springU(u, 26.0 + j * 0.06, SPRING.bouncy);
-    if (p > 0) glyph(ctx, gph.ch, cx - L.width / 2 + gph.cx, 1340, font(178, 700, COND), C.white, lerp(1.7, 1, p), lerp(1.7, 1, p));
+    if (p > 0) glyph(ctx, gph.ch, cx - L.width / 2 + gph.cx, 1340 + (1 - p) * 40, font(178, 700, COND), C.white, lerp(1.3, 1, p), lerp(1.3, 1, p));
   });
   const tp = springU(u, 28.85, SPRING.bouncy);
   if (tp > 0) {
@@ -233,7 +233,7 @@ function scene4(ctx, u, IMG) {
   M.zoomAbout(ctx, z + pulse(u, u >= 33 && u < 44) * 0.5, W / 2, 760);
   shake(ctx, u, 32, 16, 11, 0.2); shake(ctx, u, 44, 9, 13, 0.2);
   // the finished poster, smaller, at the top
-  const k = 0.6, ox = (W - 1060 * k) / 2 - 20, oy = 250 - 88 * k;
+  const k = 0.7, ox = (W - 1060 * k) / 2 - 20, oy = 255 - 88 * k;
   const pin = springU(u, 31.9, SPRING.snappy);
   ctx.save(); M.zoomAbout(ctx, lerp(1.25, 1, pin), W / 2, 600);
   poster(ctx, u, IMG, k, ox, oy, true);
@@ -241,23 +241,30 @@ function scene4(ctx, u, IMG) {
   // TICKETS AUF
   const cx = 515;
   const tk = E.outQuint(prog(u, 32, 32.5));
-  text(ctx, 'TICKETS AUF', cx, 1085 - (1 - tk) * 40, font(58, 700, COND), C.ink, 'center', 10);
+  text(ctx, 'TICKETS AUF', cx, 1140 - (1 - tk) * 40, font(58, 700, COND), C.ink, 'center', 10);
   // the URL on a torn purple strip, letter by letter with the voice ("Säwen" b33.6, "Punkt E-U" b35)
-  const bw = 920, bh = 230, by = 1110;
+  const bw = 900, bh = 215, by = 1160;
   const bp = E.outExpo(prog(u, 32.9, 33.45));
   if (bp > 0) shadowed(ctx, () => img(ctx, IMG.strip, (W - bw) / 2 - 20 + (1 - bp) * 1200, by, bw, bh, -0.025), 16, 8);
-  const L = layout(ctx, 'ZAEVEN.EU', font(170, 700, COND), 6);
+  const L = layout(ctx, 'ZAEVEN.EU', font(160, 700, COND), 6);
   L.glyphs.forEach((g, j) => {
     const b = j < 6 ? 33.45 + j * 0.09 : 35.0 + (j - 6) * 0.45;
     const p = springU(u, b, SPRING.bouncy);
     if (p <= 0) return;
-    glyph(ctx, g.ch, cx - L.width / 2 + g.cx, by + bh / 2 + 62, font(170, 700, COND), C.white, lerp(1.8, 1, p), lerp(1.8, 1, p), -0.025);
+    glyph(ctx, g.ch, cx - L.width / 2 + g.cx, by + bh / 2 + 58, font(160, 700, COND), C.white, lerp(1.8, 1, p), lerp(1.8, 1, p), -0.025);
   });
-  // the presale line
+  // a strip of tape slapped on the URL's corner (b40)
+  const tp = springU(u, 39.9, SPRING.bouncy);
+  if (tp > 0) {
+    ctx.save(); ctx.translate(150, by + 18); ctx.rotate(-0.5 + (1 - tp) * 0.4); const ts = lerp(1.6, 1, tp); ctx.scale(ts, ts);
+    shadowed(ctx, () => ctx.drawImage(IMG.tape, -90, -26, 180, 52), 6, 3, 0.25);
+    ctx.restore();
+  }
+  // the presale line rises from behind a baseline mask
   const pp = E.outQuint(prog(u, 38, 38.6));
   if (pp > 0) {
-    ctx.save(); ctx.globalAlpha = pp;
-    text(ctx, 'VORVERKAUF AB 01.02.2027 · 10 UHR', cx, 1428 + (1 - pp) * 30, font(46, 700, COND), C.purple, 'center', 3);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 1400, W, 70); ctx.clip();
+    text(ctx, 'VORVERKAUF AB 01.02.2027 · 10 UHR', cx, 1452 + (1 - pp) * 60, font(50, 700, COND), C.purple, 'center', 3);
     ctx.restore();
   }
   ctx.restore();
@@ -266,7 +273,7 @@ function scene4(ctx, u, IMG) {
 // ------------------------------------------------------------------ the film
 const images = {
   paper: 'assets/img/paper.jpg', strip: 'assets/img/purple-strip.webp', purpleTall: 'assets/img/purple-tall.webp',
-  tape: 'assets/img/tape-1.webp', selfie: 'assets/img/photo-selfie.webp', portrait: 'assets/img/photo-portrait.webp',
+  tape: 'assets/img/tape-1.webp', selfie: 'assets/img/photo-selfie.webp', mask: 'assets/img/photo-mask.webp', portrait: 'assets/img/photo-portrait.webp',
   scrapWhite: 'assets/img/scrap-white.webp', scrapLav: 'assets/img/scrap-lavender.webp',
   scrapBeige: 'assets/img/scrap-beige.webp', scrapPink: 'assets/img/scrap-pink.webp',
 };
