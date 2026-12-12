@@ -1,9 +1,11 @@
 import { TOUR, showById, categoryById, formatPrice, formatDate } from "./tour-data.js";
+import { priceCart, describeVoucher } from "./pricing.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
 const CART_KEY = "zaeven-cart-v1";
+const VOUCHER_KEY = "zaeven-voucher-v1";
 const params = new URLSearchParams(location.search);
 
 // ------------------------------------------------------------------ time & presale state
@@ -272,6 +274,11 @@ function initShopForm() {
     openCart();
   });
   $$("[data-max-per-order]").forEach((el) => (el.textContent = TOUR.maxPerOrder));
+  const notice = $("[data-shop-notice]");
+  if (notice && TOUR.shopNotice) {
+    notice.textContent = TOUR.shopNotice;
+    notice.hidden = false;
+  }
 }
 
 // ------------------------------------------------------------------ cart
@@ -286,6 +293,19 @@ function setCart(items) {
   renderCart();
   updateCartButton();
   if ($("#shop-form")) renderShopState();
+}
+// The voucher the buyer entered (as the server described it). The checkout checks it again.
+function getVoucher() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VOUCHER_KEY) || "null");
+    if (!v || typeof v.code !== "string") return null;
+    if (v.until && Date.parse(v.until) < now()) { localStorage.removeItem(VOUCHER_KEY); return null; }
+    return v;
+  } catch { return null; }
+}
+function setVoucher(v) {
+  if (v) localStorage.setItem(VOUCHER_KEY, JSON.stringify(v)); else localStorage.removeItem(VOUCHER_KEY);
+  renderCart();
 }
 function addToCart(showId, catId, qty) {
   const items = getCart();
@@ -311,18 +331,22 @@ function renderCart() {
   list.innerHTML = "";
   $("[data-cart-empty]").hidden = items.length > 0;
   $("[data-checkout]").disabled = items.length === 0;
-  let total = 0;
+  const rule = getVoucher();
+  const priced = priceCart(items.map((i) => ({ showId: i.showId, categoryId: i.catId, qty: i.qty })), rule);
   items.forEach((item, idx) => {
     const show = showById(item.showId);
     const cat = categoryById(item.catId);
     const d = formatDate(show.date);
-    total += cat.price * item.qty;
+    const line = priced.lines[idx];
+    const price = line.unit < line.price
+      ? `<s>${formatPrice(line.price * item.qty)}</s> ${formatPrice(line.unit * item.qty)}`
+      : formatPrice(line.unit * item.qty);
     const li = document.createElement("li");
     li.className = "cart-item";
     li.innerHTML = `
       <p class="cart-item__title">${show.city} · ${cat.name}</p>
-      <p class="cart-item__price">${formatPrice(cat.price * item.qty)}</p>
-      <p class="cart-item__meta">ZAEVEN Tour 2027 · ${d.weekday} ${d.short} · ${formatPrice(cat.price)} pro Ticket</p>
+      <p class="cart-item__price">${price}</p>
+      <p class="cart-item__meta">ZAEVEN Tour 2027 · ${d.weekday} ${d.short} · ${formatPrice(line.unit)} pro Ticket</p>
       <div class="cart-item__row">
         <div class="stepper">
           <button class="stepper__btn" type="button" data-d="-1" aria-label="Ein Ticket weniger: ${show.city} ${cat.name}">−</button>
@@ -352,7 +376,86 @@ function renderCart() {
     });
     list.append(li);
   });
-  $("[data-cart-total]").textContent = formatPrice(total);
+  if (priced.free) {
+    const show = showById(priced.free.showId);
+    const cat = categoryById(priced.free.categoryId);
+    const d = formatDate(show.date);
+    const n = priced.free.qty;
+    const li = document.createElement("li");
+    li.className = "cart-item cart-item--free";
+    li.innerHTML = `
+      <p class="cart-item__title">${n > 1 ? n + " × " : ""}${show.city} · ${cat.name}</p>
+      <p class="cart-item__price">${formatPrice(0)}</p>
+      <p class="cart-item__meta">${n === 1 ? "Freiticket" : "Freitickets"} mit Gutschein ${rule.code} · ZAEVEN Tour 2027 · ${d.weekday} ${d.short}</p>`;
+    list.append(li);
+  }
+  $("[data-cart-total]").textContent = formatPrice(priced.total);
+  const discount = $("[data-cart-discount]");
+  discount.hidden = !(priced.discount > 0);
+  if (priced.discount > 0) {
+    $("[data-cart-discount-label]").textContent = `Gutschein ${rule.code}`;
+    $("[data-cart-discount-amount]").textContent = `−${formatPrice(priced.discount)}`;
+  }
+  renderVoucher(rule, priced, items.length > 0);
+}
+
+function renderVoucher(rule, priced, hasItems) {
+  const form = $("[data-voucher-form]");
+  if (!form) return;
+  form.hidden = !hasItems;
+  $("[data-voucher-entry]").hidden = Boolean(rule);
+  $("[data-voucher-applied]").hidden = !rule;
+  const status = $("[data-voucher-status]");
+  if (rule) {
+    $("[data-voucher-code]").textContent = rule.code;
+    $("[data-voucher-label]").textContent = describeVoucher(rule);
+    if (priced.problem) {
+      status.textContent = priced.problem;
+      status.className = "form-status form-status--error";
+    } else if (status.classList.contains("form-status--error")) {
+      status.textContent = "";
+      status.className = "form-status";
+    }
+  }
+}
+
+function initVoucher() {
+  const form = $("[data-voucher-form]");
+  if (!form) return;
+  const input = $("[data-voucher-input]");
+  const btn = $("[data-voucher-apply]");
+  const status = $("[data-voucher-status]");
+  const say = (text, kind) => { status.textContent = text; status.className = `form-status${kind ? " form-status--" + kind : ""}`; };
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = input.value.trim();
+    if (!code) { say("Bitte gib einen Gutscheincode ein.", "error"); input.focus(); return; }
+    btn.disabled = true;
+    say("Wird geprüft …");
+    try {
+      const res = await fetch("/api/voucher", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.voucher) throw new Error(data.message || "Der Gutschein lässt sich gerade nicht prüfen. Bitte versuch es gleich noch einmal.");
+      input.value = "";
+      say(`Gutschein ${data.voucher.code} eingelöst.`, "ok");
+      setVoucher(data.voucher);
+      $("[data-voucher-remove]").focus();
+    } catch (err) {
+      say(err.message.startsWith("Failed") ? "Der Gutschein lässt sich gerade nicht prüfen. Bitte versuch es gleich noch einmal." : err.message, "error");
+      input.focus();
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $("[data-voucher-remove]").addEventListener("click", () => {
+    say("", "");
+    setVoucher(null);
+    input.focus();
+  });
 }
 
 function openCart() {
@@ -389,13 +492,15 @@ function initCart() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ items: items.map((i) => ({ showId: i.showId, categoryId: i.catId, qty: i.qty })) }),
+        body: JSON.stringify({ items: items.map((i) => ({ showId: i.showId, categoryId: i.catId, qty: i.qty })), voucher: getVoucher()?.code || "" }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.url) {
         location.href = data.url;
         return;
       }
+      // the code ran out or expired in the meantime: take it out, so the cart shows the real price again
+      if (["voucher_invalid", "voucher_expired", "voucher_not_yet", "voucher_used_up"].includes(data.error)) setVoucher(null);
       throw new Error(data.message || "Die Kasse ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.");
     } catch (err) {
       status.textContent = err.message.startsWith("Failed") || err.message.includes("JSON")
@@ -551,6 +656,7 @@ async function start() {
   fillCitySelects();
   initShopForm();
   initCart();
+  initVoucher();
   initAlarm();
   initNewsletter();
   applyOpenState();

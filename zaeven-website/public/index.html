@@ -159,6 +159,8 @@
         <h2 class="section-title section-title--light" id="shop-title"><span>Ticketshop</span></h2>
         <p class="section-lead section-lead--light" data-shop-lead>Der Vorverkauf startet am Freitag, 11.12.2026 um 16:00 Uhr. Preise und Städte kannst du dir jetzt schon ansehen.</p>
 
+        <p class="shop-notice" data-shop-notice role="note" hidden></p>
+
         <div class="shop__grid">
           <form class="shop-form" id="shop-form" novalidate>
             <fieldset class="shop-step">
@@ -311,7 +313,11 @@
           </details>
           <details>
             <summary>Wie bezahle ich?</summary>
-            <p>Die Zahlung läuft verschlüsselt über Stripe. Welche Zahlungsarten du nutzen kannst (z.&nbsp;B. Kreditkarte, Apple Pay, Google Pay, PayPal, Klarna oder SEPA-Lastschrift), siehst du direkt in der Kasse. Bei Lastschrift sind deine Tickets reserviert, bis die Bank die Zahlung bestätigt hat, meist nach wenigen Werktagen. Dann kommen sie per E-Mail.</p>
+            <p>Die Zahlung läuft verschlüsselt über Stripe. Welche Zahlungsarten du nutzen kannst (z.&nbsp;B. Kreditkarte oder Klarna), siehst du direkt in der Kasse. Zahlung per Lastschrift ist vorübergehend nicht möglich.</p>
+          </details>
+          <details>
+            <summary>Ich habe einen Gutscheincode. Wo gebe ich ihn ein?</summary>
+            <p>Im Warenkorb unter „Gutscheincode“, bevor du zur Kasse gehst. Der Preis im Warenkorb ändert sich dann sofort. Pro Bestellung gilt ein Code. Ein Freiticket aus einem Gutschein kommt zusammen mit deinen anderen Tickets per E-Mail.</p>
           </details>
           <details>
             <summary>Wie bekomme ich mein Ticket?</summary>
@@ -359,8 +365,23 @@
     <div class="cart__body">
       <p class="cart__empty" data-cart-empty>Dein Warenkorb ist leer.</p>
       <ul class="cart__items" data-cart-items></ul>
+      <form class="voucher" data-voucher-form novalidate hidden>
+        <div class="voucher__entry" data-voucher-entry>
+          <label class="voucher__label" for="voucher-code">Gutscheincode</label>
+          <div class="voucher__row">
+            <input class="field__control voucher__input" id="voucher-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" data-voucher-input>
+            <button class="btn btn--small" type="submit" data-voucher-apply>Einlösen</button>
+          </div>
+        </div>
+        <p class="voucher__applied" data-voucher-applied hidden>
+          <span><strong data-voucher-code></strong> <span data-voucher-label></span></span>
+          <button class="cart-item__remove" type="button" data-voucher-remove>Entfernen</button>
+        </p>
+        <p class="form-status" role="status" data-voucher-status></p>
+      </form>
     </div>
     <form class="cart__foot" data-checkout-form novalidate>
+      <p class="cart__discount" data-cart-discount hidden><span data-cart-discount-label>Gutschein</span> <strong data-cart-discount-amount></strong></p>
       <p class="cart__total"><span>Gesamt</span> <strong data-cart-total>0,00 €</strong></p>
       <label class="check check--small">
         <input type="checkbox" name="agb" required>

@@ -25,6 +25,13 @@ export const TOUR = {
   currency: "eur",
   maxPerOrder: 10,
 
+  // Zahlungsarten, die die Kasse vorübergehend NICHT anbietet (Stripe-Namen, z. B. "sepa_debit" = Lastschrift).
+  // [] = alle Zahlungsarten, die im Stripe-Dashboard eingeschaltet sind.
+  pausedPaymentMethods: ["sepa_debit"],
+
+  // Hinweis im Ticketshop für die Besucher. "" = kein Hinweis.
+  shopNotice: "Zahlung per Lastschrift ist vorübergehend nicht möglich. Bitte wähle an der Kasse eine andere Zahlungsart, zum Beispiel Kreditkarte oder Klarna.",
+
   categories: [
     { id: "stehplatz", name: "Stehplatz", price: 2990, note: "" },
     { id: "vip", name: "VIP", price: 4500, note: "Details zum VIP-Ticket folgen." },

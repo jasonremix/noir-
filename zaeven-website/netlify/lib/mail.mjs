@@ -61,11 +61,14 @@ export async function sendTicketMail({ order, origin }) {
     const show = showById(item.showId);
     const cat = categoryById(item.categoryId);
     const d = formatDate(show.date);
+    // with a voucher the price per ticket differs; the free tickets are the last ones of their line
+    const free = (order.free || []).find((f) => f.showId === item.showId && f.categoryId === item.categoryId)?.qty || 0;
     for (let k = 0; k < item.qty; k++) {
       const code = order.tickets[idx++];
       const png = await QRCode.toBuffer(code, { width: 480, margin: 2, errorCorrectionLevel: "M" });
       attachments.push({ filename: `ZAEVEN-Ticket-${show.city.replace(/\W+/g, "-")}-${code}.png`, content: png.toString("base64") });
-      rows.push({ code, show, cat, d });
+      const priceNote = !order.voucher ? formatPrice(cat.price) : k >= item.qty - free ? `Freiticket (Gutschein ${order.voucher})` : `Gutschein ${order.voucher}`;
+      rows.push({ code, show, cat, d, priceNote });
     }
   }
 
@@ -81,7 +84,7 @@ ${rows.map((r) => `<table role="presentation" width="100%" cellpadding="0" cells
 <tr><td style="padding:14px 16px">
 <div style="font-size:22px;font-weight:bold;text-transform:uppercase">${esc(r.show.city)}</div>
 <div style="font-size:14px;margin-top:4px;text-transform:uppercase;letter-spacing:1px">${r.d.weekday} ${r.d.short}${r.show.venue ? " · " + esc(r.show.venue) : ""}${r.show.doors ? " · Einlass " + esc(r.show.doors) : ""}</div>
-<div style="font-size:14px;margin-top:4px">${esc(r.cat.name)} · ${formatPrice(r.cat.price)}</div>
+<div style="font-size:14px;margin-top:4px">${esc(r.cat.name)} · ${esc(r.priceNote)}</div>
 <div style="font-size:18px;font-weight:bold;letter-spacing:3px;margin-top:10px;font-family:'Courier New',monospace">${r.code}</div>
 ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="display:inline-block;margin-top:12px;background:#7a2f8e;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;text-transform:uppercase;letter-spacing:1px;font-size:14px">Ticket mit QR-Code öffnen</a>` : ""}
 </td></tr></table>`).join("")}

@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 import { TOUR } from "../public/assets/js/tour-data.js";
 import { setDeps, ShopError, storeName } from "../netlify/lib/deps.mjs";
 import * as shop from "../netlify/lib/shop.mjs";
+import { berlinTime } from "../netlify/lib/vouchers.mjs";
+import { priceCart } from "../public/assets/js/pricing.js";
 import webhook from "../netlify/functions/stripe-webhook.mjs";
 import checkoutFn from "../netlify/functions/checkout.mjs";
 import availabilityFn from "../netlify/functions/availability.mjs";
 import checkinFn from "../netlify/functions/checkin.mjs";
+import voucherFn from "../netlify/functions/voucher.mjs";
 import { memoryStore, fakeStripe } from "../tools/fakes.mjs";
 
 const OPEN = Date.parse(TOUR.presaleStart);
-let clock, store, stripe, mails;
+let clock, store, stripe, mails, envVars;
 
 function setCapacity(showId, catId, n) {
   TOUR.shows.find((s) => s.id === showId).capacity[catId] = n;
@@ -31,14 +34,14 @@ beforeEach(() => {
       mails.push({ url, body: JSON.parse(init.body) });
       return new Response("{}", { status: 200 });
     },
-    env: {
+    env: (envVars = {
       TICKET_SECRET: "test-secret",
       STRIPE_WEBHOOK_SECRET: "whsec_test",
       CHECKIN_PIN: "tor-auf-123",
       RESEND_API_KEY: "re_test",
       MAIL_FROM: "ZAEVEN <tickets@example.com>",
       URL: "https://zaeven.example",
-    },
+    }),
   });
 });
 
@@ -86,6 +89,21 @@ test("checkout builds a Stripe session with the right prices and reserves ticket
   assert.ok(params.expires_at * 1000 - clock >= 30 * 60 * 1000, "Stripe needs at least 30 minutes");
   const a = await shop.availability();
   assert.deepEqual(a.shows.berlin.stehplatz, { status: "low", remaining: 3 });
+});
+
+test("paused payment methods are left out of the Stripe checkout", async () => {
+  const before = TOUR.pausedPaymentMethods;
+  setCapacity("berlin", "stehplatz", 5);
+  try {
+    TOUR.pausedPaymentMethods = ["sepa_debit"];
+    await buy([{ showId: "berlin", categoryId: "stehplatz", qty: 1 }]);
+    assert.deepEqual(stripe.calls[0].params.excluded_payment_method_types, ["sepa_debit"]);
+    TOUR.pausedPaymentMethods = [];
+    await buy([{ showId: "berlin", categoryId: "stehplatz", qty: 1 }]);
+    assert.equal("excluded_payment_method_types" in stripe.calls[1].params, false);
+  } finally {
+    TOUR.pausedPaymentMethods = before;
+  }
 });
 
 test("sold out: the last tickets cannot be reserved twice", async () => {
@@ -296,4 +314,130 @@ test("Stripe test keys use their own storage, so test purchases never touch real
     setDeps({ env: { STRIPE_SECRET_KEY: key } });
     assert.equal(storeName(), name, key || "(no key)");
   }
+});
+
+// ------------------------------------------------------------------ vouchers (Gutscheine)
+const ZAEVEN27 = { percent: 50, free: 1, from: "12.12.2026 03:00", until: "07.07.2027" };
+const VALID = Date.parse("2026-12-20T12:00:00Z");
+const buyWith = (items, voucher) => shop.createCheckout({ items, voucher, origin: "https://zaeven.example" });
+
+test("voucher times are German time; a date without a time means the whole day", () => {
+  assert.equal(new Date(berlinTime("12.12.2026 03:00")).toISOString(), "2026-12-12T02:00:00.000Z"); // winter: UTC+1
+  assert.equal(new Date(berlinTime("07.07.2027", { endOfDay: true })).toISOString(), "2027-07-07T21:59:59.000Z"); // summer: UTC+2
+  assert.equal(new Date(berlinTime("2027-07-07 23:59")).toISOString(), "2027-07-07T21:59:00.000Z");
+  assert.equal(new Date(berlinTime("07.07.2027")).toISOString(), "2027-07-06T22:00:00.000Z");
+  assert.ok(Number.isNaN(berlinTime("morgen")));
+});
+
+test("ZAEVEN27: half price and one free ticket, reserved and issued like any other ticket", async () => {
+  envVars.VOUCHERS = JSON.stringify({ zaeven27: ZAEVEN27 });
+  clock = VALID;
+  setCapacity("berlin", "stehplatz", 50);
+  await buyWith([{ showId: "berlin", categoryId: "stehplatz", qty: 1 }], " zaeven27 ");
+  const { params } = stripe.calls[0];
+  assert.equal(params.line_items.length, 1);
+  assert.equal(params.line_items[0].quantity, 1);
+  assert.equal(params.line_items[0].price_data.unit_amount, 1495);
+  assert.match(params.line_items[0].price_data.product_data.name, /Gutschein ZAEVEN27 \(−50 %\)/);
+  assert.match(params.custom_text.submit.message, /^Gutschein ZAEVEN27: Du bekommst zusätzlich 1 Freiticket \(Berlin · Stehplatz\)/);
+  assert.deepEqual(params.metadata, { rid: params.metadata.rid, cart: "berlin:stehplatz:2", voucher: "ZAEVEN27", free: "berlin:stehplatz:1" });
+  assert.equal(params.payment_intent_data.metadata.voucher, "ZAEVEN27");
+  assert.equal((await shop.availability()).shows.berlin.stehplatz.status, "available");
+  const inv = await store.get("inv/berlin/stehplatz", { type: "json" });
+  assert.equal(Object.values(inv.holds)[0].qty, 2, "the free ticket takes a seat too");
+
+  const id = [...stripe.sessions.keys()][0];
+  const order = await shop.fulfill(stripe.pay(id));
+  assert.equal(order.tickets.length, 2);
+  assert.equal(order.voucher, "ZAEVEN27");
+  assert.equal(order.amountTotal, 1495);
+  assert.match(mails[0].body.html, /Stehplatz · Gutschein ZAEVEN27</);
+  assert.match(mails[0].body.html, /Stehplatz · Freiticket \(Gutschein ZAEVEN27\)</);
+  assert.equal(mails[0].body.attachments.length, 2);
+});
+
+test("ZAEVEN27 with several ticket types: all half price, the free ticket is the cheapest type", () => {
+  const rule = { code: "ZAEVEN27", percent: 50, free: 1, minQty: 1, categories: null };
+  const p = priceCart([
+    { showId: "koeln", categoryId: "vip", qty: 2 },
+    { showId: "kiel", categoryId: "stehplatz", qty: 1 },
+  ], rule);
+  assert.deepEqual(p.lines.map((l) => l.unit), [2250, 1495]);
+  assert.deepEqual(p.free, { showId: "kiel", categoryId: "stehplatz", qty: 1 });
+  assert.equal(p.total, 2 * 2250 + 1495);
+  assert.equal(p.discount, 2 * 4500 + 2990 - p.total);
+  assert.equal(priceCart([{ showId: "kiel", categoryId: "stehplatz", qty: 1 }], null).total, 2990);
+});
+
+test("vouchers: unknown, not yet valid, expired, broken settings and unmet conditions are refused", async () => {
+  setCapacity("berlin", "stehplatz", 50);
+  setCapacity("berlin", "vip", 50);
+  const one = [{ showId: "berlin", categoryId: "stehplatz", qty: 1 }];
+  envVars.VOUCHERS = JSON.stringify({ ZAEVEN27, NURVIP: { percent: 10, categories: ["vip"] }, CLIQUE: { free: 1, minQty: 4 }, KAPUTT: { percent: 95 } });
+
+  clock = OPEN + 60_000; // 11.12.2026, before 12.12. 03:00
+  await assert.rejects(buyWith(one, "ZAEVEN27"), { code: "voucher_not_yet" });
+  clock = Date.parse("2027-07-07T21:59:00Z");
+  await buyWith(one, "ZAEVEN27"); // 07.07.2027 23:59 German time: still valid
+  clock = Date.parse("2027-07-07T22:00:01Z");
+  await assert.rejects(buyWith(one, "ZAEVEN27"), { code: "voucher_expired" });
+
+  clock = VALID;
+  await assert.rejects(buyWith(one, "GIBTSNICHT"), { code: "voucher_invalid" });
+  await assert.rejects(buyWith(one, "KAPUTT"), { code: "voucher_invalid" }, "more than 90 % is not accepted");
+  await assert.rejects(buyWith(one, "NURVIP"), { code: "voucher_conditions", message: "Der Gutschein NURVIP gilt nur für VIP." });
+  await assert.rejects(buyWith(one, "CLIQUE"), { code: "voucher_conditions", message: "Der Gutschein CLIQUE gilt ab 4 Tickets." });
+  const inv = await store.get("inv/berlin/stehplatz", { type: "json" });
+  assert.equal(Object.keys(inv.holds).length, 1, "refused vouchers reserve nothing");
+
+  envVars.VOUCHERS = "{kein json";
+  await assert.rejects(buyWith(one, "ZAEVEN27"), { code: "voucher_invalid" });
+  envVars.VOUCHERS = "";
+  await buyWith(one, ""); // no code: normal price
+  assert.equal(stripe.calls.at(-1).params.line_items[0].price_data.unit_amount, 2990);
+  assert.equal("voucher" in stripe.calls.at(-1).params.metadata, false);
+});
+
+test("a voucher with a limit: uses are reserved while paying, come back on expiry and refund", async () => {
+  envVars.VOUCHERS = JSON.stringify({ NUR2: { percent: 20, max: 2 } });
+  clock = VALID;
+  setCapacity("hamburg", "stehplatz", 50);
+  const one = [{ showId: "hamburg", categoryId: "stehplatz", qty: 1 }];
+  await buyWith(one, "NUR2");
+  await buyWith(one, "NUR2");
+  await assert.rejects(buyWith(one, "NUR2"), { code: "voucher_used_up" });
+  const inv = await store.get("inv/hamburg/stehplatz", { type: "json" });
+  assert.equal(Object.keys(inv.holds).length, 2, "the refused order holds no seat");
+
+  const [id1, id2] = [...stripe.sessions.keys()];
+  await shop.releaseSession(stripe.expire(id2));
+  await buyWith(one, "NUR2"); // the expired one is free again
+  const order = await shop.fulfill(stripe.pay(id1));
+  assert.deepEqual((await store.get("voucher/NUR2", { type: "json" })).orders, { [id1]: 1 });
+  await assert.rejects(buyWith(one, "NUR2"), { code: "voucher_used_up" });
+
+  await shop.handleRefund({ refunded: true, payment_intent: order.paymentIntent });
+  assert.deepEqual((await store.get("voucher/NUR2", { type: "json" })).orders, {});
+  await buyWith(one, "NUR2");
+});
+
+test("HTTP: /api/voucher describes a code without its limit; checkout passes the code on", async () => {
+  envVars.VOUCHERS = JSON.stringify({ ZAEVEN27, NUR2: { percent: 20, max: 2 } });
+  clock = VALID;
+  const ask = (code) => voucherFn(new Request("https://x/api/voucher", { method: "POST", body: JSON.stringify({ code }) }));
+  const ok = await ask("zaeven27");
+  assert.equal(ok.status, 200);
+  assert.deepEqual((await ok.json()).voucher, { code: "ZAEVEN27", percent: 50, free: 1, minQty: 1, categories: null, until: "2027-07-07T21:59:59.000Z" });
+  assert.equal("max" in (await (await ask("NUR2")).json()).voucher, false);
+  const bad = await ask("NOPE");
+  assert.equal(bad.status, 404);
+  assert.match((await bad.json()).message, /gibt es nicht/);
+
+  setCapacity("leipzig", "vip", 10);
+  const res = await checkoutFn(new Request("https://zaeven.example/api/checkout", {
+    method: "POST",
+    body: JSON.stringify({ items: [{ showId: "leipzig", categoryId: "vip", qty: 1 }], voucher: "ZAEVEN27" }),
+  }));
+  assert.equal(res.status, 200);
+  assert.equal(stripe.calls.at(-1).params.line_items[0].price_data.unit_amount, 2250);
 });
