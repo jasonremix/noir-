@@ -19,6 +19,7 @@ Die Werte stehen als CSS-Variablen in `public/assets/css/site.css`, Abschnitt `:
 | `--purple-night` | `#22102a` | dunkle Flächen: Ticketshop, Footer |
 | `--lavender` | `#cfb0e2` | Text und Linien auf dunklen Flächen |
 | `--pink` | `#e0569e` | der einzige Akzent: Ransom-„U“, gewählte Ticketart, Hinweis „Nur noch X Tickets“ |
+| `--gold-foil` / `--gold-ink` | Verlauf `#9c6c17` bis `#fff0b3` / `#3d2804` | nur das Goldene Ticket beim Heiligabend-Gewinnspiel (Ticket auf der Gewinnspiel-Seite, Hinweis auf der Startseite). Text darauf in gold-ink |
 | `--ok` / `--warn` / `--error` | `#2c7a4b` / `#9a5b00` / `#b3261e` | Statusmeldungen (Einlass, Formulare) |
 
 Gemessene Kontraste (Ziel: mindestens 4,5:1):
@@ -27,6 +28,7 @@ Gemessene Kontraste (Ziel: mindestens 4,5:1):
 - Lila: purple auf paper 6,2:1, Weiß auf purple 8,0:1.
 - Dunkle Flächen: lavender auf purple-night 9,3:1, pink auf purple-night 5,1:1.
 - Status: ok 4,6:1, warn 4,7:1, error 5,7:1, jeweils auf paper-light.
+- Gold: gold-ink auf der Goldfolie 6,0:1 in der Mitte, wo der Text steht (an den dunklen Rändern 3,0:1, dort steht kein Text).
 
 Die Seite hat keinen Dark Mode. Das Poster ist hell, und die dunklen Flächen (Shop, Footer) sind feste Teile des Layouts.
 

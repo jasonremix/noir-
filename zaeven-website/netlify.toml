@@ -36,3 +36,15 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+[[headers]]
+  for = "/gewinnspiel-admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+# Kurze Adresse für Bio-Links: zaeven.eu/gewinnspiel
+[[redirects]]
+  from = "/gewinnspiel"
+  to = "/gewinnspiel.html"
+  status = 301

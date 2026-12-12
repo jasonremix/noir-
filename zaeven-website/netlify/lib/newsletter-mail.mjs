@@ -39,7 +39,7 @@ function blockText(b, origin) {
 const org = TOUR.organizer || { name: TOUR.label, street: "", city: "" };
 const orgLine = [org.name, org.street, org.city].filter(Boolean).join(" · ");
 
-function layout({ origin, preheader, kicker, blocks, footerHtml }) {
+export function layout({ origin, preheader, kicker, blocks, footerHtml }) {
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;background:${C.paper};font-family:Arial,Helvetica,sans-serif;color:${C.ink}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(preheader || "")}</div>

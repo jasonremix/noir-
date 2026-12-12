@@ -26,7 +26,7 @@ netlify/functions/      Kasse, Stripe-Webhook, Bestellung, Ticket, Einlass, Verf
 netlify/lib/            Shop-Logik, E-Mail, Newsletter, Hilfen
   newsletter-content.mjs  ← Texte und Reihenfolge der Newsletter-Ausgaben
 tools/                  lokaler Testserver, Bild-Generator, Deploy-Helfer
-tests/                  automatische Tests von Ticketshop und Newsletter
+tests/                  automatische Tests von Ticketshop, Newsletter und Gewinnspiel
 DESIGN.md               Farben, Schriften, Komponenten
 ```
 
@@ -98,6 +98,7 @@ Netlify → Site configuration → **Environment variables** → „Add a variab
 | `STRIPE_TERMS_CONSENT` | nein | `1` = Käufer müssen in der Stripe-Kasse die AGB bestätigen (dazu in Stripe unter Settings → Public details die AGB-URL eintragen) |
 | `STRIPE_INVOICES` | nein | `1` = Stripe erstellt zu jeder Bestellung eine Rechnung (kostet bei Stripe extra) |
 | `VOUCHERS` | nein | Gutscheincodes, siehe „Gutscheine“ unter „Im Betrieb“. Leer = keine Gutscheine. |
+| `GIVEAWAY_PIN` | fürs Gewinnspiel | mindestens 8 Zeichen; damit öffnest du `/gewinnspiel-admin.html` (Gewinnerliste). Die Auslosung selbst läuft auch ohne. |
 
 Nach dem Ändern von Variablen: Deploys → „Trigger deploy“, damit sie wirken.
 
@@ -184,6 +185,27 @@ Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. D
   - Nach dem Ändern der Variable neu deployen (Deploys → „Trigger deploy“).
 - **Ticket-Alarm-Liste:** Netlify → Forms → `ticket-alarm` → als CSV exportieren, dann zum VVK-Start eine Mail an alle schicken, die zugestimmt haben.
 
+## Heiligabend-Gewinnspiel
+
+200 Tickets und 5 Goldene Tickets, ausgelost am 24.12.2026. Termine und Gewinne stehen in `public/assets/js/tour-data.js` unter `giveaway`. Wer sie ändert, muss auch die Teilnahmebedingungen (`public/gewinnspiel-bedingungen.html`) anpassen.
+
+So läuft es für Fans:
+
+1. Auf `https://<domain>/gewinnspiel` (kurz für `/gewinnspiel.html`) Name, E-Mail und Wunschstadt eintragen, Haken setzen. Bis 23.12.2026, 23:59 Uhr.
+2. **Sofort** kommt eine Mail „Bitte bestätigen“. Nur wer bestätigt, ist bei der Auslosung dabei. So kommt der Gewinn auch sicher an.
+3. Am **24.12.2026 ab 10:00 Uhr** lost die Website von selbst aus: zuerst die Goldenen Tickets, dann die Tickets. Niemand gewinnt zweimal.
+4. Die Gewinner bekommen sofort eine Mail mit ihren Tickets (QR-Codes wie beim Kauf): 1 Stehplatz-Ticket, beim Goldenen Ticket 2 VIP-Tickets (für Gewinner und Begleitung). Die Tickets belegen Plätze im Kontingent und gelten am Einlass wie gekaufte.
+5. Die Goldenen-Ticket-Gewinner antworten auf ihre Mail. Abholung, Meet & Greet und Essen plant ihr dann per E-Mail mit ihnen.
+
+Was du tun musst:
+
+- **Resend:** Der Free-Tarif schickt höchstens 100 Mails pro Tag. Jede Anmeldung braucht eine Bestätigungs-Mail, und am 24.12. gehen 205 Gewinner-Mails raus. Für Dezember brauchst du einen bezahlten Tarif (Resend Pro hat kein Tageslimit), sonst kommen Mails nicht an.
+- **`GIVEAWAY_PIN`** setzen (siehe Tabelle oben). Dann zeigt `/gewinnspiel-admin.html` vor der Auslosung, wie viele mitmachen, danach alle Gewinner mit E-Mail-Adresse und ob ihre Mail raus ist.
+- **Am 24.12.:** nichts. Die Funktion `gewinnspiel-auslosung` läuft im Dezember alle 5 Minuten. Ab 10:00 Uhr lost sie einmal aus und verschickt die Gewinne in Portionen, normalerweise in einer halben Stunde. Im Admin-Bereich gibt es einen Knopf, falls es hängt.
+- **„Kein Platz“** im Admin-Bereich heißt: In der Wunschstadt war kein Ticket mehr frei. Biete der Person ein anderes Konzert an. **„Fehlgeschlagen“** heißt: Die Mail kam nach 5 Versuchen nicht an. Schreib der Person direkt.
+- Nach dem Versand löscht die Website die Anmeldungen aller, die nicht gewonnen haben. Gespeichert bleiben nur die Gewinner.
+- Wir schreiben niemals per DM. Das steht auf der Seite, in den Mails und in den Teilnahmebedingungen. Fake-Accounts unter deinen Posts melden und blockieren.
+
 ## Tour-Newsletter
 
 So läuft es für Fans:
@@ -221,7 +243,7 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 45 automatische Tests (Ticketshop, Newsletter, E-Mail-Absender)
+npm test                 # 56 automatische Tests (Ticketshop, Newsletter, Gewinnspiel, E-Mail-Absender)
 npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
 
 # Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:
@@ -231,7 +253,7 @@ PRESALE_START=2026-01-01T00:00:00+01:00 DEV_CAPACITY=300 npm run dev
 VOUCHERS='{"ZAEVEN27":{"percent":50,"free":1}}' DEV_CAPACITY=300 npm run dev
 ```
 
-Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Newsletter testen: auf der Startseite anmelden, die Bestätigungsmail aus `out/dev-mail/` im Browser öffnen und bestätigen; `http://localhost:8888/__dev/newsletter-versand` löst den Freitagsversand sofort aus. Der Einlass hat die PIN `123456`. Mit `?vorschau=shop` an der Adresse sieht man die Shop-Ansicht schon vor dem Start; kaufen geht dann trotzdem erst ab VVK-Start.
+Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Newsletter testen: auf der Startseite anmelden, die Bestätigungsmail aus `out/dev-mail/` im Browser öffnen und bestätigen; `http://localhost:8888/__dev/newsletter-versand` löst den Freitagsversand sofort aus. Gewinnspiel testen: unter `/gewinnspiel` mitmachen (der Shop-Testschalter gilt hier nicht: das Formular ist nur vom 12.12. bis 23.12. offen, die Zeiten stehen in `tour-data.js`), bestätigen, dann löst `http://localhost:8888/__dev/gewinnspiel-auslosung` die Auslosung sofort aus. Der Gewinnspiel-Bereich hat lokal die PIN `12345678`. Der Einlass hat die PIN `123456`. Mit `?vorschau=shop` an der Adresse sieht man die Shop-Ansicht schon vor dem Start; kaufen geht dann trotzdem erst ab VVK-Start.
 
 ## Bilder
 

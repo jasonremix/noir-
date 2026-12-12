@@ -43,8 +43,38 @@ function senderFrom(name) {
 }
 
 const ticketSender = () => senderFrom("MAIL_FROM");
+// The giveaway mails (confirmation, prizes) come from the ticket sender, like the tickets themselves.
+export const ticketMailReady = () => Boolean(env("RESEND_API_KEY") && ticketSender());
 const newsletterSender = () => (env("NEWSLETTER_FROM") && senderFrom("NEWSLETTER_FROM")) || senderFrom("MAIL_FROM");
 const replyTo = () => senderFrom("MAIL_REPLY_TO") || undefined;
+
+// Tickets won in the Christmas Eve giveaway (order.giveaway = "ticket" | "golden") get their own wording.
+function giftText(order) {
+  const g = TOUR.giveaway;
+  const hi = `Hi${order.name ? " " + order.name : ""},`;
+  if (order.giveaway === "golden") {
+    const n = order.tickets.length;
+    const cat = categoryById(g.goldenCategory)?.name || "";
+    const [y, m, d] = g.replyBy.split("-");
+    return {
+      subject: `Du hast ein Goldenes Ticket gewonnen! · ${TOUR.name}`,
+      kicker: "Heiligabend-Gewinnspiel · Goldenes Ticket",
+      note: "Goldenes Ticket",
+      paras: [
+        `${hi} frohe Weihnachten! Du hast eins der ${g.golden} Goldenen Tickets beim Heiligabend-Gewinnspiel gewonnen. Hier sind deine ${n} ${cat}-Tickets: eins für dich und eins für deine Begleitung. Jeder QR-Code hängt als Bild an dieser Mail und lässt sich auch über den Link öffnen.`,
+        `Dazu holen wir euch ab, ihr trefft ${TOUR.artist} beim Meet & Greet, und das Essen geht auf uns. Damit wir alles planen können, antworte bitte bis zum ${d}.${m}.${y} auf diese Mail und schreib uns, von wo wir euch abholen sollen und wer dich begleitet. Bist du unter 18, muss deine Begleitung ein Elternteil oder eine andere sorgeberechtigte Person sein.`,
+      ],
+    };
+  }
+  return {
+    subject: `Du hast gewonnen! Dein Ticket · ${TOUR.name}`,
+    kicker: "Heiligabend-Gewinnspiel",
+    note: "Gewinnspiel",
+    paras: [
+      `${hi} frohe Weihnachten! Du hast beim Heiligabend-Gewinnspiel ein Ticket für die ${TOUR.name} gewonnen. Hier ist es. Der QR-Code hängt als Bild an dieser Mail und lässt sich auch über den Link öffnen. Zeig ihn am Einlass auf dem Handy oder ausgedruckt.`,
+    ],
+  };
+}
 
 export async function sendTicketMail({ order, origin }) {
   const key = env("RESEND_API_KEY");
@@ -67,19 +97,26 @@ export async function sendTicketMail({ order, origin }) {
       const code = order.tickets[idx++];
       const png = await QRCode.toBuffer(code, { width: 480, margin: 2, errorCorrectionLevel: "M" });
       attachments.push({ filename: `ZAEVEN-Ticket-${show.city.replace(/\W+/g, "-")}-${code}.png`, content: png.toString("base64") });
-      const priceNote = !order.voucher ? formatPrice(cat.price) : k >= item.qty - free ? `Freiticket (Gutschein ${order.voucher})` : `Gutschein ${order.voucher}`;
+      const priceNote = order.giveaway
+        ? giftText(order).note
+        : !order.voucher ? formatPrice(cat.price) : k >= item.qty - free ? `Freiticket (Gutschein ${order.voucher})` : `Gutschein ${order.voucher}`;
       rows.push({ code, show, cat, d, priceNote });
     }
   }
+
+  const gift = order.giveaway ? giftText(order) : null;
+  const intro = gift
+    ? gift.paras.map((p, i) => `<p style="margin:0 0 ${i === gift.paras.length - 1 ? 16 : 12}px;font-size:16px;line-height:1.5">${esc(p)}</p>`).join("\n")
+    : `<p style="margin:0 0 16px;font-size:16px;line-height:1.5">Hi${order.name ? " " + esc(order.name) : ""},<br>danke für deine Bestellung! Hier sind deine Tickets. Jeder QR-Code hängt als Bild an dieser Mail und lässt sich auch über den Link öffnen. Zeig ihn am Einlass auf dem Handy oder ausgedruckt.</p>`;
 
   const html = `<!doctype html><html lang="de"><body style="margin:0;background:#ebe0db;font-family:Arial,Helvetica,sans-serif;color:#1d1320">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ebe0db;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#f4eeea;border:2px solid #1d1320">
 <tr><td style="background:#22102a;color:#f4eeea;padding:22px 24px;font-size:12px;letter-spacing:4px;text-transform:uppercase">Summer Records presents</td></tr>
 <tr><td style="background:#22102a;color:#ffffff;padding:0 24px 22px;font-size:34px;letter-spacing:10px;font-weight:300">ZAEVEN</td></tr>
-<tr><td style="background:#7a2f8e;color:#ffffff;padding:10px 24px;font-size:18px;font-weight:bold;letter-spacing:2px;text-transform:uppercase">Tour 2027 · Deine Tickets</td></tr>
+<tr><td style="background:#7a2f8e;color:#ffffff;padding:10px 24px;font-size:18px;font-weight:bold;letter-spacing:2px;text-transform:uppercase">${esc(gift ? gift.kicker : "Tour 2027 · Deine Tickets")}</td></tr>
 <tr><td style="padding:24px">
-<p style="margin:0 0 16px;font-size:16px;line-height:1.5">Hi${order.name ? " " + esc(order.name) : ""},<br>danke für deine Bestellung! Hier sind deine Tickets. Jeder QR-Code hängt als Bild an dieser Mail und lässt sich auch über den Link öffnen. Zeig ihn am Einlass auf dem Handy oder ausgedruckt.</p>
+${intro}
 ${rows.map((r) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px;border:2px solid #1d1320;background:#ffffff">
 <tr><td style="padding:14px 16px">
 <div style="font-size:22px;font-weight:bold;text-transform:uppercase">${esc(r.show.city)}</div>
@@ -90,12 +127,11 @@ ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="d
 </td></tr></table>`).join("")}
 <p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#4b3d50">Jeder Code gilt einmal. Poste ihn nicht öffentlich: Wer den QR-Code zuerst zeigt, kommt rein.${base ? ` Alle Infos und die Ticket-AGB findest du auf <a href="${base}" style="color:#7a2f8e">${esc(base.replace(/^https?:\/\//, ""))}</a>.` : ""}</p>
 </td></tr></table>
-<p style="font-size:11px;color:#4b3d50;margin:16px 0 0">Bestellnummer ${esc(order.id.slice(-12))}</p>
+<p style="font-size:11px;color:#4b3d50;margin:16px 0 0">${gift ? "Gewinn-Nr." : "Bestellnummer"} ${esc(order.id.slice(-12))}</p>
 </td></tr></table></body></html>`;
 
   const text = [
-    `Hi${order.name ? " " + order.name : ""},`,
-    "danke für deine Bestellung! Deine Tickets für die ZAEVEN Tour 2027:",
+    ...(gift ? [gift.paras.join("\n\n")] : [`Hi${order.name ? " " + order.name : ""},`, "danke für deine Bestellung! Deine Tickets für die ZAEVEN Tour 2027:"]),
     "",
     ...rows.map((r) => `${r.show.city} · ${r.d.weekday} ${r.d.short} · ${r.cat.name} · ${r.code}${base ? `\n${base}/ticket.html?c=${r.code}` : ""}`),
     "",
@@ -109,7 +145,7 @@ ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="d
       from,
       to: [order.email],
       reply_to: replyTo(),
-      subject: `Deine Tickets · ${TOUR.name}`,
+      subject: gift ? gift.subject : `Deine Tickets · ${TOUR.name}`,
       html,
       text,
       attachments,
@@ -134,7 +170,7 @@ function resendHeaders(idempotencyKey) {
 }
 
 const payload = (m) => ({
-  from: newsletterSender(),
+  from: m.from || newsletterSender(),
   to: [m.to],
   reply_to: replyTo(),
   subject: m.subject,
@@ -143,9 +179,12 @@ const payload = (m) => ({
   headers: m.headers && Object.keys(m.headers).length ? m.headers : undefined,
 });
 
-// One mail. Returns true if Resend accepted it.
-export async function sendMail(mail, { idempotencyKey } = {}) {
-  if (!mailReady()) return false;
+// One mail. Returns true if Resend accepted it. With sender: "tickets" it goes out from MAIL_FROM.
+export async function sendMail(mail, { idempotencyKey, sender } = {}) {
+  if (sender === "tickets") {
+    if (!ticketMailReady()) return false;
+    mail = { ...mail, from: ticketSender() };
+  } else if (!mailReady()) return false;
   const res = await http("https://api.resend.com/emails", {
     method: "POST",
     headers: resendHeaders(idempotencyKey),

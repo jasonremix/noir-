@@ -8,6 +8,8 @@
 // check-in (PIN 123456) work like on Netlify, with data kept in memory until the server stops.
 // Newsletter: sign up on the start page, open the confirmation mail from out/dev-mail/, and trigger
 // the Friday send at /__dev/newsletter-versand.
+// Gewinnspiel: sign up at /gewinnspiel.html, confirm via the mail in out/dev-mail/, then draw at once with
+// /__dev/gewinnspiel-auslosung. Admin page: /gewinnspiel-admin.html (PIN 12345678).
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -39,6 +41,7 @@ const env = {
   PRESALE_START: process.env.PRESALE_START || "",
   SHOP_PAUSED: process.env.SHOP_PAUSED || "",
   VOUCHERS: process.env.VOUCHERS || "",
+  GIVEAWAY_PIN: process.env.GIVEAWAY_PIN || "12345678",
 };
 setDeps({
   store: memoryStore(),
@@ -67,8 +70,11 @@ const fns = {
   "/api/checkin": (await import("../netlify/functions/checkin.mjs")).default,
   "/api/newsletter": (await import("../netlify/functions/newsletter.mjs")).default,
   "/api/newsletter/abmelden": (await import("../netlify/functions/newsletter.mjs")).default,
+  "/api/gewinnspiel": (await import("../netlify/functions/gewinnspiel.mjs")).default,
+  "/api/gewinnspiel-admin": (await import("../netlify/functions/gewinnspiel-admin.mjs")).default,
 };
 const { weeklyRun } = await import("../netlify/lib/newsletter.mjs");
+const { runGiveaway } = await import("../netlify/lib/giveaway.mjs");
 
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -133,6 +139,18 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
       return res.end(JSON.stringify(result, null, 2));
     }
+    if (url.pathname === "/__dev/gewinnspiel-auslosung") {
+      // Auslosung sofort, ohne auf den 24.12. zu warten, und alle Gewinne verschicken.
+      let result;
+      do result = await runGiveaway({ origin: BASE, force: true }); while (result.status === "partial");
+      console.log(`  🎁 Gewinnspiel-Testauslosung: ${result.sent} Gewinn(e) verschickt`);
+      res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
+      return res.end(JSON.stringify(result, null, 2));
+    }
+    if (url.pathname === "/gewinnspiel") {
+      res.writeHead(301, { location: "/gewinnspiel.html" + url.search });
+      return res.end();
+    }
     if (url.pathname === "/" && req.method === "POST") {
       // Netlify Forms stand-in
       console.log("  📝 Formular:", Object.fromEntries(new URLSearchParams(body.toString())));
@@ -163,4 +181,5 @@ server.listen(PORT, () => {
   console.log(`  Vorverkauf ab: ${env.PRESALE_START || TOUR.presaleStart}${process.env.DEV_CAPACITY ? ` · Kontingent je Ticketart: ${process.env.DEV_CAPACITY}` : " · keine Kontingente gesetzt"}`);
   console.log(`  Einlass: ${BASE}/einlass.html (PIN ${env.CHECKIN_PIN})`);
   console.log(`  Newsletter-Freitagsversand sofort auslösen: ${BASE}/__dev/newsletter-versand`);
+  console.log(`  Gewinnspiel: ${BASE}/gewinnspiel.html · sofort auslosen: ${BASE}/__dev/gewinnspiel-auslosung · Admin: ${BASE}/gewinnspiel-admin.html (PIN ${env.GIVEAWAY_PIN})`);
 });
