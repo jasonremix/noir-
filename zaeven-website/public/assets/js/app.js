@@ -1,4 +1,4 @@
-import { TOUR, showById, categoryById, formatPrice, formatDate } from "./tour-data.js";
+import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase } from "./tour-data.js";
 import { priceCart, describeVoucher } from "./pricing.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -647,6 +647,18 @@ function initFaqPrices() {
   el.textContent = `${TOUR.categories.map((c) => `${c.name} ${formatPrice(c.price)}`).join(", ")}. Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.`;
 }
 
+// Hint at the Christmas Eve giveaway in the hero, from the start of the sign-up until the draw.
+function initGiveawayTeaser() {
+  const el = $("[data-gw-teaser]");
+  const g = TOUR.giveaway;
+  if (!el || !g) return;
+  const phase = giveawayPhase(Date.now());
+  if (phase !== "open" && phase !== "closed") return;
+  $("[data-gw-teaser-prizes]", el).textContent = `${g.tickets} Tickets + ${g.golden} Goldene Tickets`;
+  $("[data-gw-teaser-cta]", el).textContent = phase === "open" ? "Jetzt mitmachen" : "Auslosung am 24.12.";
+  el.hidden = false;
+}
+
 // ------------------------------------------------------------------ start
 async function start() {
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
@@ -659,6 +671,7 @@ async function start() {
   initVoucher();
   initAlarm();
   initNewsletter();
+  initGiveawayTeaser();
   applyOpenState();
   renderDates();
   renderShop();

@@ -32,6 +32,25 @@ export const TOUR = {
   // Hinweis im Ticketshop für die Besucher. "" = kein Hinweis.
   shopNotice: "Zahlung per Lastschrift ist vorübergehend nicht möglich. Bitte wähle an der Kasse eine andere Zahlungsart, zum Beispiel Kreditkarte oder Klarna.",
 
+  // Heiligabend-Gewinnspiel: Seite /gewinnspiel.html, Teilnahmebedingungen /gewinnspiel-bedingungen.html.
+  //  start / end   Zeitraum, in dem man sich anmelden kann (deutsche Zeit)
+  //  draw          ab hier lost die Website von selbst aus und verschickt die Gewinner-Tickets per E-Mail
+  //  replyBy       bis dann sollen sich die Goldenen-Ticket-Gewinner melden (steht in der Gewinner-Mail)
+  //  tickets       so viele Gewinner bekommen je 1 Ticket der Art ticketCategory
+  //  golden        so viele Goldene Tickets: je goldenQty Tickets der Art goldenCategory (Gewinner + Begleitung)
+  // Wer hier etwas ändert, muss die Teilnahmebedingungen (public/gewinnspiel-bedingungen.html) anpassen.
+  giveaway: {
+    start: "2026-12-12T00:00:00+01:00",
+    end: "2026-12-23T23:59:59+01:00",
+    draw: "2026-12-24T10:00:00+01:00",
+    replyBy: "2027-01-10",
+    tickets: 200,
+    ticketCategory: "stehplatz",
+    golden: 5,
+    goldenCategory: "vip",
+    goldenQty: 2,
+  },
+
   categories: [
     { id: "stehplatz", name: "Stehplatz", price: 2990, note: "" },
     { id: "vip", name: "VIP", price: 4500, note: "Details zum VIP-Ticket folgen." },
@@ -80,4 +99,13 @@ export function formatDate(iso) {
   const dd = String(d).padStart(2, "0");
   const mm = String(m).padStart(2, "0");
   return { day: dd, month: MONTHS[m - 1], year: String(y), weekday: WEEKDAYS[wd], short: `${dd}.${mm}.${y}` };
+}
+
+// Where the Christmas Eve giveaway stands at time t (ms): "before" | "open" | "closed" (sign-up over,
+// draw not yet) | "drawn" (from the draw time on).
+export function giveawayPhase(t, g = TOUR.giveaway) {
+  if (t < Date.parse(g.start)) return "before";
+  if (t <= Date.parse(g.end)) return "open";
+  if (t < Date.parse(g.draw)) return "closed";
+  return "drawn";
 }

@@ -1,10 +1,10 @@
 // The ticket shop: availability, reservations, Stripe checkout, issuing tickets, refunds, check-in.
 //
-// Storage (Netlify Blobs, store "zaeven-tickets"):
+// Storage (Netlify Blobs, store "zaeven-tickets"; the giveaway keeps its sign-ups here too, see giveaway.mjs):
 //   inv/<show>/<category>   { holds: { <reservation>: { qty, exp } }, orders: { <session>: qty } }
 //                           one document per show and ticket type; updated with compare-and-swap,
 //                           so two buyers can never take the last ticket at the same time
-//   order/<session>         the paid order and its ticket codes
+//   order/<session>         the paid order and its ticket codes (order/gw-<id>: tickets won in the giveaway)
 //   ticket/<code>           one ticket: show, type, name, status, check-in time
 //   pi/<payment_intent>     -> session id (to find the order when Stripe reports a refund)
 //   mail/<session>          marker that the ticket e-mail went out
@@ -411,6 +411,73 @@ export async function fulfill(sessionOrId, { origin } = {}) {
     }
   }
   return order;
+}
+
+// ------------------------------------------------------------------ gift tickets (giveaway)
+// Tickets without a payment, for the Christmas Eve giveaway. They take a seat like a sold ticket, work
+// at the door like any other and go out by e-mail with their own wording. Safe to call again: the same
+// order id always gives the same codes, the seat is counted once and the e-mail goes out once.
+// Returns { status: "sent" | "no_seat" | "mail_failed", order }.
+export async function issueGift({ orderId, email, name, showId, categoryId, qty, giveaway, origin }) {
+  const show = showById(showId);
+  const cat = categoryById(categoryId);
+  if (!show || !cat || !Number.isInteger(qty) || qty < 1) throw new Error(`issueGift: ungültiger Gewinn ${showId}/${categoryId}/${qty}`);
+  const cap = capacityOf(show, cat.id);
+  const t = now();
+  let noSeat = false;
+  await updateInv(invKey(show.id, cat.id), (inv) => {
+    if (inv.orders[orderId] === qty) return null;
+    for (const [id, h] of Object.entries(inv.holds)) if (h.exp <= t) delete inv.holds[id];
+    const { sold, held } = tally(inv, t);
+    if (cap !== null && sold + held + qty > cap) {
+      noSeat = true;
+      return null;
+    }
+    inv.orders[orderId] = qty;
+    return inv;
+  });
+  if (noSeat) return { status: "no_seat" };
+
+  const at = new Date(t).toISOString();
+  const tickets = [];
+  for (let i = 0; i < qty; i++) {
+    const code = ticketCode(orderId, i, show.code);
+    tickets.push(code);
+    await store().setJSON(
+      `ticket/${code}`,
+      { code, orderId, showId: show.id, categoryId: cat.id, name, status: "valid", checkedInAt: null, issuedAt: at },
+      { onlyIfNew: true }
+    );
+  }
+  const existing = await store().get(`order/${orderId}`, { type: "json" });
+  const order = {
+    id: orderId,
+    status: "gift",
+    giveaway,
+    email,
+    name,
+    items: [{ showId: show.id, categoryId: cat.id, qty }],
+    tickets,
+    amountTotal: 0,
+    currency: TOUR.currency,
+    createdAt: existing?.createdAt || at,
+  };
+  await store().setJSON(`order/${orderId}`, order);
+
+  const mailKey = `mail/${orderId}`;
+  const claim = await store().setJSON(mailKey, { at }, { onlyIfNew: true });
+  if (!claim.modified) return { status: "sent", order }; // went out before
+  let sent = false;
+  try {
+    sent = await sendTicketMail({ order, origin });
+  } catch (err) {
+    log("gift mail failed", orderId, err.message);
+  }
+  if (!sent) {
+    await store().delete(mailKey);
+    return { status: "mail_failed", order };
+  }
+  return { status: "sent", order };
 }
 
 // A delayed payment is on its way: stretch the 35-minute hold until the bank has answered.
