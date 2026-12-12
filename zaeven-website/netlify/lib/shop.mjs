@@ -8,10 +8,13 @@
 //   ticket/<code>           one ticket: show, type, name, status, check-in time
 //   pi/<payment_intent>     -> session id (to find the order when Stripe reports a refund)
 //   mail/<session>          marker that the ticket e-mail went out
+//   voucher/<CODE>          uses of a voucher with a limit ("max"), same shape as inv/
 import crypto from "node:crypto";
 import { TOUR, showById, categoryById, formatDate } from "../../public/assets/js/tour-data.js";
+import { priceCart, MIN_TOTAL } from "../../public/assets/js/pricing.js";
 import { ShopError, env, store, stripe, now, log } from "./deps.mjs";
 import { sendTicketMail } from "./mail.mjs";
+import { findVoucher } from "./vouchers.mjs";
 
 const HOLD_MS = 35 * 60 * 1000; // Stripe sessions expire after 31 min; the hold lives a little longer
 // SEPA-Lastschrift and other delayed methods: the bank can take up to 14 business days to confirm.
@@ -24,6 +27,7 @@ export const presaleStart = () => Date.parse(env("PRESALE_START") || TOUR.presal
 export const shopPaused = () => env("SHOP_PAUSED") === "1";
 const showEnd = (show) => Date.parse(`${show.date}T23:59:59+02:00`);
 const invKey = (showId, catId) => `inv/${showId}/${catId}`;
+const voucherKey = (code) => `voucher/${code}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const emptyInv = () => ({ holds: {}, orders: {} });
 
@@ -156,18 +160,40 @@ async function reserve(cart, rid, t) {
   }
 }
 
-async function release(cart, rid) {
-  for (const item of cart) {
-    await updateInv(invKey(item.showId, item.categoryId), (inv) => {
+async function release(cart, rid, voucher = null) {
+  const keys = cart.map((item) => invKey(item.showId, item.categoryId));
+  if (voucher) keys.push(voucherKey(voucher));
+  for (const key of keys) {
+    await updateInv(key, (inv) => {
       if (!inv.holds[rid]) return null;
       delete inv.holds[rid];
       return inv;
-    }).catch((e) => log("release failed", item, e.message));
+    }).catch((e) => log("release failed", key, e.message));
   }
 }
 
+// A voucher with a limit: reserve one use while the buyer pays (like a seat).
+async function holdVoucher(rule, rid, t) {
+  await updateInv(voucherKey(rule.code), (inv) => {
+    for (const [id, h] of Object.entries(inv.holds)) if (h.exp <= t) delete inv.holds[id];
+    const { sold, held } = tally(inv, t);
+    if (sold + held >= rule.max) throw new ShopError("voucher_used_up", `Der Gutschein ${rule.code} ist leider schon aufgebraucht.`, 409);
+    inv.holds[rid] = { qty: 1, exp: t + HOLD_MS };
+    return inv;
+  });
+}
+
+// the free tickets go into the cart as normal tickets (they need a seat and a QR code like any other)
+function withFree(cart, free) {
+  if (!free) return cart;
+  const out = cart.map((i) => ({ ...i }));
+  const hit = out.find((i) => i.showId === free.showId && i.categoryId === free.categoryId);
+  hit.qty += free.qty;
+  return out;
+}
+
 // ------------------------------------------------------------------ checkout
-export async function createCheckout({ items, origin }) {
+export async function createCheckout({ items, origin, voucher }) {
   const t = now();
   if (shopPaused()) throw new ShopError("paused", "Der Ticketshop ist gerade kurz pausiert. Bitte versuch es gleich noch einmal.", 503);
   if (t < presaleStart()) {
@@ -176,23 +202,52 @@ export async function createCheckout({ items, origin }) {
     throw new ShopError("presale", `Der Vorverkauf startet am ${when} Uhr.`, 403);
   }
   const cart = normalizeCart(items);
+  const rule = String(voucher ?? "").trim() ? findVoucher(voucher, t) : null;
+  const priced = priceCart(cart, rule);
+  if (priced.problem) throw new ShopError("voucher_conditions", priced.problem, 409);
+  if (priced.total < MIN_TOTAL) throw new ShopError("voucher_conditions", "Mit diesem Gutschein ist der Betrag zu klein für eine Zahlung.", 409);
+  const all = withFree(cart, priced.free); // paid + free tickets: these are reserved and issued
   const rid = crypto.randomUUID();
-  await reserve(cart, rid, t);
+  await reserve(all, rid, t);
+  const heldVoucher = rule && rule.max !== null ? rule.code : null;
+  if (heldVoucher) {
+    try {
+      await holdVoucher(rule, rid, t);
+    } catch (err) {
+      await release(all, rid);
+      throw err;
+    }
+  }
+
+  let freeNote = "";
+  if (priced.free) {
+    const show = showById(priced.free.showId);
+    const cat = categoryById(priced.free.categoryId);
+    const n = priced.free.qty;
+    freeNote = `Gutschein ${rule.code}: Du bekommst zusätzlich ${n} ${n === 1 ? "Freiticket" : "Freitickets"} (${show.city} · ${cat.name}). Es kommt mit deinen anderen Tickets per E-Mail. `;
+  }
+  const metadata = { rid, cart: encodeCart(all) };
+  if (rule) {
+    metadata.voucher = rule.code;
+    if (priced.free) metadata.free = encodeCart([priced.free]);
+    if (heldVoucher) metadata.vh = "1";
+  }
 
   const params = {
     mode: "payment",
     locale: "de",
-    line_items: cart.map((i) => {
+    line_items: priced.lines.map((i) => {
       const show = showById(i.showId);
       const cat = categoryById(i.categoryId);
       const d = formatDate(show.date);
+      const off = i.unit < i.price ? ` · Gutschein ${rule.code} (−${rule.percent} %)` : "";
       return {
         quantity: i.qty,
         price_data: {
           currency: TOUR.currency,
-          unit_amount: cat.price,
+          unit_amount: i.unit,
           product_data: {
-            name: `ZAEVEN Tour 2027 · ${show.city} · ${cat.name}`,
+            name: `ZAEVEN Tour 2027 · ${show.city} · ${cat.name}${off}`,
             description: `${d.weekday} ${d.short}${show.venue ? " · " + show.venue : ""} · E-Ticket mit QR-Code`,
           },
         },
@@ -202,13 +257,13 @@ export async function createCheckout({ items, origin }) {
       { key: "ticketname", label: { type: "custom", custom: "Name auf dem Ticket" }, type: "text", text: { minimum_length: 2, maximum_length: 60 } },
     ],
     custom_text: {
-      submit: { message: "Mit dem Bezahlen kaufst du die Tickets verbindlich. Bei Konzerttickets gibt es kein Widerrufsrecht. Es gelten die Ticket-AGB." },
+      submit: { message: `${freeNote}Mit dem Bezahlen kaufst du die Tickets verbindlich. Bei Konzerttickets gibt es kein Widerrufsrecht. Es gelten die Ticket-AGB.` },
     },
     success_url: `${origin}/danke.html?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/?abgebrochen=1#tickets`,
     expires_at: Math.floor(t / 1000) + 31 * 60,
-    metadata: { rid, cart: encodeCart(cart) },
-    payment_intent_data: { description: "ZAEVEN Tour 2027 – Tickets", metadata: { rid } },
+    metadata,
+    payment_intent_data: { description: "ZAEVEN Tour 2027 – Tickets", metadata: rule ? { rid, voucher: rule.code } : { rid } },
   };
   if (TOUR.pausedPaymentMethods?.length) params.excluded_payment_method_types = [...TOUR.pausedPaymentMethods];
   if (env("STRIPE_TERMS_CONSENT") === "1") params.consent_collection = { terms_of_service: "required" };
@@ -218,7 +273,7 @@ export async function createCheckout({ items, origin }) {
     const session = await stripe().checkout.sessions.create(params, { idempotencyKey: `checkout-${rid}` });
     return { url: session.url, id: session.id };
   } catch (err) {
-    await release(cart, rid);
+    await release(all, rid, heldVoucher);
     if (err instanceof ShopError) throw err;
     log("stripe checkout failed", err.type, err.code, err.message);
     throw new ShopError("stripe", "Die Kasse ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.", 502);
@@ -314,6 +369,17 @@ export async function fulfill(sessionOrId, { origin } = {}) {
     });
   }
 
+  const voucher = session.metadata?.voucher || "";
+  if (voucher && session.metadata?.vh === "1") {
+    await updateInv(voucherKey(voucher), (inv) => {
+      const hadHold = rid && inv.holds[rid];
+      if (!hadHold && inv.orders[id] === 1) return null;
+      if (rid) delete inv.holds[rid];
+      inv.orders[id] = 1;
+      return inv;
+    });
+  }
+
   const order = {
     id,
     status: "paid",
@@ -321,6 +387,7 @@ export async function fulfill(sessionOrId, { origin } = {}) {
     name,
     items: cart,
     tickets,
+    ...(voucher ? { voucher, free: decodeCart(session.metadata?.free) } : {}),
     amountTotal: session.amount_total,
     currency: session.currency,
     paymentIntent,
@@ -365,6 +432,13 @@ async function holdWhileProcessing(session) {
       return inv;
     });
   }
+  if (session.metadata?.vh === "1" && session.metadata?.voucher) {
+    await updateInv(voucherKey(session.metadata.voucher), (inv) => {
+      if (session.id in inv.orders || inv.holds[rid]?.processing) return null;
+      inv.holds[rid] = { qty: 1, exp: t + PROCESSING_HOLD_MS, processing: true };
+      return inv;
+    });
+  }
 }
 
 // Session expired or async payment failed: give the reserved tickets back.
@@ -373,7 +447,7 @@ export async function releaseSession(session) {
   const rid = session.metadata?.rid;
   // a failed Lastschrift: remember it, so a later visit to the thank-you page does not reserve the seats again
   if (session.status === "complete" && session.id) await store().setJSON(`failed/${session.id}`, { at: new Date(now()).toISOString() });
-  if (rid && cart.length) await release(cart, rid);
+  if (rid && cart.length) await release(cart, rid, session.metadata?.vh === "1" ? session.metadata?.voucher : null);
 }
 
 // A charge was refunded in Stripe. A full refund cancels all tickets of the order and frees the seats.
@@ -402,8 +476,10 @@ async function cancelOrder(paymentIntent, reason) {
     const t = await store().get(`ticket/${code}`, { type: "json" });
     if (t) await store().setJSON(`ticket/${code}`, { ...t, status: "void" });
   }
-  for (const item of order.items) {
-    await updateInv(invKey(item.showId, item.categoryId), (inv) => {
+  const keys = order.items.map((item) => invKey(item.showId, item.categoryId));
+  if (order.voucher) keys.push(voucherKey(order.voucher));
+  for (const key of keys) {
+    await updateInv(key, (inv) => {
       if (!(order.id in inv.orders)) return null;
       delete inv.orders[order.id];
       return inv;

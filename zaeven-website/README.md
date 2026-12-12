@@ -97,6 +97,7 @@ Netlify → Site configuration → **Environment variables** → „Add a variab
 | `SHOP_PAUSED` | nein | `1` hält den Verkauf sofort an (z. B. bei einer Panne) |
 | `STRIPE_TERMS_CONSENT` | nein | `1` = Käufer müssen in der Stripe-Kasse die AGB bestätigen (dazu in Stripe unter Settings → Public details die AGB-URL eintragen) |
 | `STRIPE_INVOICES` | nein | `1` = Stripe erstellt zu jeder Bestellung eine Rechnung (kostet bei Stripe extra) |
+| `VOUCHERS` | nein | Gutscheincodes, siehe „Gutscheine“ unter „Im Betrieb“. Leer = keine Gutscheine. |
 
 Nach dem Ändern von Variablen: Deploys → „Trigger deploy“, damit sie wirken.
 
@@ -161,6 +162,26 @@ Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. D
 - **Kunde findet sein Ticket nicht:** In Stripe die Zahlung suchen. Die Checkout-Session-ID (`cs_…`) ergibt den Link `https://<domain>/danke.html?session_id=cs_…`. Dort stehen die Tickets wieder.
 - **Verkauf anhalten:** `SHOP_PAUSED=1` setzen und neu deployen.
 - **Ausverkauft:** Das passiert automatisch. Ab 20 verbleibenden Tickets zeigt die Seite „Nur noch X Tickets“.
+- **Gutscheine:** Die Codes stehen in der Netlify-Variable `VOUCHERS`, nicht im Code. Das Repository ist öffentlich, sonst könnte sie jeder lesen. Der Wert ist eine Zeile, zum Beispiel:
+
+  ```json
+  {"ZAEVEN27":{"percent":50,"free":1,"from":"12.12.2026 03:00","until":"07.07.2027"}}
+  ```
+
+  | Angabe | Bedeutung |
+  |---|---|
+  | `percent` | Rabatt in Prozent auf jedes Ticket, 0 bis 90 |
+  | `free` | Freitickets zusätzlich, 0 bis 5. Es ist immer die günstigste Ticketart im Warenkorb, für dasselbe Konzert. |
+  | `from` / `until` | gültig ab / bis, deutsche Zeit. `07.07.2027` ohne Uhrzeit heißt: bis 23:59 Uhr an diesem Tag. Beides kann fehlen. |
+  | `max` | wie viele Bestellungen den Code insgesamt nutzen dürfen. Fehlt es, gibt es keine Grenze. |
+  | `categories` | nur für diese Ticketarten, z. B. `["vip"]`. Fehlt es, gilt der Code für alle. |
+  | `minQty` | erst ab so vielen bezahlten Tickets |
+
+  - Pro Bestellung gilt ein Code. Freitickets belegen einen Platz im Kontingent und bekommen einen eigenen QR-Code. Sie kommen zu den höchstens 10 bezahlten Tickets dazu.
+  - Bei Erstattung oder Rückbuchung werden alle Tickets der Bestellung ungültig, auch das Freiticket. Bei Codes mit `max` wird die Nutzung wieder frei.
+  - In Stripe steht bei jeder Zahlung mit Gutschein unter „Metadaten“ `voucher` mit dem Code. So siehst du, welcher Code wie oft genutzt wurde.
+  - Ein fehlerhafter Eintrag gilt nicht, die anderen schon. Im Funktions-Log steht dann, welcher Code fehlerhaft ist.
+  - Nach dem Ändern der Variable neu deployen (Deploys → „Trigger deploy“).
 - **Ticket-Alarm-Liste:** Netlify → Forms → `ticket-alarm` → als CSV exportieren, dann zum VVK-Start eine Mail an alle schicken, die zugestimmt haben.
 
 ## Tour-Newsletter
@@ -200,11 +221,14 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 39 automatische Tests (Ticketshop, Newsletter, E-Mail-Absender)
+npm test                 # 45 automatische Tests (Ticketshop, Newsletter, E-Mail-Absender)
 npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
 
 # Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:
 PRESALE_START=2026-01-01T00:00:00+01:00 DEV_CAPACITY=300 npm run dev
+
+# dazu ein Test-Gutschein:
+VOUCHERS='{"ZAEVEN27":{"percent":50,"free":1}}' DEV_CAPACITY=300 npm run dev
 ```
 
 Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Newsletter testen: auf der Startseite anmelden, die Bestätigungsmail aus `out/dev-mail/` im Browser öffnen und bestätigen; `http://localhost:8888/__dev/newsletter-versand` löst den Freitagsversand sofort aus. Der Einlass hat die PIN `123456`. Mit `?vorschau=shop` an der Adresse sieht man die Shop-Ansicht schon vor dem Start; kaufen geht dann trotzdem erst ab VVK-Start.

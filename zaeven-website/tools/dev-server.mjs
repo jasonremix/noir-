@@ -38,6 +38,7 @@ const env = {
   URL: BASE,
   PRESALE_START: process.env.PRESALE_START || "",
   SHOP_PAUSED: process.env.SHOP_PAUSED || "",
+  VOUCHERS: process.env.VOUCHERS || "",
 };
 setDeps({
   store: memoryStore(),
@@ -59,6 +60,7 @@ setDeps({
 const fns = {
   "/api/availability": (await import("../netlify/functions/availability.mjs")).default,
   "/api/checkout": (await import("../netlify/functions/checkout.mjs")).default,
+  "/api/voucher": (await import("../netlify/functions/voucher.mjs")).default,
   "/api/stripe-webhook": (await import("../netlify/functions/stripe-webhook.mjs")).default,
   "/api/order": (await import("../netlify/functions/order.mjs")).default,
   "/api/ticket": (await import("../netlify/functions/ticket.mjs")).default,
