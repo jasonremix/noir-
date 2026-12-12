@@ -210,6 +210,7 @@ export async function createCheckout({ items, origin }) {
     metadata: { rid, cart: encodeCart(cart) },
     payment_intent_data: { description: "ZAEVEN Tour 2027 – Tickets", metadata: { rid } },
   };
+  if (TOUR.pausedPaymentMethods?.length) params.excluded_payment_method_types = [...TOUR.pausedPaymentMethods];
   if (env("STRIPE_TERMS_CONSENT") === "1") params.consent_collection = { terms_of_service: "required" };
   if (env("STRIPE_INVOICES") === "1") params.invoice_creation = { enabled: true };
 

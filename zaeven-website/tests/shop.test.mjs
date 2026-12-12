@@ -88,6 +88,21 @@ test("checkout builds a Stripe session with the right prices and reserves ticket
   assert.deepEqual(a.shows.berlin.stehplatz, { status: "low", remaining: 3 });
 });
 
+test("paused payment methods are left out of the Stripe checkout", async () => {
+  const before = TOUR.pausedPaymentMethods;
+  setCapacity("berlin", "stehplatz", 5);
+  try {
+    TOUR.pausedPaymentMethods = ["sepa_debit"];
+    await buy([{ showId: "berlin", categoryId: "stehplatz", qty: 1 }]);
+    assert.deepEqual(stripe.calls[0].params.excluded_payment_method_types, ["sepa_debit"]);
+    TOUR.pausedPaymentMethods = [];
+    await buy([{ showId: "berlin", categoryId: "stehplatz", qty: 1 }]);
+    assert.equal("excluded_payment_method_types" in stripe.calls[1].params, false);
+  } finally {
+    TOUR.pausedPaymentMethods = before;
+  }
+});
+
 test("sold out: the last tickets cannot be reserved twice", async () => {
   setCapacity("hamburg", "vip", 3);
   await buy([{ showId: "hamburg", categoryId: "vip", qty: 2 }]);

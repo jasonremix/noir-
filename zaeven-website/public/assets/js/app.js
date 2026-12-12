@@ -272,6 +272,11 @@ function initShopForm() {
     openCart();
   });
   $$("[data-max-per-order]").forEach((el) => (el.textContent = TOUR.maxPerOrder));
+  const notice = $("[data-shop-notice]");
+  if (notice && TOUR.shopNotice) {
+    notice.textContent = TOUR.shopNotice;
+    notice.hidden = false;
+  }
 }
 
 // ------------------------------------------------------------------ cart
