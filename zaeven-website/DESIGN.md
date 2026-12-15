@@ -77,9 +77,10 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 - **Ticket-Vorschau** `.ticket-stub`: Papierticket mit Abriss-Linie, Stadt in Pinselschrift, Muster-QR-Code. Es ist mit Klebeband befestigt.
 - **Countdown**: vier Lila-Schnipsel (Tage, Std, Min, Sek) bis zum Vorverkaufsstart.
 - **Warenkorb**: `<dialog>` als Seitenleiste mit Fokusfalle; Escape schließt ihn.
-- **Navigation**: Kopfzeile bleibt oben, mit Logo links und Warenkorb rechts. Auf dem Handy gibt es einen „Menü“-Knopf.
+- **Navigation**: Kopfzeile bleibt oben, mit Logo links und Warenkorb rechts. Unter 900 px Breite (Handy, kleines Tablet) gibt es einen „Menü“-Knopf, weil die bis zu sechs Menüpunkte sonst nicht in eine Zeile passen.
 - **Preisaktion** `.sale-sticker`: pinker Papierschnipsel, leicht schief, Text in ink und Versalien („Alle Preise bis … halbiert“). Im Hero und oben im Ticketshop. Preise zeigen den Aktionspreis zuerst und den normalen Preis kleiner und durchgestrichen dahinter (`.price-was`).
-- **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
+- **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in fester Reihenfolge: links die Nummer (01, 02 …) in Lila, daneben der Titel in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
+- **Merch** `.merch__board`: Papierkarte wie beim Ticket-Alarm (Ink-Rahmen, lila Versatzschatten, oben Klebeband). Links Titel, ein Satz, der Button „Zum Merch-Shop“ und der Hinweis, dass Merch bei Shopify bezahlt wird. Rechts die Produktarten als schief aufgeklebte Papierschnipsel (Lavendel, Lila mit weißer Schrift, Weiß, Kraftpapier), Pinselschrift in Versalien. Kein Pink, das bleibt der Preisaktion. Erscheint erst, wenn der Shop offen ist.
 - **Footer**: dunkel, mit Publikum-Silhouette, gerissener Oberkante, Logos (ZAEVEN | Summer Records) und Rechtslinks.
 
 ## Bilder und Icons

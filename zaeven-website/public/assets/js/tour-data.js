@@ -7,6 +7,7 @@
 //  shows         Die 12 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
 //  capacity      Wie viele Tickets pro Ticketart in dieser Stadt verkauft werden dürfen.
 //                null = noch nicht festgelegt -> in dieser Stadt wird NICHT verkauft ("Bald verfügbar").
+//  merch         Merch-Shop bei Shopify: Menüpunkt "Merch" und Merch-Bereich erscheinen erst mit open: true.
 
 export const TOUR = {
   artist: "ZAEVEN",
@@ -58,6 +59,15 @@ export const TOUR = {
 
   // Hinweis im Ticketshop auf neue Tickets. "" = kein Hinweis.
   ticketNews: "Bald kommen neue Tickets dazu.",
+
+  // Merch-Shop (Shirts, Hoodies, Handyhüllen …) bei Shopify. Bezahlt wird dort, getrennt von den Tickets.
+  //  open  false = Menüpunkt "Merch" und Merch-Bereich bleiben ausgeblendet (solange der Shop noch ein Passwort hat).
+  //        true  = beides erscheint, der Button "Zum Merch-Shop" führt zu url.
+  //  url   Adresse des Shops, muss mit https:// beginnen. Wenn shop.zaeven.eu verbunden ist, hier eintragen.
+  merch: {
+    open: false,
+    url: "https://kzfwvp-a0.myshopify.com",
+  },
 
   categories: [
     { id: "stehplatz", name: "Stehplatz", price: 2990, note: "" },
@@ -117,6 +127,17 @@ export function saleUntilText(sale = TOUR.sale) {
 // "Alle Preise bis 31.01.2027 halbiert"
 export function saleHeadline(sale = TOUR.sale) {
   return `Alle Preise bis ${saleUntilText(sale)} ${sale.percent === 50 ? "halbiert" : `${sale.percent} % günstiger`}`;
+}
+
+// The merch shop link while the shop is open, else null. Only https links count.
+export function merchUrl(merch = TOUR.merch) {
+  if (!merch || merch.open !== true) return null;
+  try {
+    const url = new URL(merch.url);
+    return url.protocol === "https:" ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export function formatPrice(cents) {

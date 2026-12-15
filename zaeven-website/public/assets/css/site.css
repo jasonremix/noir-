@@ -121,10 +121,11 @@ button, input, select { font: inherit; color: inherit; }
 .site-nav { margin-left: auto; }
 .site-nav ul { list-style: none; display: flex; gap: var(--s1); margin: 0; padding: 0; }
 .site-nav a {
-  display: block; padding: var(--s2) var(--s3); color: var(--ink); text-decoration: none;
+  display: block; padding: var(--s2) var(--s3); color: var(--ink); text-decoration: none; white-space: nowrap;
   font: 600 1.0625rem/1 var(--f-cond); letter-spacing: .08em; text-transform: uppercase;
 }
 .site-nav a:hover { background: var(--ink); color: var(--paper-light); }
+@media (min-width: 900px) and (max-width: 1023px) { .site-nav a { padding-inline: var(--s2); } } /* six menu items fit with room to spare */
 .nav-toggle { display: none; }
 .cart-button {
   display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3);
@@ -135,7 +136,7 @@ button, input, select { font: inherit; color: inherit; }
 .cart-button__count { min-width: 24px; height: 24px; display: inline-grid; place-items: center; background: var(--pink); color: var(--ink); border-radius: 12px; font-size: .9rem; padding: 0 6px; }
 .cart-button[data-empty="true"] .cart-button__count { background: var(--paper-light); }
 
-@media (max-width: 760px) {
+@media (max-width: 899px) { /* below this the menu (with "Merch" up to 6 items) no longer fits in one row */
   .site-header__inner { gap: var(--s3); }
   .site-header__logo { width: 116px; }
   .nav-toggle {
@@ -269,7 +270,7 @@ body.is-open .presale__after { display: block; }
 .tour { padding-top: var(--s6); }
 .dates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: var(--s8); }
 @media (min-width: 900px) {
-  .dates { grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(6, auto); position: relative; }
+  .dates { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: repeat(6, auto); position: relative; }
   .dates::after { content: ""; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 0; border-left: 2px solid var(--ink); opacity: .55; }
 }
 .date {
@@ -295,6 +296,9 @@ body.is-open .presale__after { display: block; }
   font: 700 .95rem/1 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
 }
 .date__tag--soldout { border-style: solid; border-color: var(--ink); color: var(--ink); text-decoration: line-through; }
+@media (min-width: 900px) and (max-width: 1159px) { /* two narrow columns: date above city, so the "Tickets" button stays inside */
+  .date { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "num when action" "num city action"; }
+}
 @media (max-width: 359px) { /* very small phones: keep the "Tickets" button inside the screen */
   .date { grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: var(--s3); }
   .date__num { width: 46px; height: 34px; font-size: 1.3rem; }
@@ -428,12 +432,45 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 .setlist { overflow-x: clip; } /* the taped corners never widen the page */
 @media (max-width: 640px) { .setlist__tape { width: 100px; } .setlist__tape--l { left: -10px; } .setlist__tape--r { right: -10px; } }
 .setlist__logo { display: block; width: min(220px, 60%); margin: 0 auto var(--s4); color: var(--ink); }
-.setlist__list { list-style: none; margin: 0; padding: 0; }
-.setlist__list li { display: grid; gap: 2px; padding: var(--s3) 0; border-bottom: 2px solid rgba(29, 19, 32, .16); }
+.setlist__list { list-style: none; margin: 0; padding: 0; counter-reset: song; }
+.setlist__list li {
+  counter-increment: song; display: grid; grid-template-columns: 2.4em 1fr; column-gap: var(--s3); row-gap: 2px; align-items: baseline;
+  padding: var(--s3) 0; border-bottom: 2px solid rgba(29, 19, 32, .16);
+}
+.setlist__list li::before {
+  content: counter(song, decimal-leading-zero); grid-row: 1 / 3; align-self: center;
+  font: italic 700 1.35rem/1 var(--f-cond); color: var(--purple);
+}
+.setlist__title, .setlist__meta { grid-column: 2; }
 .setlist__list li:last-child { border-bottom: 0; }
 .setlist__title { font: 400 clamp(1.45rem, 4.4vw, 2rem)/1.05 var(--f-brush); text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
 .setlist__list li:nth-child(3n + 2) .setlist__title { color: var(--purple); }
 .setlist__meta { font: 600 var(--t-sm)/1.3 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------------ merch (only while TOUR.merch.open is true) */
+.merch__board {
+  position: relative; display: grid; grid-template-areas: "title" "lead" "items" "btn" "note"; column-gap: var(--s6); align-items: center;
+  padding: var(--s8) clamp(20px, 5vw, 56px) var(--s7);
+  background: var(--paper-light) url("../img/paper.jpg"); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--purple);
+}
+/* phone: product stickers between the sentence and the button; from 900px they sit in their own column */
+@media (min-width: 900px) { .merch__board { grid-template-columns: 1.1fr .9fr; grid-template-areas: "title items" "lead items" "btn items" "note items"; } }
+.merch__tape { position: absolute; top: -26px; left: 50%; width: 170px; translate: -50% 0; rotate: -3deg; }
+.merch__text { display: contents; }
+.merch__board .section-title { grid-area: title; }
+.merch__board .section-lead { grid-area: lead; margin-bottom: var(--s5); }
+.merch__board .btn { grid-area: btn; justify-self: start; }
+.merch__note { grid-area: note; margin: var(--s4) 0 0; max-width: 46ch; font-size: var(--t-sm); color: var(--ink-soft); }
+.merch__items { grid-area: items; list-style: none; margin: 0 0 var(--s6); padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s3) var(--s4); }
+.merch__items li {
+  padding: .6em 1.1em .5em; background: url("../img/scrap-lavender.webp") center / 100% 100% no-repeat;
+  font: 400 clamp(1.5rem, 4.6vw, 2.2rem)/1 var(--f-brush); text-transform: uppercase; color: var(--ink);
+  filter: var(--shadow-cutout); rotate: -3deg;
+}
+.merch__items li:nth-child(2) { background-image: url("../img/scrap-purple.webp"); color: #fff; rotate: 2deg; }
+.merch__items li:nth-child(3) { background-image: url("../img/scrap-white.webp"); rotate: -1deg; }
+@media (min-width: 900px) { .merch__items { margin: 0; } }
+.merch__items li:nth-child(4) { background-image: url("../img/scrap-kraft.webp"); rotate: 3deg; font: 700 var(--t-md)/1 var(--f-cond); letter-spacing: .06em; }
 
 /* ------------------------------------------------------------------ story */
 .story__grid { display: grid; gap: var(--s7); align-items: center; }

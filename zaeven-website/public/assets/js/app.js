@@ -1,4 +1,4 @@
-import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline } from "./tour-data.js";
+import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, merchUrl } from "./tour-data.js";
 import { priceCart, describeVoucher } from "./pricing.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -701,6 +701,14 @@ function initGiveawayTeaser() {
   el.hidden = false;
 }
 
+// Merch: the menu item and the section appear only while the Shopify shop is open (TOUR.merch).
+function initMerch() {
+  const url = merchUrl();
+  if (!url) return;
+  $$("[data-merch-link]").forEach((a) => (a.href = url));
+  $$("[data-merch]").forEach((el) => (el.hidden = false));
+}
+
 // ------------------------------------------------------------------ start
 async function start() {
   $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
@@ -714,6 +722,7 @@ async function start() {
   initAlarm();
   initNewsletter();
   initGiveawayTeaser();
+  initMerch();
   applyOpenState();
   renderDates();
   renderShop();
