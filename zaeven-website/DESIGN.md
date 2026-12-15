@@ -79,7 +79,7 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 - **Warenkorb**: `<dialog>` als Seitenleiste mit Fokusfalle; Escape schließt ihn.
 - **Navigation**: Kopfzeile bleibt oben, mit Logo links und Warenkorb rechts. Auf dem Handy gibt es einen „Menü“-Knopf.
 - **Preisaktion** `.sale-sticker`: pinker Papierschnipsel, leicht schief, Text in ink und Versalien („Alle Preise bis … halbiert“). Im Hero und oben im Ticketshop. Preise zeigen den Aktionspreis zuerst und den normalen Preis kleiner und durchgestrichen dahinter (`.price-was`).
-- **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
+- **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in fester Reihenfolge: links die Nummer (01, 02 …) in Lila, daneben der Titel in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
 - **Footer**: dunkel, mit Publikum-Silhouette, gerissener Oberkante, Logos (ZAEVEN | Summer Records) und Rechtslinks.
 
 ## Bilder und Icons

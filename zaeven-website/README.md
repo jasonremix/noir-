@@ -170,7 +170,7 @@ Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. D
   - In Stripe steht bei Zahlungen zum Aktionspreis unter „Metadaten“ `sale` mit dem Prozentsatz.
   - Für eine spätere Aktion kann `start` dazukommen, z. B. `start: "2027-06-01T00:00:00+02:00"`. Ohne Aktion: `sale: null`.
 - **„Bald kommen neue Tickets dazu“:** Den Satz oben im Ticketshop steuert `ticketNews` in `tour-data.js`. Leer (`""`) blendet ihn aus.
-- **Setlist:** Die Songs stehen direkt in `public/index.html` im Abschnitt `SETLIST`, ein `<li>` pro Song. Dort änderst du Titel, Reihenfolge oder Artists.
+- **Setlist:** Die Songs stehen direkt in `public/index.html` im Abschnitt `SETLIST`, ein `<li>` pro Song, in der Reihenfolge des Abends. Die Nummern (01, 02 …) setzt die Seite selbst. Dort änderst du Titel, Reihenfolge oder Artists.
 - **Gutscheine:** Die Codes stehen in der Netlify-Variable `VOUCHERS`, nicht im Code. Das Repository ist öffentlich, sonst könnte sie jeder lesen. Der Wert ist eine Zeile, zum Beispiel:
 
   ```json
