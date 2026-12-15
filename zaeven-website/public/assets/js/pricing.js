@@ -1,5 +1,6 @@
-// Prices with a voucher (Gutschein). The cart in the browser and the server use this same code,
-// so the total in the cart is exactly what Stripe charges.
+// Prices with the price campaign (TOUR.sale) and a voucher (Gutschein). The cart in the browser and the
+// server use this same code, so the total in the cart is exactly what Stripe charges.
+// A voucher's percent comes off the campaign price, not the normal one.
 //
 // A voucher rule (from the server, see netlify/lib/vouchers.mjs):
 //   { code, percent, free, minQty, categories }
@@ -7,16 +8,18 @@
 //   free        extra tickets for free: the cheapest ticket type in the cart, for the same concert
 //   minQty      the voucher needs at least this many paid tickets it applies to
 //   categories  ticket types it applies to (null = all)
-import { categoryById } from "./tour-data.js";
+import { categoryById, priceAt, discounted } from "./tour-data.js";
 
 const appliesTo = (rule, categoryId) => !rule.categories || rule.categories.includes(categoryId);
 
 // items: [{ showId, categoryId, qty }] → lines with the price per ticket, the free tickets and the totals.
-// If the cart does not meet the voucher's conditions, `problem` says why and nothing is discounted.
-export function priceCart(items, rule = null) {
+// Per line: regular = normal price, price = price at time t (campaign), unit = what is charged (with voucher).
+// If the cart does not meet the voucher's conditions, `problem` says why and the voucher discounts nothing.
+export function priceCart(items, rule = null, t = Date.now()) {
   const plain = items.map((i) => {
-    const price = categoryById(i.categoryId).price;
-    return { ...i, price, unit: price };
+    const cat = categoryById(i.categoryId);
+    const price = priceAt(cat, t);
+    return { ...i, regular: cat.price, price, unit: price };
   });
   const sum = (lines) => lines.reduce((n, l) => n + l.unit * l.qty, 0);
   const subtotal = sum(plain);
@@ -31,7 +34,7 @@ export function priceCart(items, rule = null) {
   }
   if (eligibleQty < rule.minQty) return none(`Der Gutschein ${rule.code} gilt ab ${rule.minQty} Tickets.`);
 
-  const lines = plain.map((l) => (appliesTo(rule, l.categoryId) ? { ...l, unit: l.price - Math.round((l.price * rule.percent) / 100) } : l));
+  const lines = plain.map((l) => (appliesTo(rule, l.categoryId) ? { ...l, unit: discounted(l.price, rule.percent) } : l));
   let free = null;
   if (rule.free > 0) {
     const cheapest = eligible.reduce((a, b) => (b.price < a.price ? b : a));

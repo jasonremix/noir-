@@ -18,7 +18,7 @@
 //   { h: "Überschrift" }   { p: "Absatz" }   { list: ["Punkt", "Punkt"] }
 //   { cards: [{ title: "…", lines: ["…"] }] }   { button: { label: "…", href: "/#tickets" } }
 // Links, die mit "/" anfangen, werden automatisch zur vollen Adresse der Website.
-import { TOUR, formatDate, formatPrice } from "../../public/assets/js/tour-data.js";
+import { TOUR, formatDate, formatPrice, priceAt, saleAt, saleHeadline } from "../../public/assets/js/tour-data.js";
 
 // Freitag (0 = Sonntag … 5 = Freitag), 17 Uhr deutscher Zeit. Die Tour-Konzerte sind auch freitags.
 export const SCHEDULE = { weekday: 5, hour: 17, label: "jeden Freitag" };
@@ -57,7 +57,13 @@ const presaleLine = (c) =>
     ? "Der Vorverkauf läuft: Tickets gibt es im Ticketshop auf der Website."
     : `Der Vorverkauf startet am ${c.presaleText} im Ticketshop auf der Website.`;
 
-const prices = () => TOUR.categories.map((cat) => `${cat.name}: ${formatPrice(cat.price)}`).join(" · ");
+// "14,95 € statt 29,90 €" during the price campaign, otherwise "29,90 €"
+const priceText = (cat, t) => {
+  const p = priceAt(cat, t);
+  return p < cat.price ? `${formatPrice(p)} statt ${formatPrice(cat.price)}` : formatPrice(p);
+};
+const prices = (c) => TOUR.categories.map((cat) => `${cat.name}: ${priceText(cat, c.now)}`).join(" · ");
+const saleNote = (c) => (saleAt(c.now) ? [{ p: `${saleHeadline()}!` }] : []);
 
 export const ISSUES = [
   {
@@ -71,7 +77,8 @@ export const ISSUES = [
         { p: `Ab jetzt bekommst du ${SCHEDULE.label} eine E-Mail mit einer neuen Info zur ${TOUR_TITLE}, der ersten Tournee. Den Anfang macht der Überblick: ${total} Freitage, ${total} Städte.` },
         { list: TOUR.shows.map((s) => `${formatDate(s.date).short} · ${s.city}`) },
         { p: presaleLine(c) },
-        { p: `Preise: ${prices()}` },
+        { p: `Preise: ${prices(c)}` },
+        ...saleNote(c),
         { button: { label: "Zur Tour-Website", href: "/#tour" } },
       ],
     }),
@@ -107,12 +114,13 @@ export const ISSUES = [
   },
   {
     id: "stehplatz-oder-vip",
-    render: () => ({
+    render: (c) => ({
       subject: "Stehplatz oder VIP?",
-      preheader: TOUR.categories.map((x) => `${x.name} ${formatPrice(x.price)}`).join(" · "),
+      preheader: saleAt(c.now) ? saleHeadline() : TOUR.categories.map((x) => `${x.name} ${formatPrice(x.price)}`).join(" · "),
       blocks: [
         { h: "Zwei Ticketarten für jede Stadt" },
-        { cards: TOUR.categories.map((cat) => ({ title: `${cat.name} · ${formatPrice(cat.price)}`, lines: cat.note ? [cat.note] : [] })) },
+        { cards: TOUR.categories.map((cat) => ({ title: `${cat.name} · ${priceText(cat, c.now)}`, lines: cat.note ? [cat.note] : [] })) },
+        ...saleNote(c),
         { p: `Die Preise gelten für alle ${total} Konzerte.` },
         { button: { label: "Zum Ticketshop", href: "/#tickets" } },
       ],

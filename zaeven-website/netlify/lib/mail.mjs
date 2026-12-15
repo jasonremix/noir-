@@ -1,7 +1,7 @@
 // Ticket e-mail via Resend (https://resend.com). Without RESEND_API_KEY no mail is sent:
 // the buyer still sees the tickets on the thank-you page, and Stripe sends its own receipt.
 import QRCode from "qrcode";
-import { TOUR, showById, categoryById, formatDate, formatPrice } from "../../public/assets/js/tour-data.js";
+import { TOUR, showById, categoryById, formatDate, formatPrice, discounted } from "../../public/assets/js/tour-data.js";
 import { env, http, log } from "./deps.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -99,7 +99,7 @@ export async function sendTicketMail({ order, origin }) {
       attachments.push({ filename: `ZAEVEN-Ticket-${show.city.replace(/\W+/g, "-")}-${code}.png`, content: png.toString("base64") });
       const priceNote = order.giveaway
         ? giftText(order).note
-        : !order.voucher ? formatPrice(cat.price) : k >= item.qty - free ? `Freiticket (Gutschein ${order.voucher})` : `Gutschein ${order.voucher}`;
+        : !order.voucher ? formatPrice(order.sale ? discounted(cat.price, order.sale) : cat.price) : k >= item.qty - free ? `Freiticket (Gutschein ${order.voucher})` : `Gutschein ${order.voucher}`;
       rows.push({ code, show, cat, d, priceNote });
     }
   }

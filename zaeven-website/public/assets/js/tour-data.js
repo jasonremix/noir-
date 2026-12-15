@@ -2,7 +2,8 @@
 // Website und Kasse lesen beide diese Datei. Wenn du hier etwas änderst, gilt es überall.
 //
 //  presaleStart  Start des Vorverkaufs (deutsche Zeit). Vorher läuft der Countdown, die Kasse ist zu.
-//  categories    Ticketarten. price ist in Cent: 2990 = 29,90 €.
+//  categories    Ticketarten. price ist in Cent: 2990 = 29,90 €. Das ist der normale Preis.
+//  sale          Preisaktion: bis "until" kosten alle Tickets "percent" Prozent weniger. null = keine Aktion.
 //  shows         Die 12 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
 //  capacity      Wie viele Tickets pro Ticketart in dieser Stadt verkauft werden dürfen.
 //                null = noch nicht festgelegt -> in dieser Stadt wird NICHT verkauft ("Bald verfügbar").
@@ -51,6 +52,13 @@ export const TOUR = {
     goldenQty: 2,
   },
 
+  // Preisaktion: Die Kasse berechnet den Aktionspreis, die Website zeigt den normalen Preis durchgestrichen daneben.
+  // Nach "until" gilt automatisch wieder der normale Preis. Gutscheine gelten zusätzlich, auf den Aktionspreis.
+  sale: { percent: 50, until: "2027-01-31T23:59:59+01:00" },
+
+  // Hinweis im Ticketshop auf neue Tickets. "" = kein Hinweis.
+  ticketNews: "Bald kommen neue Tickets dazu.",
+
   categories: [
     { id: "stehplatz", name: "Stehplatz", price: 2990, note: "" },
     { id: "vip", name: "VIP", price: 4500, note: "Details zum VIP-Ticket folgen." },
@@ -84,6 +92,32 @@ export const TOUR = {
 
 export const showById = (id) => TOUR.shows.find((s) => s.id === id);
 export const categoryById = (id) => TOUR.categories.find((c) => c.id === id);
+
+// The price campaign running at time t (ms), or null.
+export function saleAt(t, sale = TOUR.sale) {
+  if (!sale || !(sale.percent > 0)) return null;
+  if (sale.start && t < Date.parse(sale.start)) return null;
+  return t <= Date.parse(sale.until) ? sale : null;
+}
+
+// cents minus percent, rounded to whole cents: discounted(2990, 50) = 1495
+export const discounted = (cents, percent) => cents - Math.round((cents * percent) / 100);
+
+// What one ticket of this category costs at time t (ms), in cents.
+export function priceAt(cat, t) {
+  const sale = saleAt(t);
+  return sale ? discounted(cat.price, sale.percent) : cat.price;
+}
+
+// "31.01.2027": the last day of the campaign, German time
+export function saleUntilText(sale = TOUR.sale) {
+  return new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date(sale.until));
+}
+
+// "Alle Preise bis 31.01.2027 halbiert"
+export function saleHeadline(sale = TOUR.sale) {
+  return `Alle Preise bis ${saleUntilText(sale)} ${sale.percent === 50 ? "halbiert" : `${sale.percent} % günstiger`}`;
+}
 
 export function formatPrice(cents) {
   return new Intl.NumberFormat("de-DE", { style: "currency", currency: TOUR.currency.toUpperCase() }).format(cents / 100);

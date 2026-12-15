@@ -41,6 +41,7 @@
         <ul>
           <li><a href="#tour">Tourdaten</a></li>
           <li><a href="#tickets">Tickets</a></li>
+          <li><a href="#setlist">Setlist</a></li>
           <li><a href="#alarm">Ticket-Alarm</a></li>
           <li><a href="#faq">FAQ</a></li>
         </ul>
@@ -121,6 +122,7 @@
           <div class="presale__after">
             <p class="presale__kicker">Der Vorverkauf läuft</p>
             <p class="presale__date">Stehplatz und VIP für alle Städte</p>
+            <p class="sale-sticker" data-hero-sale hidden></p>
             <div class="presale__actions">
               <a class="btn" href="#tickets">Tickets kaufen</a>
               <a class="btn btn--ghost" href="#tour">Tourdaten</a>
@@ -163,6 +165,12 @@
       <div class="section__inner">
         <h2 class="section-title section-title--light" id="shop-title"><span>Ticketshop</span></h2>
         <p class="section-lead section-lead--light" data-shop-lead>Der Vorverkauf startet am Freitag, 11.12.2026 um 16:00 Uhr. Preise und Städte kannst du dir jetzt schon ansehen.</p>
+
+        <div class="shop-sale" data-shop-sale role="note" hidden>
+          <p class="sale-sticker" data-shop-sale-title hidden></p>
+          <p class="shop-sale__prices" data-shop-sale-prices hidden></p>
+          <p class="shop-sale__news" data-ticket-news hidden></p>
+        </div>
 
         <p class="shop-notice" data-shop-notice role="note" hidden></p>
 
@@ -241,6 +249,35 @@
           <p>Zwölf Freitage, zwölf Städte: Berlin, München, Leipzig, Hamburg, Kiel, Gelsenkirchen, Magdeburg, Köln, Saarbrücken, Frankfurt am Main, Cottbus und Potsdam.</p>
           <p>Tickets gibt es hier im offiziellen Shop, ab Freitag, 11. Dezember 2026 um 16 Uhr.</p>
           <a class="btn btn--ghost" href="#tour">Alle Termine</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SETLIST -->
+    <section class="section setlist" id="setlist" aria-labelledby="setlist-title">
+      <div class="section__inner setlist__grid">
+        <div class="setlist__text">
+          <h2 class="section-title" id="setlist-title"><span>Setlist</span></h2>
+          <p class="section-lead">Diese Songs spielt ZAEVEN auf der Tour 2027.</p>
+          <a class="btn" href="#tickets">Tickets sichern</a>
+        </div>
+        <div class="setlist__sheet">
+          <img class="setlist__tape setlist__tape--l" src="/assets/img/tape-1.webp" alt="" width="420" height="120" loading="lazy">
+          <img class="setlist__tape setlist__tape--r" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
+          <svg class="setlist__logo" viewBox="0 0 12.4504 1" aria-hidden="true" focusable="false"><use href="#logo-path"/></svg>
+          <ul class="setlist__list">
+            <li><span class="setlist__title">Medicine</span> <span class="setlist__meta">Daughter · ZAEVEN Remix</span></li>
+            <li><span class="setlist__title">365</span> <span class="setlist__meta">Sampagne · ZAEVEN Slap House Remix</span></li>
+            <li><span class="setlist__title">Alle Risse heilen</span> <span class="setlist__meta">Olson · ZAEVEN Remix</span></li>
+            <li><span class="setlist__title">Magische Zeit</span> <span class="setlist__meta">ZAEVEN · Winter Hardstyle Remix</span></li>
+            <li><span class="setlist__title">Einmal um die Welt</span> <span class="setlist__meta">CRO · ZAEVEN Hardstyle Remix</span></li>
+            <li><span class="setlist__title">We Are Young</span> <span class="setlist__meta">fun. feat. Janelle Monáe · ZAEVEN Uptempo Festival Remix</span></li>
+            <li><span class="setlist__title">Geister</span> <span class="setlist__meta">ZAEVEN · Emotional Uptempo Remix</span></li>
+            <li><span class="setlist__title">Wolke 7</span> <span class="setlist__meta">Love Hardstyle / Hardtekk Remix</span></li>
+            <li><span class="setlist__title">Lass mich frei</span> <span class="setlist__meta">FEDX · Festival Uptempo Remix</span></li>
+            <li><span class="setlist__title">Eiszeit</span> <span class="setlist__meta">Depressive Fake-Drop Remix</span></li>
+            <li><span class="setlist__title">Weihnachtsmann &amp; Co. KG</span> <span class="setlist__meta">Festival Remix</span></li>
+          </ul>
         </div>
       </div>
     </section>

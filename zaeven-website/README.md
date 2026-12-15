@@ -163,6 +163,14 @@ Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. D
 - **Kunde findet sein Ticket nicht:** In Stripe die Zahlung suchen. Die Checkout-Session-ID (`cs_…`) ergibt den Link `https://<domain>/danke.html?session_id=cs_…`. Dort stehen die Tickets wieder.
 - **Verkauf anhalten:** `SHOP_PAUSED=1` setzen und neu deployen.
 - **Ausverkauft:** Das passiert automatisch. Ab 20 verbleibenden Tickets zeigt die Seite „Nur noch X Tickets“.
+- **Preisaktion:** In `tour-data.js` steht unter `sale`, um wie viel Prozent alle Tickets bis wann günstiger sind. Im Moment gilt `{ percent: 50, until: "2027-01-31T23:59:59+01:00" }`, also alle Preise bis 31.01.2027 halbiert.
+  - Die Kasse berechnet den Aktionspreis. Die Website zeigt ihn mit dem normalen Preis durchgestrichen daneben: im Shop, im Warenkorb, in den FAQ und mit einem pinken Hinweis oben auf der Seite. Auch die Ticket-Mail und der Newsletter zeigen ihn.
+  - Ab dem 01.02.2027 um 0:00 Uhr gilt von selbst wieder der normale Preis (`price` bei den Ticketarten). Du musst nichts ändern.
+  - Gutscheine gelten zusätzlich, ihr Rabatt geht vom Aktionspreis ab. 50 % mit Gutschein auf 14,95 € ergibt 7,47 €.
+  - In Stripe steht bei Zahlungen zum Aktionspreis unter „Metadaten“ `sale` mit dem Prozentsatz.
+  - Für eine spätere Aktion kann `start` dazukommen, z. B. `start: "2027-06-01T00:00:00+02:00"`. Ohne Aktion: `sale: null`.
+- **„Bald kommen neue Tickets dazu“:** Den Satz oben im Ticketshop steuert `ticketNews` in `tour-data.js`. Leer (`""`) blendet ihn aus.
+- **Setlist:** Die Songs stehen direkt in `public/index.html` im Abschnitt `SETLIST`, ein `<li>` pro Song. Dort änderst du Titel, Reihenfolge oder Artists.
 - **Gutscheine:** Die Codes stehen in der Netlify-Variable `VOUCHERS`, nicht im Code. Das Repository ist öffentlich, sonst könnte sie jeder lesen. Der Wert ist eine Zeile, zum Beispiel:
 
   ```json
@@ -243,7 +251,7 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 56 automatische Tests (Ticketshop, Newsletter, Gewinnspiel, E-Mail-Absender)
+npm test                 # 60 automatische Tests (Ticketshop, Preisaktion, Newsletter, Gewinnspiel, E-Mail-Absender)
 npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
 
 # Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:
