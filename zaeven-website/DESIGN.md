@@ -18,7 +18,7 @@ Die Werte stehen als CSS-Variablen in `public/assets/css/site.css`, Abschnitt `:
 | `--purple-deep` | `#4c1a59` | Hover und aktive Zustände |
 | `--purple-night` | `#22102a` | dunkle Flächen: Ticketshop, Footer |
 | `--lavender` | `#cfb0e2` | Text und Linien auf dunklen Flächen |
-| `--pink` | `#e0569e` | der einzige Akzent: Ransom-„U“, gewählte Ticketart, Hinweis „Nur noch X Tickets“ |
+| `--pink` | `#e0569e` | der einzige Akzent: Ransom-„U“, gewählte Ticketart, Hinweis „Nur noch X Tickets“, Preisaktion (pinker Papierschnipsel mit ink-Text, 4,9:1) |
 | `--gold-foil` / `--gold-ink` | Verlauf `#9c6c17` bis `#fff0b3` / `#3d2804` | nur das Goldene Ticket beim Heiligabend-Gewinnspiel (Ticket auf der Gewinnspiel-Seite, Hinweis auf der Startseite). Text darauf in gold-ink |
 | `--ok` / `--warn` / `--error` | `#2c7a4b` / `#9a5b00` / `#b3261e` | Statusmeldungen (Einlass, Formulare) |
 
@@ -38,7 +38,7 @@ Alle Schriften liegen selbst gehostet in `public/assets/fonts/` (SIL Open Font L
 
 | Rolle | Schrift | Einsatz |
 |---|---|---|
-| Pinsel (`--f-brush`) | Sedgwick Ave Display | „ZAEVEN“, „TOUR 2027“, Abschnittstitel, Klebeband-Label |
+| Pinsel (`--f-brush`) | Sedgwick Ave Display | „ZAEVEN“, „TOUR 2027“, Abschnittstitel, Klebeband-Label, Songtitel der Setlist |
 | Ransom-Buchstaben | Abril Fatface, Playfair Display 900, DM Serif Display | nur „ON TOUR“, jeder Buchstabe auf eigenem Papierschnipsel |
 | Überschriften/UI (`--f-cond`) | Barlow Condensed 500–700 | Navigation, Buttons, Daten, Städte, Preise, Labels (meist in Versalien) |
 | Fließtext (`--f-body`) | Barlow 400–600 | Texte, FAQ, Formular-Hinweise, Rechtstexte |
@@ -78,6 +78,8 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 - **Countdown**: vier Lila-Schnipsel (Tage, Std, Min, Sek) bis zum Vorverkaufsstart.
 - **Warenkorb**: `<dialog>` als Seitenleiste mit Fokusfalle; Escape schließt ihn.
 - **Navigation**: Kopfzeile bleibt oben, mit Logo links und Warenkorb rechts. Auf dem Handy gibt es einen „Menü“-Knopf.
+- **Preisaktion** `.sale-sticker`: pinker Papierschnipsel, leicht schief, Text in ink und Versalien („Alle Preise bis … halbiert“). Im Hero und oben im Ticketshop. Preise zeigen den Aktionspreis zuerst und den normalen Preis kleiner und durchgestrichen dahinter (`.price-was`).
+- **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
 - **Footer**: dunkel, mit Publikum-Silhouette, gerissener Oberkante, Logos (ZAEVEN | Summer Records) und Rechtslinks.
 
 ## Bilder und Icons

@@ -295,6 +295,11 @@ body.is-open .presale__after { display: block; }
   font: 700 .95rem/1 var(--f-cond); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
 }
 .date__tag--soldout { border-style: solid; border-color: var(--ink); color: var(--ink); text-decoration: line-through; }
+@media (max-width: 359px) { /* very small phones: keep the "Tickets" button inside the screen */
+  .date { grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: var(--s3); }
+  .date__num { width: 46px; height: 34px; font-size: 1.3rem; }
+  .date .date__city { font-size: 1.2rem; overflow-wrap: anywhere; }
+}
 @media (max-width: 559px) {
   .date__when { font-size: 1.125rem; }
   .date__city { font-size: 1.5rem; }
@@ -392,6 +397,43 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 .ticket-stub__cat { margin: 0; font: 700 1.1rem/1 var(--f-cond); letter-spacing: .1em; text-transform: uppercase; }
 .ticket-stub__price { margin: 0; font: 700 1.6rem/1 var(--f-cond); color: var(--purple); }
 .ticket-stub__qr { width: 100%; aspect-ratio: 1; margin-top: var(--s2); background: url("../img/qr-muster.svg") center / contain no-repeat; opacity: .9; }
+
+/* price campaign: new price first, the normal price struck through after it */
+.price-was { margin-left: .25em; font-weight: 500; font-size: .6em; color: var(--ink-soft); text-decoration-thickness: 2px; }
+.shop-total .price-was { color: var(--lavender); }
+.sale-sticker {
+  display: inline-block; margin: 0 0 var(--s5); padding: .6em 1.3em .55em;
+  background: url("../img/scrap-pink.webp") center / 100% 100% no-repeat; color: var(--ink);
+  font: 700 clamp(1.05rem, 3.8vw, 1.5rem)/1.1 var(--f-cond); letter-spacing: .06em; text-transform: uppercase;
+  transform: rotate(-2deg); filter: var(--shadow-cutout);
+}
+.shop-sale { display: grid; justify-items: start; gap: var(--s2); margin: var(--s5) 0 var(--s6); }
+.shop-sale .sale-sticker { margin: 0 0 var(--s2); }
+.shop-sale__prices { margin: 0; font: 600 var(--t-md)/1.25 var(--f-cond); letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+.shop-sale__prices span { display: block; }
+.shop-sale__news { margin: 0; font-weight: 500; color: var(--lavender); }
+.shop-sale__news::before { content: "✦"; margin-right: var(--s2); color: var(--pink); }
+
+/* ------------------------------------------------------------------ setlist */
+.setlist__grid { display: grid; gap: var(--s7); align-items: start; }
+@media (min-width: 900px) { .setlist__grid { grid-template-columns: .8fr 1.2fr; } .setlist__text { position: sticky; top: 120px; padding-top: var(--s7); } }
+.setlist__text .section-lead { margin-bottom: var(--s5); }
+.setlist__sheet {
+  position: relative; width: 100%; max-width: 600px; margin: var(--s4) auto 0; padding: var(--s7) clamp(20px, 5vw, 48px) var(--s5);
+  background: var(--paper-light) url("../img/paper.jpg"); box-shadow: var(--shadow-paper); transform: rotate(-1deg);
+}
+.setlist__tape { position: absolute; top: -18px; width: 130px; z-index: 1; }
+.setlist__tape--l { left: -22px; transform: rotate(-32deg); }
+.setlist__tape--r { right: -22px; transform: rotate(28deg); }
+.setlist { overflow-x: clip; } /* the taped corners never widen the page */
+@media (max-width: 640px) { .setlist__tape { width: 100px; } .setlist__tape--l { left: -10px; } .setlist__tape--r { right: -10px; } }
+.setlist__logo { display: block; width: min(220px, 60%); margin: 0 auto var(--s4); color: var(--ink); }
+.setlist__list { list-style: none; margin: 0; padding: 0; }
+.setlist__list li { display: grid; gap: 2px; padding: var(--s3) 0; border-bottom: 2px solid rgba(29, 19, 32, .16); }
+.setlist__list li:last-child { border-bottom: 0; }
+.setlist__title { font: 400 clamp(1.45rem, 4.4vw, 2rem)/1.05 var(--f-brush); text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
+.setlist__list li:nth-child(3n + 2) .setlist__title { color: var(--purple); }
+.setlist__meta { font: 600 var(--t-sm)/1.3 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
 
 /* ------------------------------------------------------------------ story */
 .story__grid { display: grid; gap: var(--s7); align-items: center; }

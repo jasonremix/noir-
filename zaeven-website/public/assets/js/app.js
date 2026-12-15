@@ -1,4 +1,4 @@
-import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase } from "./tour-data.js";
+import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline } from "./tour-data.js";
 import { priceCart, describeVoucher } from "./pricing.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -19,6 +19,19 @@ const state = {
 };
 const now = () => Date.now() + state.clockOffset;
 const isOpen = () => state.forceOpen || now() >= state.presaleStart;
+
+// "14,95 € statt 29,90 €" (old price struck through) during the price campaign, otherwise "29,90 €"
+function priceHtml(regular, current) {
+  if (current >= regular) return formatPrice(current);
+  return `${formatPrice(current)} <s class="price-was"><span class="sr-only">statt </span>${formatPrice(regular)}</s>`;
+}
+// "Stehplatz 14,95 € statt 29,90 €, VIP 22,50 € statt 45,00 €"
+function priceListText() {
+  return TOUR.categories.map((c) => {
+    const p = priceAt(c, now());
+    return `${c.name} ${formatPrice(p)}${p < c.price ? ` statt ${formatPrice(c.price)}` : ""}`;
+  }).join(", ");
+}
 
 async function loadAvailability() {
   try {
@@ -194,7 +207,7 @@ function renderShop() {
       <input type="radio" name="category" value="${c.id}">
       <span class="ticket-type__card">
         <span class="ticket-type__name">${c.name}</span>
-        <span class="ticket-type__price">${formatPrice(c.price)}</span>
+        <span class="ticket-type__price">${priceHtml(c.price, priceAt(c, now()))}</span>
         ${c.note ? `<span class="ticket-type__note">${c.note}</span>` : ""}
         <span class="ticket-type__avail${st.status === "low" ? " ticket-type__avail--low" : ""}">${availText(st)}</span>
       </span>`;
@@ -228,7 +241,7 @@ function renderShopState() {
   $('[data-step="-1"]').disabled = shop.qty <= 1;
   $('[data-step="1"]').disabled = shop.qty >= max;
 
-  $("[data-line-total]").textContent = formatPrice(cat.price * shop.qty);
+  $("[data-line-total]").innerHTML = priceHtml(cat.price * shop.qty, priceAt(cat, now()) * shop.qty);
   $("[data-qty-meta]").textContent = room < TOUR.maxPerOrder ? `Im Warenkorb: ${cartTotalQty()} von max. ${TOUR.maxPerOrder} Tickets` : `Max. ${TOUR.maxPerOrder} Tickets pro Bestellung`;
 
   const btn = $("[data-add-to-cart]");
@@ -249,7 +262,7 @@ function renderShopState() {
   $("[data-preview-city]").textContent = show.city;
   $("[data-preview-date]").textContent = `${d.weekday} · ${d.short}`;
   $("[data-preview-cat]").textContent = cat.name;
-  $("[data-preview-price]").textContent = formatPrice(cat.price);
+  $("[data-preview-price]").textContent = formatPrice(priceAt(cat, now()));
 }
 
 function initShopForm() {
@@ -278,6 +291,31 @@ function initShopForm() {
   if (notice && TOUR.shopNotice) {
     notice.textContent = TOUR.shopNotice;
     notice.hidden = false;
+  }
+  initSaleNotes();
+}
+
+// Price campaign and "new tickets coming": a sticker in the hero and one at the top of the ticket shop.
+function initSaleNotes() {
+  const sale = saleAt(now());
+  const box = $("[data-shop-sale]");
+  if (box) {
+    if (sale) {
+      $("[data-shop-sale-title]", box).textContent = saleHeadline();
+      // one line per ticket type: "Stehplatz 14,95 € statt 29,90 €"
+      $("[data-shop-sale-prices]", box).replaceChildren(...priceListText().split(", ").map((t) => Object.assign(document.createElement("span"), { textContent: t })));
+    }
+    $("[data-shop-sale-title]", box).hidden = !sale;
+    $("[data-shop-sale-prices]", box).hidden = !sale;
+    const news = $("[data-ticket-news]", box);
+    news.textContent = TOUR.ticketNews || "";
+    news.hidden = !TOUR.ticketNews;
+    box.hidden = !sale && !TOUR.ticketNews;
+  }
+  const hero = $("[data-hero-sale]");
+  if (hero && sale) {
+    hero.textContent = saleHeadline();
+    hero.hidden = false;
   }
 }
 
@@ -332,21 +370,21 @@ function renderCart() {
   $("[data-cart-empty]").hidden = items.length > 0;
   $("[data-checkout]").disabled = items.length === 0;
   const rule = getVoucher();
-  const priced = priceCart(items.map((i) => ({ showId: i.showId, categoryId: i.catId, qty: i.qty })), rule);
+  const priced = priceCart(items.map((i) => ({ showId: i.showId, categoryId: i.catId, qty: i.qty })), rule, now());
   items.forEach((item, idx) => {
     const show = showById(item.showId);
     const cat = categoryById(item.catId);
     const d = formatDate(show.date);
     const line = priced.lines[idx];
-    const price = line.unit < line.price
-      ? `<s>${formatPrice(line.price * item.qty)}</s> ${formatPrice(line.unit * item.qty)}`
+    const price = line.unit < line.regular
+      ? `<s><span class="sr-only">Normalpreis </span>${formatPrice(line.regular * item.qty)}</s> <span class="sr-only">jetzt </span>${formatPrice(line.unit * item.qty)}`
       : formatPrice(line.unit * item.qty);
     const li = document.createElement("li");
     li.className = "cart-item";
     li.innerHTML = `
       <p class="cart-item__title">${show.city} · ${cat.name}</p>
       <p class="cart-item__price">${price}</p>
-      <p class="cart-item__meta">ZAEVEN Tour 2027 · ${d.weekday} ${d.short} · ${formatPrice(line.unit)} pro Ticket</p>
+      <p class="cart-item__meta">ZAEVEN Tour 2027 · ${d.weekday} ${d.short} · ${formatPrice(line.unit)} pro Ticket${line.price < line.regular ? " · Aktionspreis" : ""}</p>
       <div class="cart-item__row">
         <div class="stepper">
           <button class="stepper__btn" type="button" data-d="-1" aria-label="Ein Ticket weniger: ${show.city} ${cat.name}">−</button>
@@ -630,7 +668,8 @@ function injectEventData() {
     performer: { "@type": "MusicGroup", name: "ZAEVEN" },
     organizer: { "@type": "Organization", name: TOUR.label, url: origin },
     offers: TOUR.categories.map((c) => ({
-      "@type": "Offer", name: c.name, price: (c.price / 100).toFixed(2), priceCurrency: TOUR.currency.toUpperCase(),
+      "@type": "Offer", name: c.name, price: (priceAt(c, now()) / 100).toFixed(2), priceCurrency: TOUR.currency.toUpperCase(),
+      ...(saleAt(now()) ? { priceValidUntil: TOUR.sale.until.slice(0, 10) } : {}),
       url: `${origin}/#tickets`, validFrom: TOUR.presaleStart,
       availability: isOpen() ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
     })),
@@ -644,7 +683,10 @@ function injectEventData() {
 function initFaqPrices() {
   const el = $("[data-faq-prices]");
   if (!el) return;
-  el.textContent = `${TOUR.categories.map((c) => `${c.name} ${formatPrice(c.price)}`).join(", ")}. Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.`;
+  const sale = saleAt(now());
+  el.textContent = sale
+    ? `${saleHeadline()}: ${priceListText()}. Danach gelten wieder die normalen Preise. Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.`
+    : `${priceListText()}. Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.`;
 }
 
 // Hint at the Christmas Eve giveaway in the hero, from the start of the sign-up until the draw.

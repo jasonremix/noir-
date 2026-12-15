@@ -1,6 +1,6 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { TOUR } from "../public/assets/js/tour-data.js";
+import { TOUR, priceAt, saleAt, saleHeadline } from "../public/assets/js/tour-data.js";
 import { setDeps, ShopError, storeName } from "../netlify/lib/deps.mjs";
 import * as shop from "../netlify/lib/shop.mjs";
 import { berlinTime } from "../netlify/lib/vouchers.mjs";
@@ -13,6 +13,9 @@ import voucherFn from "../netlify/functions/voucher.mjs";
 import { memoryStore, fakeStripe } from "../tools/fakes.mjs";
 
 const OPEN = Date.parse(TOUR.presaleStart);
+// The price campaign from the tour data. Most tests switch it off and check the normal prices;
+// the "price campaign" tests at the end switch it back on.
+const SALE = TOUR.sale;
 let clock, store, stripe, mails, envVars;
 
 function setCapacity(showId, catId, n) {
@@ -21,6 +24,7 @@ function setCapacity(showId, catId, n) {
 
 beforeEach(() => {
   for (const s of TOUR.shows) s.capacity = { stehplatz: null, vip: null };
+  TOUR.sale = null;
   clock = OPEN + 60_000;
   store = memoryStore();
   stripe = fakeStripe();
@@ -440,4 +444,86 @@ test("HTTP: /api/voucher describes a code without its limit; checkout passes the
   }));
   assert.equal(res.status, 200);
   assert.equal(stripe.calls.at(-1).params.line_items[0].price_data.unit_amount, 2250);
+});
+
+// ------------------------------------------------------------------ price campaign (Preisaktion)
+const SALE_END = Date.parse("2027-01-31T23:59:59+01:00");
+const stehplatz = () => TOUR.categories.find((c) => c.id === "stehplatz");
+const vip = () => TOUR.categories.find((c) => c.id === "vip");
+
+test("price campaign: all prices are halved until 31.01.2027 23:59 German time, then normal again", () => {
+  assert.deepEqual(SALE, { percent: 50, until: "2027-01-31T23:59:59+01:00" });
+  TOUR.sale = SALE;
+  assert.equal(priceAt(stehplatz(), OPEN), 1495);
+  assert.equal(priceAt(vip(), OPEN), 2250);
+  assert.equal(priceAt(stehplatz(), SALE_END), 1495, "the whole 31st still counts");
+  assert.equal(priceAt(stehplatz(), SALE_END + 1000), 2990);
+  assert.equal(priceAt(vip(), SALE_END + 1000), 4500);
+  assert.equal(saleAt(SALE_END + 1000), null);
+  assert.equal(saleHeadline(), "Alle Preise bis 31.01.2027 halbiert");
+  assert.equal(saleAt(OPEN, { percent: 50, start: "2027-01-01T00:00:00+01:00", until: SALE.until }), null, "a campaign with a start waits for it");
+  TOUR.sale = null;
+  assert.equal(priceAt(stehplatz(), OPEN), 2990);
+});
+
+test("price campaign: the checkout charges half price and the ticket mail shows the price that was paid", async () => {
+  TOUR.sale = SALE;
+  setCapacity("berlin", "stehplatz", 5);
+  setCapacity("berlin", "vip", 5);
+  clock = SALE_END - 60_000;
+  await buy([
+    { showId: "berlin", categoryId: "stehplatz", qty: 2 },
+    { showId: "berlin", categoryId: "vip", qty: 1 },
+  ]);
+  const { params } = stripe.calls[0];
+  assert.deepEqual(params.line_items.map((l) => l.price_data.unit_amount), [1495, 2250]);
+  assert.match(params.line_items[0].price_data.product_data.name, /Berlin · Stehplatz · Aktionspreis \(−50 %\)$/);
+  assert.equal(params.metadata.sale, "50");
+
+  clock = SALE_END + 60_000; // paid a little after the end: the price of the checkout stays
+  const id = [...stripe.sessions.keys()][0];
+  const order = await shop.fulfill(stripe.pay(id));
+  assert.equal(order.amountTotal, 2 * 1495 + 2250);
+  assert.equal(order.sale, 50);
+  assert.match(mails[0].body.html, /Stehplatz · 14,95\s€</);
+  assert.match(mails[0].body.html, /VIP · 22,50\s€</);
+  assert.doesNotMatch(mails[0].body.html, /29,90|45,00/);
+});
+
+test("price campaign: after 31.01.2027 the checkout charges the normal price again", async () => {
+  TOUR.sale = SALE;
+  setCapacity("berlin", "stehplatz", 5);
+  clock = SALE_END + 1000;
+  await buy([{ showId: "berlin", categoryId: "stehplatz", qty: 1 }]);
+  const { params } = stripe.calls[0];
+  assert.equal(params.line_items[0].price_data.unit_amount, 2990);
+  assert.doesNotMatch(params.line_items[0].price_data.product_data.name, /Aktion/);
+  assert.equal("sale" in params.metadata, false);
+  const order = await shop.fulfill(stripe.pay([...stripe.sessions.keys()][0]));
+  assert.equal("sale" in order, false);
+  assert.match(mails[0].body.html, /Stehplatz · 29,90\s€</);
+});
+
+test("price campaign: a voucher comes off the campaign price, the free ticket stays", async () => {
+  TOUR.sale = SALE;
+  const rule = { code: "ZAEVEN27", percent: 50, free: 1, minQty: 1, categories: null };
+  const p = priceCart([
+    { showId: "koeln", categoryId: "vip", qty: 2 },
+    { showId: "kiel", categoryId: "stehplatz", qty: 1 },
+  ], rule, VALID);
+  assert.deepEqual(p.lines.map((l) => [l.regular, l.price, l.unit]), [[4500, 2250, 1125], [2990, 1495, 747]]);
+  assert.equal(p.subtotal, 2 * 2250 + 1495);
+  assert.equal(p.total, 2 * 1125 + 747);
+  assert.equal(p.discount, p.subtotal - p.total, "the voucher line shows only what the voucher takes off");
+  assert.deepEqual(p.free, { showId: "kiel", categoryId: "stehplatz", qty: 1 });
+
+  envVars.VOUCHERS = JSON.stringify({ ZAEVEN27 });
+  setCapacity("berlin", "stehplatz", 50);
+  clock = VALID;
+  await buyWith([{ showId: "berlin", categoryId: "stehplatz", qty: 1 }], "ZAEVEN27");
+  const { params } = stripe.calls[0];
+  assert.equal(params.line_items[0].price_data.unit_amount, 747);
+  assert.match(params.line_items[0].price_data.product_data.name, /Stehplatz · Aktionspreis \(−50 %\) · Gutschein ZAEVEN27 \(−50 %\)$/);
+  assert.equal(params.metadata.sale, "50");
+  assert.equal(params.metadata.free, "berlin:stehplatz:1");
 });
