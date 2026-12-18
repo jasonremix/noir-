@@ -172,7 +172,7 @@ function resendHeaders(idempotencyKey) {
 const payload = (m) => ({
   from: m.from || newsletterSender(),
   to: [m.to],
-  reply_to: replyTo(),
+  reply_to: m.replyTo || replyTo(),
   subject: m.subject,
   html: m.html,
   text: m.text,

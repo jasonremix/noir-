@@ -177,7 +177,8 @@ Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. D
   - Bezahlt wird Merch im Shopify-Shop, getrennt von den Tickets. Impressum, Datenschutz, AGB und Widerrufsbelehrung für den Merch richtest du in Shopify ein (Einstellungen → Richtlinien).
 - **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records mit Anfrageformular. Es wird nichts bezahlt.
   - Pakete, Preise und Leistungen stehen direkt in `public/music-production.html`. `tests/production.test.mjs` prüft sie gegen die Liste dort, also beides zusammen ändern.
-  - Anfragen landen in Netlify unter **Forms** im Formular „musikproduktion“. Damit du sie auch per E-Mail bekommst, richte dort eine E-Mail-Benachrichtigung für dieses Formular ein.
+  - Jede Anfrage kommt sofort per E-Mail (Resend, Absender `MAIL_FROM`) an die Adresse in der Netlify-Variable `ANFRAGE_AN`. Ohne sie geht sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. Mit „Antworten“ schreibst du direkt der Person, die angefragt hat. Das erledigt `netlify/functions/submission-created.mjs`, das Netlify bei jeder Formular-Einsendung selbst startet; Ticket-Alarm-Anmeldungen werden dabei nicht gemailt.
+  - Zusätzlich liegt jede Anfrage in Netlify unter **Forms** im Formular „musikproduktion“. Eine Netlify-E-Mail-Benachrichtigung brauchst du nicht.
   - Angebot und Vertrag schickst du selbst per E-Mail (oder per Post, wenn das gewählt wurde; die Versandkosten nennst du im Angebot). Bei „unter 18“ stehen Name und E-Mail der gesetzlichen Vertreter in der Anfrage: Sie müssen zustimmen und mit unterschreiben.
   - Anfragen ohne Vertrag spätestens 6 Monate nach der letzten Nachricht in Netlify löschen. So steht es in der Datenschutzerklärung (Abschnitt 9).
 - **Gutscheine:** Die Codes stehen in der Netlify-Variable `VOUCHERS`, nicht im Code. Das Repository ist öffentlich, sonst könnte sie jeder lesen. Der Wert ist eine Zeile, zum Beispiel:
@@ -260,7 +261,7 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 67 automatische Tests (Ticketshop, Preisaktion, Merch-Link, Music Production, Newsletter, Gewinnspiel, E-Mail-Absender)
+npm test                 # 69 automatische Tests (Ticketshop, Preisaktion, Merch-Link, Music Production, Newsletter, Gewinnspiel, E-Mail-Absender)
 npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
 
 # Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:
