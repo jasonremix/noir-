@@ -64,3 +64,60 @@ test("music production: linked from the homepage menu, Summer Records logo, priv
   assert.match(read("datenschutz.html"), /<h2 id="produktion">/);
   assert.match(page, /href="\/datenschutz\.html#produktion"/);
 });
+
+// ---- inquiry mail via Resend (netlify/functions/submission-created.mjs)
+import { setDeps } from "../netlify/lib/deps.mjs";
+import { handler as submissionCreated } from "../netlify/functions/submission-created.mjs";
+
+const SUBMISSION = {
+  id: "sub1",
+  form_name: "musikproduktion",
+  data: {
+    "form-name": "musikproduktion", kuenstlername: "MC <Test>", vorname: "Mia", nachname: "Muster", email: "mia@example.com",
+    paket: "04 Full Song Production · 399 €", projekt: "Hardstyle-Song\n<b>Demo</b> folgt", vertrag: "Digital",
+    alter: "unter 18", vertreter_name: "Eva Muster", vertreter_email: "eva@example.com", bedingungen: "ja", datenschutz: "ja",
+  },
+};
+function captureMails(env) {
+  const sent = [];
+  setDeps({
+    env: { RESEND_API_KEY: "re_test", MAIL_FROM: "ZAEVEN Tickets <tickets@zaeven.eu>", NEWSLETTER_FROM: "", MAIL_REPLY_TO: "", ANFRAGE_AN: "", ...env },
+    fetch: async (url, init) => { sent.push({ url, headers: init.headers, body: JSON.parse(init.body) }); return new Response("{}", { status: 200 }); },
+    log: () => {},
+  });
+  return sent;
+}
+const submit = (payload) => submissionCreated({ body: JSON.stringify({ payload }) });
+
+test("inquiry mail: every inquiry goes to ANFRAGE_AN via Resend, a reply goes to the person asking", async () => {
+  const sent = captureMails({ ANFRAGE_AN: "Studio <studio@zaeven.eu>", MAIL_REPLY_TO: "info@zaeven.eu" });
+  assert.equal((await submit(SUBMISSION)).statusCode, 200);
+  assert.equal(sent.length, 1);
+  const { url, headers, body: m } = sent[0];
+  assert.equal(url, "https://api.resend.com/emails");
+  assert.equal(headers["idempotency-key"], "anfrage-sub1", "a repeated event does not send the mail twice");
+  assert.deepEqual(m.to, ["Studio <studio@zaeven.eu>"]);
+  assert.equal(m.from, "ZAEVEN Tickets <tickets@zaeven.eu>");
+  assert.equal(m.reply_to, "mia@example.com");
+  assert.equal(m.subject, "Neue Anfrage: 04 Full Song Production · 399 € – MC <Test> (Mia Muster) – unter 18");
+  assert.match(m.html, /MC &lt;Test&gt;/);
+  assert.doesNotMatch(m.html, /<b>Demo/, "form input is escaped");
+  for (const v of ["Paket: 04 Full Song Production", "Vertragsabschluss: Digital", "Gesetzliche Vertreter: Eva Muster", "E-Mail der Vertreter: eva@example.com", "Musikprojekt: Hardstyle-Song", "Unter 18:"]) {
+    assert.ok(m.text.includes(v), `text contains "${v}"`);
+  }
+});
+
+test("inquiry mail: other forms are ignored; fallback recipients; no key = no mail, no error", async () => {
+  let sent = captureMails({ MAIL_REPLY_TO: "Support <support@zaeven.eu>" });
+  await submit({ id: "a1", form_name: "ticket-alarm", data: { email: "fan@example.com" } });
+  assert.equal(sent.length, 0, "Ticket-Alarm sign-ups are not mailed");
+  await submit(SUBMISSION);
+  assert.deepEqual(sent[0].body.to, ["Support <support@zaeven.eu>"]);
+  sent = captureMails({});
+  await submit(SUBMISSION);
+  assert.deepEqual(sent[0].body.to, ["info@zaeven.eu"]);
+  sent = captureMails({ RESEND_API_KEY: "" });
+  assert.equal((await submit(SUBMISSION)).statusCode, 200);
+  assert.equal((await submissionCreated({ body: "kein json" })).statusCode, 200);
+  assert.equal(sent.length, 0);
+});
