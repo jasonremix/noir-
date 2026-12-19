@@ -4,6 +4,7 @@
 //         checkout.session.async_payment_failed, checkout.session.expired, charge.refunded,
 //         charge.dispute.created
 import { fulfill, releaseSession, handleRefund, handleDispute } from "../lib/shop.mjs";
+import { fulfillProduction } from "../lib/production.mjs";
 import { env, stripe, log } from "../lib/deps.mjs";
 import { json } from "../lib/http.mjs";
 
@@ -23,6 +24,11 @@ export default async (req) => {
 
   try {
     const obj = event.data.object;
+    // Music Production bookings (production.mjs): no tickets, no seats to hold or release.
+    if (event.type.startsWith("checkout.session.") && obj?.metadata?.kind === "produktion") {
+      if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") await fulfillProduction(obj);
+      return json({ received: true });
+    }
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded":

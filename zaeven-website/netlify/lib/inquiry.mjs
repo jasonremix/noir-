@@ -7,7 +7,7 @@ import { cleanAddress, sendMail } from "./mail.mjs";
 
 export const INQUIRY_FORM = "musikproduktion";
 
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // Where inquiries go: ANFRAGE_AN, else MAIL_REPLY_TO (the inbox for replies to ticket mails), else info@zaeven.eu.
 export const inquiryRecipient = () => cleanAddress(env("ANFRAGE_AN")) || cleanAddress(env("MAIL_REPLY_TO")) || "info@zaeven.eu";

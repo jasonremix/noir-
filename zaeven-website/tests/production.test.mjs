@@ -17,7 +17,9 @@ const PACKAGES = [
 const read = (file) => readFileSync(new URL(`../public/${file}`, import.meta.url), "utf8");
 const text = (html) => html.replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&nbsp;|\u00a0/g, " ").replace(/\s+/g, " ").trim();
 const page = read("music-production.html");
-const tagOf = (name) => page.match(new RegExp(`<(?:input|select|textarea)[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
+const inquiry = page.slice(page.indexOf('name="musikproduktion"'));
+const booking = page.slice(page.indexOf("data-book-form"), page.indexOf('name="musikproduktion"'));
+const tagOf = (name, html = inquiry) => html.match(new RegExp(`<(?:input|select|textarea)[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
 
 test("music production: seven packages with the agreed prices and services", () => {
   const cards = page.split('<li class="package').slice(1).map((chunk) => chunk.split("</ol>")[0]);
@@ -41,7 +43,7 @@ test("music production: the form offers the same seven packages, and no other pr
   for (const amount of amounts) assert.ok(prices.has(amount), `unexpected price on the page: ${amount} (no invented shipping costs)`);
 });
 
-test("music production: inquiry form goes to Netlify Forms with all required fields, no payment", () => {
+test("music production: inquiry form goes to Netlify Forms with all required fields, no payment in it", () => {
   assert.match(page, /<form[^>]*name="musikproduktion"[^>]*method="POST"[^>]*action="\/anfrage-danke\.html"[^>]*data-netlify="true"[^>]*netlify-honeypot="website"/);
   assert.match(page, /<input type="hidden" name="form-name" value="musikproduktion">/);
   assert.ok(existsSync(new URL("../public/anfrage-danke.html", import.meta.url)), "thank-you page exists");
@@ -50,10 +52,10 @@ test("music production: inquiry form goes to Netlify Forms with all required fie
   }
   assert.ok(tagOf("kuenstlername"), "artist name field");
   assert.ok(tagOf("vertreter_name") && tagOf("vertreter_email"), "fields for the legal guardians");
-  const contract = [...page.matchAll(/name="vertrag" value="([^"]+)"/g)].map((m) => m[1]);
+  const contract = [...inquiry.matchAll(/name="vertrag" value="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(contract, ["Digital", "Per Post (Zusatzleistung)", "Per Post mit Rückversand des unterschriebenen Originals (Zusatzleistung)"]);
   assert.match(text(page), /noch keine verbindliche Buchung/);
-  assert.doesNotMatch(page, /checkout|stripe/i, "no payment on this page");
+  assert.doesNotMatch(inquiry.split("</form>")[0], /checkout|stripe/i, "the inquiry itself costs nothing");
 });
 
 test("music production: linked from the homepage menu, Summer Records logo, privacy section", () => {
@@ -120,4 +122,112 @@ test("inquiry mail: other forms are ignored; fallback recipients; no key = no ma
   assert.equal((await submit(SUBMISSION)).statusCode, 200);
   assert.equal((await submissionCreated({ body: "kein json" })).statusCode, 200);
   assert.equal(sent.length, 0);
+});
+
+// ---- booking via Stripe (netlify/functions/produktion-checkout.mjs, production.mjs, stripe-webhook.mjs)
+import { PACKAGES as SERVER, CONTRACT_OPTIONS, WIDERRUF, WIDERRUF_FORM, packageLabel } from "../netlify/lib/production.mjs";
+import produktionCheckout from "../netlify/functions/produktion-checkout.mjs";
+import webhook from "../netlify/functions/stripe-webhook.mjs";
+import { memoryStore, fakeStripe } from "../tools/fakes.mjs";
+import { TOUR } from "../public/assets/js/tour-data.js";
+
+test("booking form: same packages and prices as the server, required consents, AGB with Widerrufsbelehrung", () => {
+  assert.deepEqual(SERVER.map(packageLabel), PACKAGES.map(([num, name, price]) => `${num} ${name} · ${price}`), "server prices = page prices");
+  const options = [...booking.matchAll(/<option value="(\d\d)">(.*?)<\/option>/g)].map((m) => [m[1], text(m[2])]);
+  assert.deepEqual(options, SERVER.map((p) => [p.id, packageLabel(p)]));
+  for (const name of ["paket", "vorname", "nachname", "email", "projekt", "vertrag", "volljaehrig", "agb", "datenschutz"]) {
+    assert.match(tagOf(name, booking), /\srequired[\s>]/, `${name} is required for a booking`);
+  }
+  assert.doesNotMatch(tagOf("start", booking), /required/, "starting early is voluntary");
+  assert.match(tagOf("projekt", booking), /maxlength="500"/, "fits into Stripe metadata");
+  assert.deepEqual([...booking.matchAll(/name="vertrag" value="([^"]+)"/g)].map((m) => m[1]), CONTRACT_OPTIONS);
+  assert.equal((page.match(/href="#buchen" data-pick="\d\d">Jetzt buchen</g) || []).length, 7, "every card can be booked");
+  assert.match(booking, /href="\/agb-produktion\.html#widerruf"/);
+  const agb = text(read("agb-produktion.html"));
+  for (const line of [...WIDERRUF, ...WIDERRUF_FORM.slice(1)]) assert.ok(agb.includes(line), `AGB page shows: ${line.slice(0, 60)}`);
+  assert.ok(existsSync(new URL("../public/buchung-danke.html", import.meta.url)), "page after payment exists");
+});
+
+let stripe, mails, store;
+function bookingDeps({ resendStatus = 200 } = {}) {
+  stripe = fakeStripe();
+  store = memoryStore();
+  mails = [];
+  setDeps({
+    store, stripe, log: () => {}, now: () => Date.parse("2026-12-19T12:00:00Z"),
+    env: { RESEND_API_KEY: "re_test", MAIL_FROM: "ZAEVEN Tickets <tickets@zaeven.eu>", NEWSLETTER_FROM: "", MAIL_REPLY_TO: "", ANFRAGE_AN: "label@example.com", STRIPE_WEBHOOK_SECRET: "whsec_test" },
+    fetch: async (url, init) => { mails.push({ headers: init.headers, body: JSON.parse(init.body) }); return new Response("{}", { status: resendStatus }); },
+  });
+}
+const BOOKING = {
+  paket: "04", kuenstlername: "MC Mia", vorname: "Mia", nachname: "Muster", email: "mia@example.com",
+  projekt: "Hardstyle-Song mit Hook, Demo folgt per Link", vertrag: "Digital", volljaehrig: true, agb: true, start: true, datenschutz: true,
+  price: 1, unit_amount: 1,
+};
+const book = (body) => produktionCheckout(new Request("https://zaeven.example/api/produktion-checkout", { method: "POST", body: JSON.stringify(body) }));
+const hook = (type, obj) => {
+  const e = stripe.signedEvent(type, obj, "whsec_test");
+  return webhook(new Request("https://x/api/stripe-webhook", { method: "POST", headers: { "stripe-signature": e.header }, body: e.payload }));
+};
+
+test("booking checkout: the price comes from the server, 18+ and consents are required", async () => {
+  bookingDeps();
+  const res = await book(BOOKING);
+  assert.equal(res.status, 200);
+  assert.ok((await res.json()).url);
+  const { params } = stripe.calls[0];
+  assert.equal(params.line_items.length, 1);
+  assert.equal(params.line_items[0].quantity, 1);
+  assert.equal(params.line_items[0].price_data.unit_amount, 39900, "399 € from the server, not from the browser");
+  assert.equal(params.customer_email, "mia@example.com");
+  assert.equal(params.metadata.kind, "produktion");
+  assert.equal(params.metadata.paket, "04 Full Song Production · 399 €");
+  assert.equal(params.metadata.start, "sofort");
+  assert.equal(params.success_url, "https://zaeven.example/buchung-danke.html");
+  assert.match(params.cancel_url, /music-production\.html\?abgebrochen=1#buchen$/);
+  assert.deepEqual(params.excluded_payment_method_types, TOUR.pausedPaymentMethods?.length ? [...TOUR.pausedPaymentMethods] : undefined);
+  assert.ok(!("discounts" in params) && !("allow_promotion_codes" in params), "no vouchers for packages");
+  for (const v of Object.values(params.metadata)) assert.ok(String(v).length <= 500, "Stripe metadata limit");
+
+  for (const [change, code] of [[{ volljaehrig: false }, "adult"], [{ paket: "99" }, "invalid"], [{ agb: false }, "consent"], [{ datenschutz: undefined }, "consent"], [{ projekt: "kurz" }, "invalid"], [{ email: "keine-mail" }, "invalid"], [{ vertrag: "Fax" }, "invalid"]]) {
+    const r = await book({ ...BOOKING, ...change });
+    assert.equal(r.status, 400, JSON.stringify(change));
+    assert.equal((await r.json()).error, code, JSON.stringify(change));
+  }
+  assert.equal(stripe.calls.length, 1, "no Stripe session for an invalid booking");
+});
+
+test("booking webhook: paid booking mails the buyer (with Widerrufsbelehrung) and ANFRAGE_AN once, no tickets", async () => {
+  bookingDeps();
+  await book(BOOKING);
+  const [id] = [...stripe.sessions.keys()];
+  assert.equal((await hook("checkout.session.completed", stripe.processing(id, { email: "mia@example.com" }))).status, 200);
+  assert.equal(mails.length, 0, "not paid yet: no mail");
+
+  assert.equal((await hook("checkout.session.async_payment_succeeded", stripe.pay(id, { email: "mia@example.com" }))).status, 200);
+  assert.equal(mails.length, 2);
+  const [buyer, us] = mails;
+  assert.ok(JSON.stringify(buyer.body.to).includes("mia@example.com"));
+  assert.equal(buyer.body.subject, "Deine Buchung: 04 Full Song Production · 399 €");
+  for (const part of ["Bezahlt: 399 €", "Widerrufsrecht", "Muster-Widerrufsformular", "vor Ablauf der Widerrufsfrist anfangen", "agb-produktion.html"]) assert.ok(buyer.body.text.includes(part), part);
+  assert.equal(buyer.headers["idempotency-key"], `buchung-${id}`);
+  assert.equal(us.body.subject, "Neue Buchung (bezahlt): 04 Full Song Production · 399 € – MC Mia (Mia Muster)");
+  assert.equal(us.body.reply_to, "mia@example.com");
+  assert.equal(us.headers["idempotency-key"], `buchung-intern-${id}`);
+  assert.ok(JSON.stringify(us.body.to).includes("label@example.com"));
+  assert.ok(await store.get(`produktion/${id}`, { type: "json" }), "marker stored");
+  assert.equal(await store.get(`order/${id}`, { type: "json" }), null, "no ticket order");
+
+  assert.equal((await hook("checkout.session.completed", stripe.pay(id, { email: "mia@example.com" }))).status, 200);
+  assert.equal(mails.length, 2, "a repeated event sends nothing");
+  assert.equal((await hook("checkout.session.expired", stripe.expire(id))).status, 200);
+  assert.equal(mails.length, 2);
+});
+
+test("booking webhook: if Resend fails, Stripe gets a 500 and retries later", async () => {
+  bookingDeps({ resendStatus: 500 });
+  await book(BOOKING);
+  const [id] = [...stripe.sessions.keys()];
+  assert.equal((await hook("checkout.session.completed", stripe.pay(id))).status, 500);
+  assert.equal(await store.get(`produktion/${id}`, { type: "json" }), null, "no marker, so the retry sends the mails");
 });
