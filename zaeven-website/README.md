@@ -175,7 +175,8 @@ Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. D
   - Zum Shop-Start in Shopify das Passwort entfernen und hier `open: true` setzen. Dann erscheinen beide, und „Zum Merch-Shop“ führt zur `url`.
   - Ist die Adresse shop.zaeven.eu mit Shopify verbunden, trägst du sie als `url` ein (mit `https://`).
   - Bezahlt wird Merch im Shopify-Shop, getrennt von den Tickets. Impressum, Datenschutz, AGB und Widerrufsbelehrung für den Merch richtest du in Shopify ein (Einstellungen → Richtlinien).
-- **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records mit Anfrageformular. Es wird nichts bezahlt.
+- **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records. Jedes Paket kann man direkt buchen (Stripe, wie die Tickets) oder erst unverbindlich anfragen.
+  - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`netlify/lib/production.mjs`, `PACKAGES`); Gutscheine und Preisaktion gelten nicht. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
   - Pakete, Preise und Leistungen stehen direkt in `public/music-production.html`. `tests/production.test.mjs` prüft sie gegen die Liste dort, also beides zusammen ändern.
   - Jede Anfrage kommt sofort per E-Mail (Resend, Absender `MAIL_FROM`) an die Adresse in der Netlify-Variable `ANFRAGE_AN`. Ohne sie geht sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. Mit „Antworten“ schreibst du direkt der Person, die angefragt hat. Das erledigt `netlify/functions/submission-created.mjs`, das Netlify bei jeder Formular-Einsendung selbst startet; Ticket-Alarm-Anmeldungen werden dabei nicht gemailt.
   - Zusätzlich liegt jede Anfrage in Netlify unter **Forms** im Formular „musikproduktion“. Eine Netlify-E-Mail-Benachrichtigung brauchst du nicht.
@@ -261,7 +262,7 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 69 automatische Tests (Ticketshop, Preisaktion, Merch-Link, Music Production, Newsletter, Gewinnspiel, E-Mail-Absender)
+npm test                 # 73 automatische Tests (Ticketshop, Preisaktion, Merch-Link, Music Production mit Buchung, Newsletter, Gewinnspiel, E-Mail-Absender)
 npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
 
 # Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:
