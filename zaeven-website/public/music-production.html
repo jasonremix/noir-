@@ -7,32 +7,53 @@
   <meta name="description" content="Sieben Musikproduktionspakete von Summer Records, dem Label von ZAEVEN: Songwriting, Beat Production, Mixing &amp; Mastering bis zum Complete Artist Package. Von der ersten Idee bis zum fertigen Release.">
   <meta name="theme-color" content="#7a2f8e">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
   <link rel="canonical" href="/music-production.html">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZAEVEN">
   <meta property="og:locale" content="de_DE">
   <meta property="og:title" content="Music Production – ZAEVEN · Summer Records">
   <meta property="og:description" content="Von der ersten Idee bis zum fertigen Release: sieben Produktionspakete von 149 € bis 1.499 €.">
   <meta property="og:url" content="/music-production.html">
   <meta property="og:image" content="/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="module" src="/assets/js/site.js"></script>
   <script type="module" src="/assets/js/production.js"></script>
 </head>
 <body>
+  <!-- kopf -->
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="site-header__inner">
-      <a class="site-header__logo" href="/" aria-label="ZAEVEN – zur Startseite">
+      <a class="site-header__logo" href="/" aria-label="ZAEVEN – Startseite">
         <svg viewBox="0 0 12.4504 1" aria-hidden="true" focusable="false"><use href="#logo-path"/></svg>
       </a>
-      <a class="btn btn--ghost btn--small" style="margin-left:auto" href="/">Zur Startseite</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span><span class="nav-toggle__label">Menü</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Hauptmenü">
+        <ul>
+          <li><a href="/#tour">Tourdaten</a></li>
+          <li><a href="/#tickets">Tickets</a></li>
+          <li><a href="/#setlist">Setlist</a></li>
+          <li data-merch hidden><a href="/#merch">Merch</a></li>
+          <li><a href="/#newsletter">Newsletter</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/music-production.html" aria-current="page">Music Production</a></li>
+        </ul>
+      </nav>
+      <a class="cart-button" href="/#tickets">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 8v10" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
+        <span>Tickets</span>
+      </a>
     </div>
   </header>
-  <!-- Logo als Symbol, einmal definiert und mehrfach benutzt -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="logo-path" viewBox="0 0 12.4504 1">
-      <path fill="currentColor" d="M0.0176 0.0350 L0.0939 0.1431 L1.0411 0.1431 L0.0000 0.9639 L1.3666 0.9639 L1.3646 0.9185 L1.3176 0.8480 L0.3498 0.8481 L1.3755 0.0357 Z M2.2032 0.9648 L2.3708 0.9606 L2.9670 0.2101 L3.5573 0.9641 L3.7217 0.9634 L2.9668 0.0096 Z M4.6595 0.0352 L5.8500 0.0352 L5.8500 0.1431 L4.6595 0.1431 Z M4.6595 0.4194 L5.8195 0.4194 L5.8195 0.5312 L4.6595 0.5312 Z M4.6588 0.8481 L5.8540 0.8481 L5.8540 0.9639 L4.6588 0.9639 Z M6.6635 0.0357 L7.3947 0.9841 L8.1294 0.0355 L7.9652 0.0355 L7.3943 0.7788 L6.8228 0.0351 Z M8.9846 0.0350 L10.1731 0.0350 L10.1731 0.1431 L8.9846 0.1431 Z M8.9846 0.4194 L10.1432 0.4194 L10.1432 0.5312 L8.9846 0.5312 Z M8.9843 0.8481 L10.1753 0.8481 L10.1753 0.9639 L8.9843 0.9639 Z M11.1310 0.0000 L11.1325 0.9639 L11.2640 0.9639 L11.2640 0.2378 L12.3509 0.9395 L12.4504 1.0000 L12.4504 0.0422 L12.3102 0.0406 L12.3102 0.7629 Z"/>
-    </symbol>
+    <symbol id="logo-path" viewBox="0 0 12.4504 1"><path fill="currentColor" d="M0.0176 0.0350 L0.0939 0.1431 L1.0411 0.1431 L0.0000 0.9639 L1.3666 0.9639 L1.3646 0.9185 L1.3176 0.8480 L0.3498 0.8481 L1.3755 0.0357 Z M2.2032 0.9648 L2.3708 0.9606 L2.9670 0.2101 L3.5573 0.9641 L3.7217 0.9634 L2.9668 0.0096 Z M4.6595 0.0352 L5.8500 0.0352 L5.8500 0.1431 L4.6595 0.1431 Z M4.6595 0.4194 L5.8195 0.4194 L5.8195 0.5312 L4.6595 0.5312 Z M4.6588 0.8481 L5.8540 0.8481 L5.8540 0.9639 L4.6588 0.9639 Z M6.6635 0.0357 L7.3947 0.9841 L8.1294 0.0355 L7.9652 0.0355 L7.3943 0.7788 L6.8228 0.0351 Z M8.9846 0.0350 L10.1731 0.0350 L10.1731 0.1431 L8.9846 0.1431 Z M8.9846 0.4194 L10.1432 0.4194 L10.1432 0.5312 L8.9846 0.5312 Z M8.9843 0.8481 L10.1753 0.8481 L10.1753 0.9639 L8.9843 0.9639 Z M11.1310 0.0000 L11.1325 0.9639 L11.2640 0.9639 L11.2640 0.2378 L12.3509 0.9395 L12.4504 1.0000 L12.4504 0.0422 L12.3102 0.0406 L12.3102 0.7629 Z"/></symbol>
   </svg>
+  <!-- /kopf -->
 
   <main id="main">
 
@@ -192,214 +213,247 @@
       <div class="section__inner">
         <h2 class="section-title" id="ablauf-title"><span>Ablauf und Bedingungen</span></h2>
         <ol class="prod-steps">
-          <li><h3>Anfrage</h3><p>Du wählst ein Paket und beschreibst dein Projekt. Die Anfrage ist kostenlos und noch keine Buchung.</p></li>
-          <li><h3>Angebot</h3><p>Wir melden uns per E-Mail, klären die Details und schicken dir ein Angebot mit dem Vertrag.</p></li>
-          <li><h3>Vertrag</h3><p>Gebucht ist dein Paket erst, wenn der Vertrag von beiden Seiten unterschrieben ist.</p></li>
+          <li><h3>Paket</h3><p>Du buchst ein Paket direkt und bezahlst über Stripe. Oder du fragst erst an, kostenlos und unverbindlich.</p></li>
+          <li><h3>Absprache</h3><p>Wir melden uns per E-Mail und klären die Details. Nach einer Anfrage bekommst du ein Angebot.</p></li>
+          <li><h3>Vertrag</h3><p>Du bekommst den Produktionsvertrag. Nach einer Anfrage ist dein Paket erst gebucht, wenn beide Seiten unterschrieben haben.</p></li>
           <li><h3>Produktion</h3><p>Dann geht es los, von der ersten Idee bis zum fertigen Release.</p></li>
         </ol>
         <div class="prod-terms__grid">
           <div class="prod-terms__box">
-            <h3>Vertragsabschluss</h3>
-            <p>Du entscheidest bei der Anfrage, wie du den Vertrag abschließen willst:</p>
-            <ul>
-              <li><strong>Digital:</strong> Du bekommst den Vertrag per E-Mail und unterschreibst digital.</li>
-              <li><strong>Per Post</strong> (Zusatzleistung): Wir schicken dir den Vertrag ausgedruckt zu. Du unterschreibst und schickst ihn zurück.</li>
-              <li><strong>Per Post mit Rückversand des Originals</strong> (Zusatzleistung): Danach bekommst du das von beiden Seiten unterschriebene Original zurück.</li>
-            </ul>
-            <p>Was der Postversand kostet, sagen wir dir vorher, im Angebot oder nach deiner Buchung per E-Mail. Du zahlst ihn nur, wenn du zustimmst.</p>
+            <h3>Vertrag unterschreiben</h3>
+            <p>Du unterschreibst digital. Auf Wunsch schicken wir dir den Vertrag ausgedruckt per Post, auch mit Rückversand des von beiden Seiten unterschriebenen Originals (Zusatzleistungen).</p>
+            <p>Was der Postversand kostet, sagen wir dir vorher. Du zahlst ihn nur, wenn du zustimmst.</p>
           </div>
           <div class="prod-terms__box">
             <h3>Unter 18?</h3>
-            <p>Dann müssen deine gesetzlichen Vertreter, meist beide Eltern, zustimmen und den Vertrag mit unterschreiben. Gib dafür im Formular ihren Namen und ihre E-Mail-Adresse an. Wir schicken ihnen den Vertrag zur Zustimmung.</p>
-            <h3>Gut zu wissen</h3>
-            <p>Buchst du direkt, bezahlst du sicher über Stripe. Es gelten die <a href="/agb-produktion.html">AGB für Musikproduktion</a>, und du hast ein 14-tägiges Widerrufsrecht. Bei einer Anfrage bekommst du alle Bedingungen mit dem Angebot, bevor du unterschreibst.</p>
+            <p>Dann nutze bitte die <a href="#anfrage">Anfrage</a>. Deine gesetzlichen Vertreter, meist beide Eltern, müssen zustimmen und den Vertrag mit unterschreiben. Gib dafür im Formular ihren Namen und ihre E-Mail-Adresse an.</p>
+          </div>
+          <div class="prod-terms__box">
+            <h3>Direkt gebucht?</h3>
+            <p>Es gelten die <a href="/agb-produktion.html">AGB für Musikproduktion</a>, und du kannst 14 Tage lang <a href="/widerruf.html">widerrufen</a>. So lange warten wir mit dem Start, außer du möchtest, dass wir früher anfangen.</p>
+            <p>Bei einer Anfrage bekommst du alle Bedingungen mit dem Angebot, bevor du unterschreibst.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================ BUCHEN (Stripe Checkout über /api/produktion-checkout) -->
-    <section class="section" id="buchen" aria-labelledby="buchen-title">
+    <!-- ============================================================ BUCHEN ODER ANFRAGEN
+         Ein Kasten, zwei Formulare. production.js zeigt immer nur eins davon, ohne JavaScript stehen beide untereinander.
+         Buchen: Stripe Checkout über /api/produktion-checkout.  Anfrage: Netlify Forms, Formular "musikproduktion". -->
+    <section class="section" aria-labelledby="form-title">
       <div class="section__inner">
         <div class="prod-form-card">
-          <img class="alarm__tape" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
-          <h2 class="section-title" id="buchen-title"><span>Buchen</span></h2>
-          <p>Paket wählen, Projekt kurz beschreiben und sicher über Stripe bezahlen. Danach melden wir uns per E-Mail und schicken dir den Produktionsvertrag. Direkt buchen kannst du ab 18.</p>
+          <img class="card-tape" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
+          <h2 class="section-title" id="form-title"><span>Dein Paket</span></h2>
+          <nav class="switch" aria-label="Buchen oder anfragen" data-switch>
+            <a href="#buchen">Direkt buchen</a>
+            <a href="#anfrage">Erst anfragen</a>
+          </nav>
 
-          <form class="prod-form" data-book-form>
-            <label class="field">
-              <span class="field__label">Paket</span>
-              <select class="field__control" name="paket" required>
-                <option value="">Bitte wählen</option>
-                <option value="01">01 Songwriting · 199 €</option>
-                <option value="02">02 Beat Production · 249 €</option>
-                <option value="03">03 Mixing &amp; Mastering · 149 €</option>
-                <option value="04">04 Full Song Production · 399 €</option>
-                <option value="05">05 Artist Production · 799 €</option>
-                <option value="06">06 Release Package · 999 €</option>
-                <option value="07">07 Complete Artist Package · 1.499 €</option>
-              </select>
-            </label>
-            <label class="field">
-              <span class="field__label">Künstlername (falls vorhanden)</span>
-              <input class="field__control" name="kuenstlername" autocomplete="nickname" maxlength="120">
-            </label>
-            <div class="prod-form__row">
+          <div class="prod-panel" id="buchen">
+            <h3 class="sr-only">Direkt buchen</h3>
+            <p class="notice" data-book-cancelled hidden>Bezahlung abgebrochen. Es wurde nichts gebucht und nichts abgebucht.</p>
+            <p>Paket wählen, Projekt kurz beschreiben und sicher über Stripe bezahlen. Danach melden wir uns per E-Mail und schicken dir den Produktionsvertrag. Direkt buchen kannst du ab 18.</p>
+            <noscript><p class="notice">Zum Buchen brauchst du JavaScript. Die Anfrage weiter unten geht auch ohne.</p></noscript>
+
+            <form class="prod-form" data-book-form>
               <label class="field">
-                <span class="field__label">Vorname</span>
-                <input class="field__control" name="vorname" autocomplete="given-name" required maxlength="80">
+                <span class="field__label">Paket</span>
+                <select class="field__control" name="paket" required>
+                  <option value="">Bitte wählen</option>
+                  <option value="01">01 Songwriting · 199 €</option>
+                  <option value="02">02 Beat Production · 249 €</option>
+                  <option value="03">03 Mixing &amp; Mastering · 149 €</option>
+                  <option value="04">04 Full Song Production · 399 €</option>
+                  <option value="05">05 Artist Production · 799 €</option>
+                  <option value="06">06 Release Package · 999 €</option>
+                  <option value="07">07 Complete Artist Package · 1.499 €</option>
+                </select>
               </label>
               <label class="field">
-                <span class="field__label">Nachname</span>
-                <input class="field__control" name="nachname" autocomplete="family-name" required maxlength="80">
+                <span class="field__label">Künstlername (falls vorhanden)</span>
+                <input class="field__control" name="kuenstlername" autocomplete="nickname" maxlength="120">
               </label>
-            </div>
-            <label class="field">
-              <span class="field__label">E-Mail</span>
-              <input class="field__control" type="email" name="email" autocomplete="email" required placeholder="du@beispiel.de">
-            </label>
-            <label class="field">
-              <span class="field__label">Dein Musikprojekt</span>
-              <textarea class="field__control" name="projekt" rows="5" required minlength="20" maxlength="500" aria-describedby="buchen-projekt-hint"></textarea>
-              <span class="field__hint" id="buchen-projekt-hint">Kurz, höchstens 500 Zeichen: Genre, Idee, Zeitplan, Links zu Demos.</span>
-            </label>
-
-            <fieldset class="prod-choice">
-              <legend class="field__label">Vertragsabschluss</legend>
-              <label class="check"><input type="radio" name="vertrag" value="Digital" required checked><span><strong>Digital:</strong> Vertrag per E-Mail, du unterschreibst digital.</span></label>
-              <label class="check"><input type="radio" name="vertrag" value="Per Post (Zusatzleistung)"><span><strong>Per Post</strong> (Zusatzleistung): Wir schicken dir den Vertrag ausgedruckt zu.</span></label>
-              <label class="check"><input type="radio" name="vertrag" value="Per Post mit Rückversand des unterschriebenen Originals (Zusatzleistung)"><span><strong>Per Post mit Rückversand des Originals</strong> (Zusatzleistung): Du bekommst das von beiden Seiten unterschriebene Original zurück.</span></label>
-              <p class="field__hint">Der Postversand ist nicht im Paketpreis enthalten. Die Kosten nennen wir dir vorher per E-Mail, du zahlst sie nur, wenn du zustimmst.</p>
-            </fieldset>
-
-            <label class="check">
-              <input type="checkbox" name="volljaehrig" required>
-              <span>Ich bin mindestens 18 Jahre alt. Jünger? Dann bitte über die <a href="#anfrage">Anfrage</a>, deine Eltern unterschreiben mit.</span>
-            </label>
-            <label class="check">
-              <input type="checkbox" name="agb" required>
-              <span>Ich akzeptiere die <a href="/agb-produktion.html">AGB für Musikproduktion</a> und habe die <a href="/agb-produktion.html#widerruf">Widerrufsbelehrung</a> gelesen.</span>
-            </label>
-            <label class="check">
-              <input type="checkbox" name="start">
-              <span>Freiwillig: Ich möchte, dass Summer Records schon vor Ablauf der 14-tägigen Widerrufsfrist mit der Produktion beginnt. Mir ist bekannt, dass ich bei einem Widerruf die bis dahin erbrachten Leistungen anteilig bezahle und mein Widerrufsrecht erlischt, sobald die Leistung vollständig erbracht ist.</span>
-            </label>
-            <label class="check">
-              <input type="checkbox" name="datenschutz" required>
-              <span>Ich habe die <a href="/datenschutz.html#produktion">Datenschutzerklärung</a> gelesen.</span>
-            </label>
-            <p class="form-status" role="alert" data-book-status></p>
-            <button class="btn btn--big" type="submit">Weiter zur Kasse</button>
-            <p class="field__hint">Bezahlt wird sicher über Stripe. Verbindlich gebucht ist erst mit dem Klick auf „Bezahlen“ in der Kasse.</p>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================ ANFRAGE (Netlify Forms: Formular "musikproduktion") -->
-    <section class="section" id="anfrage" aria-labelledby="anfrage-title">
-      <div class="section__inner">
-        <div class="prod-form-card">
-          <img class="alarm__tape" src="/assets/img/tape-1.webp" alt="" width="420" height="120" loading="lazy">
-          <h2 class="section-title" id="anfrage-title"><span>Anfrage</span></h2>
-          <p>Eine Anfrage ist noch keine verbindliche Buchung. Wir melden uns per E-Mail bei dir.</p>
-
-          <form class="prod-form" name="musikproduktion" method="POST" action="/anfrage-danke.html" data-netlify="true" netlify-honeypot="website" data-prod-form>
-            <input type="hidden" name="form-name" value="musikproduktion">
-            <p class="hp"><label>Nicht ausfüllen: <input name="website" tabindex="-1" autocomplete="off"></label></p>
-
-            <label class="field">
-              <span class="field__label">Künstlername (falls vorhanden)</span>
-              <input class="field__control" name="kuenstlername" autocomplete="nickname" maxlength="120">
-            </label>
-            <div class="prod-form__row">
+              <div class="prod-form__row">
+                <label class="field">
+                  <span class="field__label">Vorname</span>
+                  <input class="field__control" name="vorname" autocomplete="given-name" required maxlength="80">
+                </label>
+                <label class="field">
+                  <span class="field__label">Nachname</span>
+                  <input class="field__control" name="nachname" autocomplete="family-name" required maxlength="80">
+                </label>
+              </div>
               <label class="field">
-                <span class="field__label">Vorname</span>
-                <input class="field__control" name="vorname" autocomplete="given-name" required maxlength="80">
+                <span class="field__label">E-Mail</span>
+                <input class="field__control" type="email" name="email" autocomplete="email" required placeholder="du@beispiel.de">
               </label>
               <label class="field">
-                <span class="field__label">Nachname</span>
-                <input class="field__control" name="nachname" autocomplete="family-name" required maxlength="80">
+                <span class="field__label">Dein Musikprojekt</span>
+                <textarea class="field__control" name="projekt" rows="5" required minlength="20" maxlength="500" aria-describedby="buchen-projekt-hint"></textarea>
+                <span class="field__hint" id="buchen-projekt-hint">Kurz, höchstens 500 Zeichen: Genre, Idee, Zeitplan, Links zu Demos.</span>
               </label>
-            </div>
-            <label class="field">
-              <span class="field__label">E-Mail</span>
-              <input class="field__control" type="email" name="email" autocomplete="email" required placeholder="du@beispiel.de">
-            </label>
-            <label class="field">
-              <span class="field__label">Paket</span>
-              <select class="field__control" name="paket" required>
-                <option value="">Bitte wählen</option>
-                <option>01 Songwriting · 199 €</option>
-                <option>02 Beat Production · 249 €</option>
-                <option>03 Mixing &amp; Mastering · 149 €</option>
-                <option>04 Full Song Production · 399 €</option>
-                <option>05 Artist Production · 799 €</option>
-                <option>06 Release Package · 999 €</option>
-                <option>07 Complete Artist Package · 1.499 €</option>
-              </select>
-            </label>
-            <label class="field">
-              <span class="field__label">Dein Musikprojekt</span>
-              <textarea class="field__control" name="projekt" rows="6" required minlength="20" maxlength="4000" aria-describedby="projekt-hint"></textarea>
-              <span class="field__hint" id="projekt-hint">Worum geht es? Zum Beispiel Genre, Idee, Vorbilder, Zeitplan und Links zu Demos.</span>
-            </label>
 
-            <fieldset class="prod-choice">
-              <legend class="field__label">Vertragsabschluss</legend>
-              <label class="check"><input type="radio" name="vertrag" value="Digital" required checked><span><strong>Digital:</strong> Vertrag per E-Mail, du unterschreibst digital.</span></label>
-              <label class="check"><input type="radio" name="vertrag" value="Per Post (Zusatzleistung)"><span><strong>Per Post</strong> (Zusatzleistung): Wir schicken dir den Vertrag ausgedruckt zu.</span></label>
-              <label class="check"><input type="radio" name="vertrag" value="Per Post mit Rückversand des unterschriebenen Originals (Zusatzleistung)"><span><strong>Per Post mit Rückversand des Originals</strong> (Zusatzleistung): Du bekommst das von beiden Seiten unterschriebene Original zurück.</span></label>
-              <p class="field__hint">Die Kosten für den Postversand nennen wir dir vorher im Angebot.</p>
-            </fieldset>
+              <fieldset class="prod-choice">
+                <legend class="field__label">Vertragsabschluss</legend>
+                <label class="check"><input type="radio" name="vertrag" value="Digital" required checked><span><strong>Digital:</strong> Vertrag per E-Mail, du unterschreibst digital.</span></label>
+                <label class="check"><input type="radio" name="vertrag" value="Per Post (Zusatzleistung)"><span><strong>Per Post</strong> (Zusatzleistung): Wir schicken dir den Vertrag ausgedruckt zu.</span></label>
+                <label class="check"><input type="radio" name="vertrag" value="Per Post mit Rückversand des unterschriebenen Originals (Zusatzleistung)"><span><strong>Per Post mit Rückversand des Originals</strong> (Zusatzleistung): Du bekommst das von beiden Seiten unterschriebene Original zurück.</span></label>
+                <p class="field__hint">Der Postversand ist nicht im Paketpreis enthalten. Die Kosten nennen wir dir vorher per E-Mail, du zahlst sie nur, wenn du zustimmst.</p>
+              </fieldset>
 
-            <fieldset class="prod-choice">
-              <legend class="field__label">Alter</legend>
-              <label class="check"><input type="radio" name="alter" value="18 oder älter" required><span>Ich bin 18 oder älter.</span></label>
-              <label class="check"><input type="radio" name="alter" value="unter 18"><span>Ich bin unter 18.</span></label>
-            </fieldset>
-            <div class="prod-guardian" data-guardian>
-              <p>Nur wenn du unter 18 bist: Deine gesetzlichen Vertreter, meist beide Eltern, müssen zustimmen und den Vertrag mit unterschreiben. Wir schicken ihnen den Vertrag.</p>
+              <label class="check">
+                <input type="checkbox" name="volljaehrig" required>
+                <span>Ich bin mindestens 18 Jahre alt. Jünger? Dann bitte über die <a href="#anfrage">Anfrage</a>, deine Eltern unterschreiben mit.</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" name="agb" required>
+                <span>Ich akzeptiere die <a href="/agb-produktion.html">AGB für Musikproduktion</a> und habe die <a href="/agb-produktion.html#widerruf">Widerrufsbelehrung</a> gelesen.</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" name="start">
+                <span>Freiwillig: Ich möchte, dass Summer Records schon vor Ablauf der 14-tägigen Widerrufsfrist mit der Produktion beginnt. Mir ist bekannt, dass ich bei einem Widerruf die bis dahin erbrachten Leistungen anteilig bezahle und mein Widerrufsrecht erlischt, sobald die Leistung vollständig erbracht ist.</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" name="datenschutz" required>
+                <span>Ich habe die <a href="/datenschutz.html#produktion">Datenschutzerklärung</a> gelesen.</span>
+              </label>
+              <p class="form-status" role="alert" data-book-status></p>
+              <button class="btn btn--big" type="submit" disabled>Weiter zur Kasse</button>
+              <p class="field__hint">Bezahlt wird sicher über Stripe. Verbindlich gebucht ist erst mit dem Klick auf „Bezahlen“ in der Kasse.</p>
+            </form>
+          </div>
+
+          <div class="prod-panel" id="anfrage">
+            <h3 class="sr-only">Erst anfragen</h3>
+            <p>Kostenlos und unverbindlich: Eine Anfrage ist noch keine verbindliche Buchung. Wir melden uns per E-Mail bei dir.</p>
+
+            <form class="prod-form" name="musikproduktion" method="POST" action="/anfrage-danke.html" data-netlify="true" netlify-honeypot="website" data-prod-form>
+              <input type="hidden" name="form-name" value="musikproduktion">
+              <p class="hp"><label>Nicht ausfüllen: <input name="website" tabindex="-1" autocomplete="off"></label></p>
+
               <label class="field">
-                <span class="field__label">Name der Eltern oder gesetzlichen Vertreter</span>
-                <input class="field__control" name="vertreter_name" maxlength="160">
+                <span class="field__label">Paket</span>
+                <select class="field__control" name="paket" required>
+                  <option value="">Bitte wählen</option>
+                  <option>01 Songwriting · 199 €</option>
+                  <option>02 Beat Production · 249 €</option>
+                  <option>03 Mixing &amp; Mastering · 149 €</option>
+                  <option>04 Full Song Production · 399 €</option>
+                  <option>05 Artist Production · 799 €</option>
+                  <option>06 Release Package · 999 €</option>
+                  <option>07 Complete Artist Package · 1.499 €</option>
+                </select>
               </label>
               <label class="field">
-                <span class="field__label">E-Mail der Eltern oder gesetzlichen Vertreter</span>
-                <input class="field__control" type="email" name="vertreter_email">
+                <span class="field__label">Künstlername (falls vorhanden)</span>
+                <input class="field__control" name="kuenstlername" autocomplete="nickname" maxlength="120">
               </label>
-            </div>
+              <div class="prod-form__row">
+                <label class="field">
+                  <span class="field__label">Vorname</span>
+                  <input class="field__control" name="vorname" autocomplete="given-name" required maxlength="80">
+                </label>
+                <label class="field">
+                  <span class="field__label">Nachname</span>
+                  <input class="field__control" name="nachname" autocomplete="family-name" required maxlength="80">
+                </label>
+              </div>
+              <label class="field">
+                <span class="field__label">E-Mail</span>
+                <input class="field__control" type="email" name="email" autocomplete="email" required placeholder="du@beispiel.de">
+              </label>
+              <label class="field">
+                <span class="field__label">Dein Musikprojekt</span>
+                <textarea class="field__control" name="projekt" rows="6" required minlength="20" maxlength="4000" aria-describedby="projekt-hint"></textarea>
+                <span class="field__hint" id="projekt-hint">Worum geht es? Zum Beispiel Genre, Idee, Vorbilder, Zeitplan und Links zu Demos.</span>
+              </label>
 
-            <label class="check">
-              <input type="checkbox" name="bedingungen" value="ja" required>
-              <span>Ich stimme den <a href="#ablauf">Bedingungen für Anfragen</a> zu. Mir ist klar: Meine Anfrage ist noch keine verbindliche Buchung. Verbindlich wird es erst mit dem unterschriebenen Vertrag.</span>
-            </label>
-            <label class="check">
-              <input type="checkbox" name="datenschutz" value="ja" required>
-              <span>Ich habe die <a href="/datenschutz.html#produktion">Datenschutzerklärung</a> gelesen. Meine Angaben werden nur für meine Anfrage verwendet.</span>
-            </label>
-            <button class="btn btn--big" type="submit">Anfrage senden</button>
-          </form>
+              <fieldset class="prod-choice">
+                <legend class="field__label">Vertragsabschluss</legend>
+                <label class="check"><input type="radio" name="vertrag" value="Digital" required checked><span><strong>Digital:</strong> Vertrag per E-Mail, du unterschreibst digital.</span></label>
+                <label class="check"><input type="radio" name="vertrag" value="Per Post (Zusatzleistung)"><span><strong>Per Post</strong> (Zusatzleistung): Wir schicken dir den Vertrag ausgedruckt zu.</span></label>
+                <label class="check"><input type="radio" name="vertrag" value="Per Post mit Rückversand des unterschriebenen Originals (Zusatzleistung)"><span><strong>Per Post mit Rückversand des Originals</strong> (Zusatzleistung): Du bekommst das von beiden Seiten unterschriebene Original zurück.</span></label>
+                <p class="field__hint">Die Kosten für den Postversand nennen wir dir vorher im Angebot.</p>
+              </fieldset>
+
+              <fieldset class="prod-choice">
+                <legend class="field__label">Alter</legend>
+                <label class="check"><input type="radio" name="alter" value="18 oder älter" required><span>Ich bin 18 oder älter.</span></label>
+                <label class="check"><input type="radio" name="alter" value="unter 18"><span>Ich bin unter 18.</span></label>
+              </fieldset>
+              <div class="prod-guardian" data-guardian>
+                <p>Nur wenn du unter 18 bist: Deine gesetzlichen Vertreter, meist beide Eltern, müssen zustimmen und den Vertrag mit unterschreiben. Wir schicken ihnen den Vertrag.</p>
+                <label class="field">
+                  <span class="field__label">Name der Eltern oder gesetzlichen Vertreter</span>
+                  <input class="field__control" name="vertreter_name" maxlength="160">
+                </label>
+                <label class="field">
+                  <span class="field__label">E-Mail der Eltern oder gesetzlichen Vertreter</span>
+                  <input class="field__control" type="email" name="vertreter_email">
+                </label>
+              </div>
+
+              <label class="check">
+                <input type="checkbox" name="bedingungen" value="ja" required>
+                <span>Ich stimme den <a href="#ablauf">Bedingungen für Anfragen</a> zu. Mir ist klar: Meine Anfrage ist noch keine verbindliche Buchung. Verbindlich wird es erst mit dem unterschriebenen Vertrag.</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" name="datenschutz" value="ja" required>
+                <span>Ich habe die <a href="/datenschutz.html#produktion">Datenschutzerklärung</a> gelesen. Meine Angaben werden nur für meine Anfrage verwendet.</span>
+              </label>
+              <button class="btn btn--big" type="submit">Anfrage senden</button>
+            </form>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer" style="margin-top:0">
+  <!-- fuss -->
+  <footer class="site-footer">
     <div class="site-footer__bar">
-      <div class="footer-logos">
-        <svg class="footer-logos__zaeven" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
-        <span class="footer-logos__sep" aria-hidden="true"></span>
-        <img class="footer-logos__label" src="/assets/img/summer-records.webp" alt="Summer Records" width="640" height="272" loading="lazy">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <svg class="footer-logos__zaeven" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
+          <img class="footer-logos__label" src="/assets/img/summer-records.webp" alt="Summer Records" width="640" height="272" loading="lazy">
+          <ul class="footer-social" data-social></ul>
+        </div>
+        <nav class="footer-nav" aria-label="Fußzeile">
+          <div class="footer-col">
+            <p class="footer-col__title">Tour 2027</p>
+            <ul>
+              <li><a href="/#tour">Tourdaten</a></li>
+              <li><a href="/#tickets">Tickets</a></li>
+              <li><a href="/#setlist">Setlist</a></li>
+              <li data-merch hidden><a href="/#merch">Merch</a></li>
+              <li><a href="/#newsletter">Newsletter</a></li>
+              <li><a href="/#faq">Fragen &amp; Antworten</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col__title">Summer Records</p>
+            <ul>
+              <li><a href="/music-production.html" aria-current="page">Music Production</a></li>
+              <li><a href="/music-production.html#pakete">Pakete und Preise</a></li>
+              <li><a href="/music-production.html#anfrage">Anfrage stellen</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col__title">Rechtliches</p>
+            <ul>
+              <li><a href="/impressum.html">Impressum</a></li>
+              <li><a href="/datenschutz.html">Datenschutz</a></li>
+              <li><a href="/agb.html">Ticket-AGB</a></li>
+              <li><a href="/agb-produktion.html">AGB Musikproduktion</a></li>
+              <li><a href="/widerruf.html">Vertrag widerrufen</a></li>
+            </ul>
+          </div>
+        </nav>
       </div>
-      <nav class="footer-nav" aria-label="Rechtliches">
-        <a href="/impressum.html">Impressum</a>
-        <a href="/datenschutz.html">Datenschutz</a>
-        <a href="/agb.html">Ticket-AGB</a>
-        <a href="/agb-produktion.html">AGB Musikproduktion</a>
-      </nav>
       <p class="footer-copy">© <span data-year>2026</span> ZAEVEN · Summer Records</p>
     </div>
   </footer>
+  <!-- /fuss -->
 </body>
 </html>

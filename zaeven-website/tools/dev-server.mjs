@@ -3,6 +3,9 @@
 //   npm run dev                               -> http://localhost:8888 (shop opens on the real presale date)
 //   PRESALE_START=2026-01-01T00:00:00+01:00 DEV_CAPACITY=300 npm run dev
 //                                             -> shop open, 300 tickets per city and ticket type
+//   DEV_NOW=2026-12-31T12:00:00+01:00 npm run dev
+//                                             -> the server's clock starts there: prices, the Silvester special and
+//                                                everything else behave as if it were that moment
 //
 // Payments go to a fake "test checkout" page; tickets, e-mails (saved to out/dev-mail/) and the door
 // check-in (PIN 123456) work like on Netlify, with data kept in memory until the server stops.
@@ -13,7 +16,7 @@
 import http from "node:http";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { TOUR } from "../public/assets/js/tour-data.js";
 import { setDeps } from "../netlify/lib/deps.mjs";
 import { memoryStore, fakeStripe } from "./fakes.mjs";
@@ -43,7 +46,9 @@ const env = {
   VOUCHERS: process.env.VOUCHERS || "",
   GIVEAWAY_PIN: process.env.GIVEAWAY_PIN || "12345678",
 };
+const shift = process.env.DEV_NOW ? Date.parse(process.env.DEV_NOW) - Date.now() : 0;
 setDeps({
+  now: () => Date.now() + shift,
   store: memoryStore(),
   stripe,
   env,
@@ -60,19 +65,13 @@ setDeps({
   },
 });
 
-const fns = {
-  "/api/availability": (await import("../netlify/functions/availability.mjs")).default,
-  "/api/checkout": (await import("../netlify/functions/checkout.mjs")).default,
-  "/api/voucher": (await import("../netlify/functions/voucher.mjs")).default,
-  "/api/stripe-webhook": (await import("../netlify/functions/stripe-webhook.mjs")).default,
-  "/api/order": (await import("../netlify/functions/order.mjs")).default,
-  "/api/ticket": (await import("../netlify/functions/ticket.mjs")).default,
-  "/api/checkin": (await import("../netlify/functions/checkin.mjs")).default,
-  "/api/newsletter": (await import("../netlify/functions/newsletter.mjs")).default,
-  "/api/newsletter/abmelden": (await import("../netlify/functions/newsletter.mjs")).default,
-  "/api/gewinnspiel": (await import("../netlify/functions/gewinnspiel.mjs")).default,
-  "/api/gewinnspiel-admin": (await import("../netlify/functions/gewinnspiel-admin.mjs")).default,
-};
+// all functions with a path of their own, like on Netlify
+const fns = {};
+const FUNCTIONS = path.join(ROOT, "netlify", "functions");
+for (const name of (await fs.readdir(FUNCTIONS)).filter((f) => f.endsWith(".mjs"))) {
+  const mod = await import(pathToFileURL(path.join(FUNCTIONS, name)));
+  for (const route of [mod.config?.path ?? []].flat()) fns[route] = mod.default;
+}
 const { weeklyRun } = await import("../netlify/lib/newsletter.mjs");
 const { runGiveaway } = await import("../netlify/lib/giveaway.mjs");
 
@@ -81,6 +80,10 @@ const MIME = {
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
   ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon",
 };
+
+// the short links from netlify.toml
+const toml = await fs.readFile(path.join(ROOT, "netlify.toml"), "utf8");
+const SHORT = Object.fromEntries([...toml.matchAll(/\[\[redirects\]\]\s+from = "([^"]+)"\s+to = "([^"]+)"/g)].map((m) => [m[1], m[2]]));
 
 const readBody = (req) => new Promise((resolve) => { const c = []; req.on("data", (d) => c.push(d)); req.on("end", () => resolve(Buffer.concat(c))); });
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -147,8 +150,8 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
       return res.end(JSON.stringify(result, null, 2));
     }
-    if (url.pathname === "/gewinnspiel") {
-      res.writeHead(301, { location: "/gewinnspiel.html" + url.search });
+    if (SHORT[url.pathname]) {
+      res.writeHead(302, { location: SHORT[url.pathname] });
       return res.end();
     }
     if (url.pathname === "/" && req.method === "POST") {
@@ -178,6 +181,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => {
   console.log(`ZAEVEN-Website läuft auf ${BASE}`);
+  if (shift) console.log(`  Uhrzeit des Servers: ${new Date(Date.now() + shift).toLocaleString("de-DE", { timeZone: "Europe/Berlin" })}`);
   console.log(`  Vorverkauf ab: ${env.PRESALE_START || TOUR.presaleStart}${process.env.DEV_CAPACITY ? ` · Kontingent je Ticketart: ${process.env.DEV_CAPACITY}` : " · keine Kontingente gesetzt"}`);
   console.log(`  Einlass: ${BASE}/einlass.html (PIN ${env.CHECKIN_PIN})`);
   console.log(`  Newsletter-Freitagsversand sofort auslösen: ${BASE}/__dev/newsletter-versand`);

@@ -1,6 +1,7 @@
 // gewinnspiel.html: the sign-up form, and the confirmation link from the e-mail (?bestaetigen=…).
 // The confirmation needs a click on a button, so link scanners in mail programs cannot do it by accident.
 import { TOUR, formatDate, giveawayPhase } from "./tour-data.js";
+import { call } from "./api.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -21,26 +22,22 @@ $$("[data-gw-end]").forEach((el) => (el.textContent = when(g.end)));
 $$("[data-gw-draw]").forEach((el) => (el.textContent = when(g.draw)));
 $$("[data-gw-start]").forEach((el) => (el.textContent = when(g.start, true)));
 
+// After the draw the page stops advertising the prizes and says that the winners are drawn.
+const phase = giveawayPhase(Date.now());
+$$("[data-gw-live]").forEach((el) => (el.hidden = phase === "drawn"));
+$$("[data-gw-over]").forEach((el) => (el.hidden = phase !== "drawn"));
+
 function show(state, focus = false) {
   $$("[data-state]").forEach((el) => (el.hidden = el.dataset.state !== state));
   if (focus) $(`[data-state="${state}"] h2`)?.focus();
-}
-
-async function api(body) {
-  const res = await fetch("/api/gewinnspiel", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data.message || "Das hat nicht geklappt. Bitte versuch es gleich noch einmal.");
-    err.status = res.status;
-    throw err;
-  }
-  return data;
 }
 
 function initForm() {
   const form = $("[data-gw-form]");
   const status = $("[data-gw-status]");
   const city = $("[data-gw-city]", form);
+  const btn = $("button[type=submit]", form);
+  btn.disabled = false; // off in the HTML until this script takes over: otherwise name and e-mail would end up in the URL
   TOUR.shows.forEach((s) => city.add(new Option(`${s.city} · ${formatDate(s.date).short}`, s.id)));
   const say = (text, kind = "error") => {
     status.textContent = text;
@@ -64,15 +61,14 @@ function initForm() {
       say("Bitte setz den Haken bei den Teilnahmebedingungen.");
       return form.accept.focus();
     }
-    const btn = $("button[type=submit]", form);
     btn.disabled = true;
     say("", "ok");
     try {
-      await api({ action: "enter", name: form.name.value, email: form.email.value, city: city.value, accept: true, website: form.website.value });
+      await call("/api/gewinnspiel", { action: "enter", name: form.name.value, email: form.email.value, city: city.value, accept: true, website: form.website.value });
       form.reset();
       show("sent", true);
     } catch (err) {
-      say(err.message.startsWith("Failed") ? "Das hat nicht geklappt. Bitte versuch es noch einmal." : err.message);
+      say(err.message);
     } finally {
       btn.disabled = false;
     }
@@ -87,7 +83,7 @@ if (token) {
     btn.disabled = true;
     $("[data-gw-page-status]").textContent = "";
     try {
-      const r = await api({ action: "confirm", token });
+      const r = await call("/api/gewinnspiel", { action: "confirm", token });
       $("[data-gw-confirmed-text]").textContent = `Deine Teilnahme ist bestätigt${r.city ? `, Wunschstadt ${r.city}` : ""}. Am ${when(g.draw)} losen wir aus. Wenn du gewinnst, kommt dein Ticket per E-Mail.`;
       show("confirmed", true);
     } catch (err) {
@@ -95,12 +91,12 @@ if (token) {
         $("[data-gw-error]").textContent = err.message;
         show("error", true);
       } else {
-        $("[data-gw-page-status]").textContent = err.message.startsWith("Failed") ? "Das hat nicht geklappt. Bitte versuch es gleich noch einmal." : err.message;
+        $("[data-gw-page-status]").textContent = err.message;
         btn.disabled = false;
       }
     }
   });
 } else {
   initForm();
-  show(giveawayPhase(Date.now()));
+  show(phase);
 }

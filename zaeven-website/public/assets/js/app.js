@@ -1,37 +1,34 @@
-import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, merchUrl } from "./tour-data.js";
-import { priceCart, describeVoucher } from "./pricing.js";
+// The home page: prices, Silvester special, tour dates, ticket shop, cart, newsletter sign-up.
+// Menu, footer and merch are in site.js. All prices come from pricing.js, which the checkout uses too.
+import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialPeriodText, berlinParts, hourText } from "./tour-data.js";
+import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./pricing.js";
+import { call } from "./api.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+// no line break between "0" and "Uhr" or "70" and "%"
+const nb = (text) => String(text).replace(/ (?=Uhr|%)/g, "\u00a0");
+const setText = (sel, text) => $$(sel).forEach((el) => (el.textContent = nb(text)));
 
 const CART_KEY = "zaeven-cart-v1";
 const VOUCHER_KEY = "zaeven-voucher-v1";
-const params = new URLSearchParams(location.search);
+const preview = new URLSearchParams(location.search).get("vorschau"); // "silvester" or "shop", see below
 
-// ------------------------------------------------------------------ time & presale state
+// ------------------------------------------------------------------ time
 // The server sends its own clock and the presale start (which can be overridden there for tests),
-// so a wrong clock on a fan's phone does not open or close the shop.
+// so a wrong clock on a fan's phone does not open or close anything.
 const state = {
   presaleStart: Date.parse(TOUR.presaleStart),
   clockOffset: 0,
   availability: null, // { [showId]: { [catId]: { status, remaining } } }
-  forceOpen: params.get("vorschau") === "shop", // look at the open shop before the start (buying still checks the server)
 };
-const now = () => Date.now() + state.clockOffset;
-const isOpen = () => state.forceOpen || now() >= state.presaleStart;
-
-// "14,95 € statt 29,90 €" (old price struck through) during the price campaign, otherwise "29,90 €"
-function priceHtml(regular, current) {
-  if (current >= regular) return formatPrice(current);
-  return `${formatPrice(current)} <s class="price-was"><span class="sr-only">statt </span>${formatPrice(regular)}</s>`;
-}
-// "Stehplatz 14,95 € statt 29,90 €, VIP 22,50 € statt 45,00 €"
-function priceListText() {
-  return TOUR.categories.map((c) => {
-    const p = priceAt(c, now());
-    return `${c.name} ${formatPrice(p)}${p < c.price ? ` statt ${formatPrice(c.price)}` : ""}`;
-  }).join(", ");
-}
+const special = TOUR.special;
+// zaeven.eu/?vorschau=silvester shows the page as it looks during the special. Only the look: the server has its
+// own clock, so the code still works only in its period. ?vorschau=shop does the same for the shop before the presale.
+const previewShift = preview === "silvester" && specialPhase(Date.now()) === "before" ? Date.parse(special.start) + 36e5 - Date.now() : 0;
+const now = () => Date.now() + state.clockOffset + previewShift;
+const isOpen = () => preview === "shop" || now() >= state.presaleStart;
+const specialNow = () => specialPhase(now());
 
 async function loadAvailability() {
   try {
@@ -46,6 +43,21 @@ async function loadAvailability() {
   }
 }
 
+// ------------------------------------------------------------------ prices
+// "14,95 € statt 29,90 €" (normal price struck through) while something is cheaper, otherwise "29,90 €"
+function priceHtml(regular, current) {
+  if (current >= regular) return formatPrice(current);
+  return `${formatPrice(current)} <s class="price-was"><span class="sr-only">statt </span>${formatPrice(regular)}</s>`;
+}
+// "Stehplatz 14,95 € statt 29,90 €, VIP 22,50 € statt 45,00 €"
+function priceListText() {
+  return TOUR.categories.map((c) => {
+    const p = priceAt(c, now());
+    return `${c.name} ${formatPrice(p)}${p < c.price ? ` statt ${formatPrice(c.price)}` : ""}`;
+  }).join(", ");
+}
+
+// ------------------------------------------------------------------ availability
 function statusFor(showId, catId) {
   if (!isOpen()) return { status: "presale" };
   const live = state.availability?.[showId]?.[catId];
@@ -63,66 +75,193 @@ function showStatus(showId) {
   return "soon";
 }
 
-// Presale start in German time, all taken from tour-data.js:
-// "Freitag", "11.12.", "11.12.2026", "18:00" and "18 Uhr"
-const presaleParts = Object.fromEntries(
-  new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Berlin" })
-    .formatToParts(new Date(TOUR.presaleStart))
-    .map((x) => [x.type, x.value])
-);
-const presaleWeekday = presaleParts.weekday;
-const presaleDM = `${presaleParts.day}.${presaleParts.month}.`;
-const presaleFull = `${presaleDM}${presaleParts.year}`;
-const presaleHM = `${presaleParts.hour}:${presaleParts.minute}`;
-const presaleH = presaleParts.minute === "00" ? `${Number(presaleParts.hour)} Uhr` : `${presaleHM} Uhr`;
+// Presale start in German time: "11.12." and "Freitag, 11.12.2026 um 16 Uhr"
+const start = berlinParts(TOUR.presaleStart);
+const presaleDay = `${start.day}.${start.month}.`;
+const presaleText = `${start.weekday}, ${presaleDay}${start.year} um ${hourText(start)}`;
 
-// ------------------------------------------------------------------ countdown
+// ------------------------------------------------------------------ hero and sale notes
+function renderOffer() {
+  const open = isOpen();
+  const sale = saleAt(now());
+  setText("[data-offer-state]", open ? "Der Vorverkauf läuft." : `Vorverkauf ab ${presaleText}.`);
+  TOUR.categories.forEach((c) => $$(`[data-price="${c.id}"]`).forEach((el) => (el.innerHTML = priceHtml(c.price, priceAt(c, now())))));
+  if (!open) setText("[data-shop-lead]", `Der Vorverkauf startet am ${presaleText}. Preise und Städte kannst du dir jetzt schon ansehen.`);
+
+  // price campaign and "new tickets coming": a sticker in the hero and one at the top of the ticket shop
+  for (const el of $$("[data-hero-sale], [data-shop-sale-title]")) {
+    el.textContent = sale ? saleHeadline() : "";
+    el.hidden = !sale;
+  }
+  const news = $("[data-ticket-news]");
+  if (news) {
+    news.textContent = TOUR.ticketNews || "";
+    news.hidden = !TOUR.ticketNews;
+    $("[data-shop-sale]").hidden = !sale && !TOUR.ticketNews;
+  }
+}
+
+// ------------------------------------------------------------------ Silvester special
+// { dm: "31.12.", hour: "0 Uhr", full: "Donnerstag, 31.12.2026", short: "31.12." – with the hour if it is not midnight }
+function dayTime(time) {
+  const p = berlinParts(time);
+  const dm = `${p.day}.${p.month}.`;
+  const hour = hourText(p);
+  return { dm, hour, full: `${p.weekday}, ${dm}${p.year}`, short: ["0 Uhr", "23:59 Uhr"].includes(hour) ? dm : `${dm}, ${hour}` };
+}
+const redeemed = () => Boolean(special) && normalizeCode(getVoucher()?.code) === normalizeCode(special.code);
+// the special can be offered with one tap: it is running, and no other code is in use
+const canRedeem = () => specialNow() === "active" && !getVoucher();
+// The code in use if it is at least as good as the special for every ticket type (then it stays), otherwise "".
+function betterCode() {
+  const v = getVoucher();
+  if (!v) return "";
+  const unit = (c) => priceCart([{ showId: shop.showId, categoryId: c.id, qty: Math.max(1, v.minQty || 1) }], v, now()).lines[0].unit;
+  return TOUR.categories.every((c) => unit(c) <= specialPrice(c)) ? v.code : "";
+}
+
+function renderSpecial() {
+  const section = $("[data-special]");
+  if (!section) return;
+  const phase = specialNow();
+  const show = phase === "before" || phase === "active";
+  section.hidden = !show;
+  $("[data-special-teaser]").hidden = !show;
+  $("[data-special-faq]").hidden = !show;
+  if (!show) return;
+
+  const from = dayTime(special.start);
+  const to = dayTime(special.until);
+  const active = phase === "active";
+  setText("[data-special-name]", special.name);
+  setText("[data-special-percent]", `${special.percent} %`);
+  setText("[data-special-teaser-title]", `${special.name}: ${special.percent} %`);
+  setText("[data-special-teaser-text]", `mit Code ${special.code}, ${active ? `nur bis ${to.short}` : `ab ${from.short}`}`);
+  setText("[data-special-clock-label]", active ? "Endet in" : "Startet in");
+
+  // the code: once as plain text (screen readers, copying), once as cut-out letters, one row per word
+  setText("[data-special-code]", special.code);
+  let n = 0;
+  $("[data-special-letters]").replaceChildren(...special.code.split(" ").map((word) => {
+    const row = document.createElement("span");
+    row.className = "ransom";
+    row.append(...[...word].map((ch) => Object.assign(document.createElement("span"), { className: `ransom__l ransom__l--${[1, 2, 4, 6, 3, 5][n++ % 6]}`, textContent: ch })));
+    return row;
+  }));
+
+  $("[data-special-prices]").innerHTML = TOUR.categories.map((c) => {
+    const without = priceAt(c, now());
+    return `<li><span class="coupon__cat">${c.name}</span><span class="coupon__price">${priceHtml(c.price, specialPrice(c))}</span>${without < c.price ? `<span class="coupon__without">ohne Code ${formatPrice(without)}</span>` : ""}</li>`;
+  }).join("");
+
+  const btn = $("[data-special-redeem]");
+  btn.hidden = !active;
+  btn.textContent = redeemed() ? "Tickets aussuchen" : "Code einlösen";
+  const when = $("[data-special-when]");
+  if (redeemed()) when.textContent = "Der Code ist eingelöst. Der Rabatt ist in den Preisen schon drin.";
+  else if (active) when.textContent = nb(`Der Code gilt nur bis ${to.full}, ${to.hour}.`);
+  else {
+    when.textContent = nb(`Einlösen kannst du den Code ab ${from.full}, ${from.hour}.`);
+    const sale = saleAt(now());
+    if (sale && isOpen()) {
+      const link = Object.assign(document.createElement("a"), { href: "#tickets", textContent: sale.percent === 50 ? "Alle Tickets gibt es schon jetzt zum halben Preis" : `Alle Tickets sind schon jetzt ${sale.percent} % günstiger` });
+      when.append(" Nicht warten? ", link, ".");
+    }
+  }
+  const types = TOUR.categories.map((c) => c.name).join(" und ");
+  const normal = TOUR.categories.map((c) => `${c.name} ${formatPrice(c.price)}`).join(", ");
+  const terms = `Gilt vom ${specialPeriodText()} für ${types} in allen Städten, solange es Tickets gibt. `
+    + `Die ${special.percent} % gehen vom Normalpreis ab (${normal})${saleAt(Date.parse(special.start)) ? " und gelten statt der Halbpreis-Aktion, nicht zusätzlich" : ""}. `
+    + `Pro Bestellung ein Code und höchstens ${TOUR.maxPerOrder} Tickets. Nicht für Music Production.`;
+  setText("[data-special-terms]", terms);
+  setText("[data-special-faq-text]", `Mit dem Code ${special.code} bekommst du ${special.percent} % Rabatt auf den Normalpreis: ${TOUR.categories.map((c) => `${c.name} ${formatPrice(specialPrice(c))}`).join(", ")}. Gib ihn im Warenkorb unter „Gutscheincode“ ein. Ob groß oder klein, mit oder ohne Leerzeichen, ist egal. ${terms}`);
+  if (previewShift && !$("[data-special-status]").textContent) setText("[data-special-status]", `Vorschau: So sieht die Seite ab ${from.dm} aus. Einlösen klappt erst dann.`);
+}
+
 function tickCountdown() {
   const el = $("[data-countdown]");
-  if (!el) return;
-  let diff = Math.max(0, state.presaleStart - now());
+  const phase = specialNow();
+  if (!el || (phase !== "before" && phase !== "active")) return;
+  let diff = Math.max(0, Date.parse(phase === "before" ? special.start : special.until) - now());
   const d = Math.floor(diff / 864e5); diff -= d * 864e5;
   const h = Math.floor(diff / 36e5); diff -= h * 36e5;
   const m = Math.floor(diff / 6e4); diff -= m * 6e4;
   const s = Math.floor(diff / 1e3);
   const pad = (n) => String(n).padStart(2, "0");
-  $('[data-cd="d"]', el).textContent = d;
-  $('[data-cd="h"]', el).textContent = pad(h);
-  $('[data-cd="m"]', el).textContent = pad(m);
-  $('[data-cd="s"]', el).textContent = pad(s);
-  el.setAttribute("aria-label", `Noch ${d} Tage, ${h} Stunden und ${m} Minuten bis zum Vorverkauf`);
+  for (const [key, value] of [["d", d], ["h", pad(h)], ["m", pad(m)], ["s", pad(s)]]) $(`[data-cd="${key}"]`, el).textContent = value;
+  $('[data-cd="d"] + .countdown__unit', el).textContent = d === 1 ? "Tag" : "Tage";
+  el.setAttribute("aria-label", `Noch ${d} ${d === 1 ? "Tag" : "Tage"}, ${h} Stunden und ${m} Minuten bis zum ${phase === "before" ? "Start" : "Ende"}`);
 }
 
-function applyOpenState() {
-  const open = isOpen();
-  document.body.classList.toggle("is-open", open);
-  const lead = $("[data-shop-lead]");
-  if (lead) {
-    lead.textContent = open
-      ? "Stadt wählen, Ticketart wählen, Anzahl wählen. Bezahlt wird sicher über Stripe, dein Ticket kommt per E-Mail."
-      : `Der Vorverkauf startet am ${presaleWeekday}, ${presaleFull} um ${presaleHM} Uhr. Preise und Städte kannst du dir jetzt schon ansehen.`;
-  }
-  const claim = $("[data-footer-claim]");
-  if (claim) claim.textContent = open ? "Tickets jetzt im Vorverkauf" : `Tickets ab ${presaleFull} im Vorverkauf`;
-  updateCartButton();
+// Checks a code on the server and keeps it for the cart. Throws an error with a text for visitors if it is not valid.
+async function redeem(code) {
+  const { voucher } = await call("/api/voucher", { code }, "Der Gutschein lässt sich gerade nicht prüfen. Bitte versuch es gleich noch einmal.");
+  setVoucher(voucher);
+  return voucher;
 }
 
-let opened = isOpen();
-function startClock() {
-  tickCountdown();
-  setInterval(async () => {
-    tickCountdown();
-    if (!opened && isOpen()) {
-      opened = true;
-      await loadAvailability();
-      applyOpenState();
-      renderDates();
-      renderShop();
+function say(el, text, kind) {
+  el.textContent = text;
+  el.className = `${el.classList.contains("shop-status") ? "shop-status" : "form-status"}${kind ? ` form-status--${kind}` : ""}`;
+}
+
+function goToShop() {
+  $("#tickets").scrollIntoView();
+  $("#shop-show").focus({ preventScroll: true });
+}
+
+function initSpecial() {
+  if (!special) return;
+  // the button on the coupon leads to the shop, the ones in the shop and the cart stay where they are
+  const redeemWith = (btn, status, after) => btn?.addEventListener("click", async () => {
+    if (redeemed()) return after();
+    const better = betterCode();
+    if (better) {
+      say(status, `Dein Code ${better} bringt dir schon mehr Rabatt. Er bleibt drin.`, "ok");
+      return after();
     }
-  }, 1000);
+    btn.disabled = true;
+    say(status, "Wird geprüft …");
+    try {
+      await redeem(special.code);
+      say(status, `Code ${special.code} ist eingelöst.`, "ok");
+      after();
+    } catch (err) {
+      say(status, err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  redeemWith($("[data-special-redeem]"), $("[data-special-status]"), goToShop);
+  redeemWith($("[data-shop-redeem]"), $("[data-shop-status]"), () => $("[data-add-to-cart]").focus());
+  redeemWith($("[data-voucher-offer-apply]"), $("[data-voucher-status]"), () => $("[data-voucher-remove]").focus());
+
+  const copy = $("[data-special-copy]");
+  copy?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(special.code);
+      copy.textContent = "Kopiert!";
+    } catch {
+      copy.textContent = special.code; // no access to the clipboard: show it as text to select
+    }
+    setTimeout(() => (copy.textContent = "Code kopieren"), 2500);
+  });
+
+  // the fireworks start when the section comes into view
+  const section = $("[data-special]");
+  if (section && "IntersectionObserver" in window) {
+    const seen = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      section.classList.add("is-lit");
+      seen.disconnect();
+    }, { threshold: 0.25 });
+    seen.observe(section);
+  } else section?.classList.add("is-lit");
 }
 
 // ------------------------------------------------------------------ tour dates
+const venueText = (show) => [show.venue, show.doors && `Einlass ${show.doors}`, show.start && `Beginn ${show.start}`].filter(Boolean).join(" · ");
+
 function renderDates() {
   const list = $("[data-dates]");
   if (!list) return;
@@ -131,7 +270,7 @@ function renderDates() {
     const d = formatDate(show.date);
     const li = document.createElement("li");
     li.className = "date";
-    const venue = [show.venue, show.doors && `Einlass ${show.doors}`, show.start && `Beginn ${show.start}`].filter(Boolean).join(" · ");
+    const venue = venueText(show);
     li.innerHTML = `
       <span class="date__num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
       <span class="date__when"><span class="date__wd">${d.weekday}</span>${d.day}. ${d.month} ${d.year}</span>
@@ -150,7 +289,7 @@ function renderDates() {
     } else {
       const tag = document.createElement("span");
       tag.className = "date__tag" + (st === "soldout" ? " date__tag--soldout" : "");
-      tag.textContent = { presale: `VVK ab ${presaleDM}`, soon: "Bald", soldout: "Ausverkauft", past: "Vorbei" }[st];
+      tag.textContent = { presale: `VVK ab ${presaleDay}`, soon: "Bald", soldout: "Ausverkauft", past: "Vorbei" }[st];
       action.append(tag);
     }
     list.append(li);
@@ -160,17 +299,10 @@ function renderDates() {
 // ------------------------------------------------------------------ shop form
 const shop = { showId: TOUR.shows[0].id, catId: TOUR.categories[0].id, qty: 1 };
 
-function fillCitySelects() {
-  const shopSel = $("#shop-show");
-  if (shopSel) {
-    shopSel.innerHTML = TOUR.shows
-      .map((s) => `<option value="${s.id}">${formatDate(s.date).short} · ${s.city}</option>`)
-      .join("");
-  }
-  const alarmSel = $("[data-city-select]");
-  if (alarmSel) {
-    TOUR.shows.forEach((s) => alarmSel.add(new Option(`${s.city} (${formatDate(s.date).short})`, s.city)));
-  }
+// What the chosen number of tickets costs with the code that is in use: { regular, price, unit }, and why a code does not count.
+function quote(cat) {
+  const { lines, problem } = priceCart([{ showId: shop.showId, categoryId: cat.id, qty: shop.qty }], getVoucher(), now());
+  return { ...lines[0], problem };
 }
 
 function selectShow(id) {
@@ -182,7 +314,7 @@ function selectShow(id) {
 
 function availText(st) {
   switch (st.status) {
-    case "presale": return `Ab ${presaleDM} um ${presaleH}`;
+    case "presale": return `Ab ${presaleDay} um ${hourText(start)}`;
     case "soon": return "Bald verfügbar";
     case "soldout": return "Ausverkauft";
     case "past": return "Konzert ist vorbei";
@@ -197,7 +329,6 @@ function renderShop() {
   const show = showById(shop.showId);
   const d = formatDate(show.date);
 
-  // ticket types
   wrap.innerHTML = "";
   TOUR.categories.forEach((c) => {
     const st = statusFor(show.id, c.id);
@@ -207,7 +338,8 @@ function renderShop() {
       <input type="radio" name="category" value="${c.id}">
       <span class="ticket-type__card">
         <span class="ticket-type__name">${c.name}</span>
-        <span class="ticket-type__price">${priceHtml(c.price, priceAt(c, now()))}</span>
+        <span class="ticket-type__price" data-type-price="${c.id}"></span>
+        <span class="ticket-type__code" data-type-code="${c.id}"></span>
         ${c.note ? `<span class="ticket-type__note">${c.note}</span>` : ""}
         <span class="ticket-type__avail${st.status === "low" ? " ticket-type__avail--low" : ""}">${availText(st)}</span>
       </span>`;
@@ -217,8 +349,8 @@ function renderShop() {
     wrap.append(label);
   });
 
-  const venue = [show.venue, show.doors && `Einlass ${show.doors}`, show.start && `Beginn ${show.start}`].filter(Boolean).join(" · ");
-  $("[data-show-meta]").textContent = `${d.weekday === "FR" ? "Freitag" : d.weekday}, ${d.short}${venue ? " · " + venue : " · Location wird noch bekanntgegeben"}`;
+  const venue = venueText(show);
+  $("[data-show-meta]").textContent = `${d.weekday === "FR" ? "Freitag" : d.weekday}, ${d.short} · ${venue || "Location wird noch bekanntgegeben"}`;
   renderShopState();
 }
 
@@ -228,6 +360,7 @@ function inCart(showId, catId) {
 function cartTotalQty() { return getCart().reduce((n, i) => n + i.qty, 0); }
 
 function renderShopState() {
+  if (!$("#shop-form")) return;
   const show = showById(shop.showId);
   const cat = categoryById(shop.catId);
   const st = statusFor(show.id, cat.id);
@@ -238,36 +371,52 @@ function renderShopState() {
   shop.qty = Math.min(Math.max(1, Number(qtyInput.value) || 1), max);
   qtyInput.value = shop.qty;
   qtyInput.max = max;
-  $('[data-step="-1"]').disabled = shop.qty <= 1;
-  $('[data-step="1"]').disabled = shop.qty >= max;
-
-  $("[data-line-total]").innerHTML = priceHtml(cat.price * shop.qty, priceAt(cat, now()) * shop.qty);
+  $('#shop-form [data-step="-1"]').disabled = shop.qty <= 1;
+  $('#shop-form [data-step="1"]').disabled = shop.qty >= max;
   $("[data-qty-meta]").textContent = room < TOUR.maxPerOrder ? `Im Warenkorb: ${cartTotalQty()} von max. ${TOUR.maxPerOrder} Tickets` : `Max. ${TOUR.maxPerOrder} Tickets pro Bestellung`;
+
+  // prices: with a redeemed code the reduced price is the main one, during the special the price with its code stands below
+  const rule = getVoucher();
+  TOUR.categories.forEach((c) => {
+    const q = quote(c);
+    $(`[data-type-price="${c.id}"]`).innerHTML = priceHtml(c.price, q.unit);
+    $(`[data-type-code="${c.id}"]`).textContent = q.unit < q.price ? `mit Code ${rule.code}` : canRedeem() ? `${formatPrice(specialPrice(c))} mit Code ${special.code}` : "";
+  });
+  const q = quote(cat);
+  $("[data-line-total]").innerHTML = priceHtml(cat.price * shop.qty, q.unit * shop.qty);
+  const note = $("[data-shop-voucher]");
+  const offer = canRedeem();
+  note.hidden = !rule && !offer;
+  $("[data-shop-redeem]").hidden = !offer;
+  $("[data-shop-voucher-text]").textContent = rule
+    ? q.problem || `Code ${rule.code} ist eingelöst: ${describeVoucher(rule)}.`
+    : offer ? `${special.name}: ${special.percent} % mit Code ${special.code}.` : "";
 
   const btn = $("[data-add-to-cart]");
   const status = $("[data-shop-status]");
   let reason = "";
-  if (st.status === "presale") reason = `Der Vorverkauf startet am ${presaleFull} um ${presaleHM} Uhr.`;
+  if (st.status === "presale") reason = `Der Vorverkauf startet am ${presaleText}.`;
   else if (st.status === "soon") reason = `Für ${show.city} sind noch keine Tickets im Verkauf.`;
   else if (st.status === "soldout") reason = `${cat.name} in ${show.city} ist ausverkauft.`;
   else if (st.status === "past") reason = "Dieses Konzert ist vorbei.";
   else if (room <= 0) reason = `Mehr als ${TOUR.maxPerOrder} Tickets pro Bestellung gehen nicht.`;
   else if (left <= 0) reason = "Alle verfügbaren Tickets liegen schon in deinem Warenkorb.";
   btn.disabled = Boolean(reason);
-  btn.textContent = st.status === "presale" ? `Ab ${presaleDM} · ${presaleH}` : "In den Warenkorb";
-  status.textContent = reason;
+  btn.textContent = st.status === "presale" ? `Ab ${presaleDay} · ${hourText(start)}` : "In den Warenkorb";
+  say(status, reason);
 
   // preview ticket
   const d = formatDate(show.date);
   $("[data-preview-city]").textContent = show.city;
   $("[data-preview-date]").textContent = `${d.weekday} · ${d.short}`;
   $("[data-preview-cat]").textContent = cat.name;
-  $("[data-preview-price]").textContent = formatPrice(priceAt(cat, now()));
+  $("[data-preview-price]").textContent = formatPrice(q.unit);
 }
 
 function initShopForm() {
   const form = $("#shop-form");
   if (!form) return;
+  $("#shop-show").innerHTML = TOUR.shows.map((s) => `<option value="${s.id}">${formatDate(s.date).short} · ${s.city}</option>`).join("");
   $("#shop-show").addEventListener("change", (e) => selectShow(e.target.value));
   $("#shop-qty").addEventListener("change", renderShopState);
   $$("[data-step]", form).forEach((b) =>
@@ -279,43 +428,17 @@ function initShopForm() {
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     if ($("[data-add-to-cart]").disabled) return;
+    const added = `${shop.qty} × ${categoryById(shop.catId).name} ${showById(shop.showId).city} liegt im Warenkorb.`;
     addToCart(shop.showId, shop.catId, shop.qty);
-    const show = showById(shop.showId);
-    $("[data-shop-status]").textContent = `${shop.qty} × ${categoryById(shop.catId).name} ${show.city} liegt im Warenkorb.`;
     $("#shop-qty").value = 1;
     renderShopState();
+    if (!$("[data-shop-status]").textContent) say($("[data-shop-status]"), added);
     openCart();
   });
-  $$("[data-max-per-order]").forEach((el) => (el.textContent = TOUR.maxPerOrder));
   const notice = $("[data-shop-notice]");
   if (notice && TOUR.shopNotice) {
     notice.textContent = TOUR.shopNotice;
     notice.hidden = false;
-  }
-  initSaleNotes();
-}
-
-// Price campaign and "new tickets coming": a sticker in the hero and one at the top of the ticket shop.
-function initSaleNotes() {
-  const sale = saleAt(now());
-  const box = $("[data-shop-sale]");
-  if (box) {
-    if (sale) {
-      $("[data-shop-sale-title]", box).textContent = saleHeadline();
-      // one line per ticket type: "Stehplatz 14,95 € statt 29,90 €"
-      $("[data-shop-sale-prices]", box).replaceChildren(...priceListText().split(", ").map((t) => Object.assign(document.createElement("span"), { textContent: t })));
-    }
-    $("[data-shop-sale-title]", box).hidden = !sale;
-    $("[data-shop-sale-prices]", box).hidden = !sale;
-    const news = $("[data-ticket-news]", box);
-    news.textContent = TOUR.ticketNews || "";
-    news.hidden = !TOUR.ticketNews;
-    box.hidden = !sale && !TOUR.ticketNews;
-  }
-  const hero = $("[data-hero-sale]");
-  if (hero && sale) {
-    hero.textContent = saleHeadline();
-    hero.hidden = false;
   }
 }
 
@@ -330,7 +453,7 @@ function setCart(items) {
   localStorage.setItem(CART_KEY, JSON.stringify(items));
   renderCart();
   updateCartButton();
-  if ($("#shop-form")) renderShopState();
+  renderShopState();
 }
 // The voucher the buyer entered (as the server described it). The checkout checks it again.
 function getVoucher() {
@@ -344,6 +467,8 @@ function getVoucher() {
 function setVoucher(v) {
   if (v) localStorage.setItem(VOUCHER_KEY, JSON.stringify(v)); else localStorage.removeItem(VOUCHER_KEY);
   renderCart();
+  renderShopState();
+  renderSpecial();
 }
 function addToCart(showId, catId, qty) {
   const items = getCart();
@@ -352,12 +477,13 @@ function addToCart(showId, catId, qty) {
   setCart(items);
 }
 
+// Top right: a link to the ticket shop while the cart is empty, the cart as soon as something is in it.
 function updateCartButton() {
   const n = cartTotalQty();
-  $$("[data-cart-count]").forEach((el) => (el.textContent = n));
+  setText("[data-cart-count]", n);
+  $$("[data-ticket-link]").forEach((a) => (a.hidden = n > 0));
   $$("[data-open-cart]").forEach((b) => {
-    b.dataset.empty = String(n === 0);
-    b.hidden = !isOpen() && n === 0;
+    b.hidden = n === 0;
     b.setAttribute("aria-label", `Warenkorb, ${n} ${n === 1 ? "Ticket" : "Tickets"}`);
   });
 }
@@ -379,12 +505,14 @@ function renderCart() {
     const price = line.unit < line.regular
       ? `<s><span class="sr-only">Normalpreis </span>${formatPrice(line.regular * item.qty)}</s> <span class="sr-only">jetzt </span>${formatPrice(line.unit * item.qty)}`
       : formatPrice(line.unit * item.qty);
+    // what makes it cheaper: the special replaces the campaign, other codes come on top of it
+    const why = line.unit < line.price ? ` · mit Code ${rule.code}` : line.price < line.regular ? " · Aktionspreis" : "";
     const li = document.createElement("li");
     li.className = "cart-item";
     li.innerHTML = `
       <p class="cart-item__title">${show.city} · ${cat.name}</p>
       <p class="cart-item__price">${price}</p>
-      <p class="cart-item__meta">ZAEVEN Tour 2027 · ${d.weekday} ${d.short} · ${formatPrice(line.unit)} pro Ticket${line.price < line.regular ? " · Aktionspreis" : ""}</p>
+      <p class="cart-item__meta">${d.weekday} ${d.short} · ${formatPrice(line.unit)} pro Ticket${why}</p>
       <div class="cart-item__row">
         <div class="stepper">
           <button class="stepper__btn" type="button" data-d="-1" aria-label="Ein Ticket weniger: ${show.city} ${cat.name}">−</button>
@@ -424,7 +552,7 @@ function renderCart() {
     li.innerHTML = `
       <p class="cart-item__title">${n > 1 ? n + " × " : ""}${show.city} · ${cat.name}</p>
       <p class="cart-item__price">${formatPrice(0)}</p>
-      <p class="cart-item__meta">${n === 1 ? "Freiticket" : "Freitickets"} mit Gutschein ${rule.code} · ZAEVEN Tour 2027 · ${d.weekday} ${d.short}</p>`;
+      <p class="cart-item__meta">${n === 1 ? "Freiticket" : "Freitickets"} mit Gutschein ${rule.code} · ${d.weekday} ${d.short}</p>`;
     list.append(li);
   }
   $("[data-cart-total]").textContent = formatPrice(priced.total);
@@ -443,17 +571,14 @@ function renderVoucher(rule, priced, hasItems) {
   form.hidden = !hasItems;
   $("[data-voucher-entry]").hidden = Boolean(rule);
   $("[data-voucher-applied]").hidden = !rule;
+  $("[data-voucher-offer]").hidden = !canRedeem();
+  if (canRedeem()) $("[data-voucher-offer-text]").textContent = `${special.percent} % mit Code ${special.code}`;
   const status = $("[data-voucher-status]");
   if (rule) {
     $("[data-voucher-code]").textContent = rule.code;
     $("[data-voucher-label]").textContent = describeVoucher(rule);
-    if (priced.problem) {
-      status.textContent = priced.problem;
-      status.className = "form-status form-status--error";
-    } else if (status.classList.contains("form-status--error")) {
-      status.textContent = "";
-      status.className = "form-status";
-    }
+    if (priced.problem) say(status, priced.problem, "error");
+    else if (status.classList.contains("form-status--error")) say(status, "");
   }
 }
 
@@ -463,34 +588,26 @@ function initVoucher() {
   const input = $("[data-voucher-input]");
   const btn = $("[data-voucher-apply]");
   const status = $("[data-voucher-status]");
-  const say = (text, kind) => { status.textContent = text; status.className = `form-status${kind ? " form-status--" + kind : ""}`; };
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const code = input.value.trim();
-    if (!code) { say("Bitte gib einen Gutscheincode ein.", "error"); input.focus(); return; }
+    if (!code) { say(status, "Bitte gib einen Gutscheincode ein.", "error"); input.focus(); return; }
     btn.disabled = true;
-    say("Wird geprüft …");
+    say(status, "Wird geprüft …");
     try {
-      const res = await fetch("/api/voucher", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.voucher) throw new Error(data.message || "Der Gutschein lässt sich gerade nicht prüfen. Bitte versuch es gleich noch einmal.");
+      const voucher = await redeem(code);
       input.value = "";
-      say(`Gutschein ${data.voucher.code} eingelöst.`, "ok");
-      setVoucher(data.voucher);
+      say(status, `Gutschein ${voucher.code} eingelöst.`, "ok");
       $("[data-voucher-remove]").focus();
     } catch (err) {
-      say(err.message.startsWith("Failed") ? "Der Gutschein lässt sich gerade nicht prüfen. Bitte versuch es gleich noch einmal." : err.message, "error");
+      say(status, err.message, "error");
       input.focus();
     } finally {
       btn.disabled = false;
     }
   });
   $("[data-voucher-remove]").addEventListener("click", () => {
-    say("", "");
+    say(status, "");
     setVoucher(null);
     input.focus();
   });
@@ -509,14 +626,14 @@ function initCart() {
   $$("[data-open-cart]").forEach((b) => b.addEventListener("click", openCart));
   $("[data-close-cart]").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  // emptied and closed: the cart button is gone, so the focus moves on to the ticket link in its place
+  dlg.addEventListener("close", () => { if (document.activeElement === document.body) $("[data-ticket-link]:not([hidden])")?.focus(); });
   const form = $("[data-checkout-form]");
   const status = $("[data-checkout-status]");
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    status.className = "form-status";
     if (!form.agb.checked) {
-      status.textContent = "Bitte bestätige die Ticket-AGB.";
-      status.classList.add("form-status--error");
+      say(status, "Bitte bestätige die Ticket-AGB.", "error");
       form.agb.focus();
       return;
     }
@@ -525,26 +642,16 @@ function initCart() {
     const btn = $("[data-checkout]");
     btn.disabled = true;
     btn.textContent = "Kasse wird geöffnet …";
-    status.textContent = "";
+    say(status, "");
+    const down = "Die Kasse ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.";
     try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ items: items.map((i) => ({ showId: i.showId, categoryId: i.catId, qty: i.qty })), voucher: getVoucher()?.code || "" }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.url) {
-        location.href = data.url;
-        return;
-      }
-      // the code ran out or expired in the meantime: take it out, so the cart shows the real price again
-      if (["voucher_invalid", "voucher_expired", "voucher_not_yet", "voucher_used_up"].includes(data.error)) setVoucher(null);
-      throw new Error(data.message || "Die Kasse ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal.");
+      const { url } = await call("/api/checkout", { items: items.map((i) => ({ showId: i.showId, categoryId: i.catId, qty: i.qty })), voucher: getVoucher()?.code || "" }, down);
+      if (!url) throw new Error(down);
+      location.href = url;
     } catch (err) {
-      status.textContent = err.message.startsWith("Failed") || err.message.includes("JSON")
-        ? "Die Kasse ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal."
-        : err.message;
-      status.classList.add("form-status--error");
+      // the code ran out or expired in the meantime: take it out, so the cart shows the real price again
+      if (["voucher_invalid", "voucher_expired", "voucher_not_yet", "voucher_used_up"].includes(err.code)) setVoucher(null);
+      say(status, err.message, "error");
       btn.disabled = false;
       btn.textContent = "Zur Kasse";
       await loadAvailability();
@@ -554,77 +661,35 @@ function initCart() {
   });
 }
 
-// ------------------------------------------------------------------ ticket alarm (Netlify Forms)
-function initAlarm() {
-  const form = $("[data-alarm-form]");
-  if (!form) return;
-  const status = $("[data-alarm-status]");
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    status.className = "form-status";
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-    const btn = $("button[type=submit]", form);
-    btn.disabled = true;
-    try {
-      const res = await fetch("/", {
-        method: "POST",
-        headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(new FormData(form)).toString(),
-      });
-      if (!res.ok) throw new Error(res.status);
-      form.reset();
-      status.textContent = "Ticket-Alarm ist an. Wir melden uns zum Vorverkaufsstart.";
-      status.classList.add("form-status--ok");
-    } catch {
-      status.textContent = "Das hat nicht geklappt. Bitte versuch es noch einmal.";
-      status.classList.add("form-status--error");
-    } finally {
-      btn.disabled = false;
-    }
-  });
-}
-
 // ------------------------------------------------------------------ tour newsletter (double opt-in)
 function initNewsletter() {
   const form = $("[data-newsletter-form]");
   if (!form) return;
   const status = $("[data-newsletter-status]");
+  const btn = $("button[type=submit]", form);
+  btn.disabled = false; // off in the HTML until this script takes over: otherwise the address would end up in the URL
   const citySel = $("[data-news-city]", form);
   TOUR.shows.forEach((s) => citySel.add(new Option(`${s.city} (${formatDate(s.date).short})`, s.id)));
-  const say = (text, kind) => {
-    status.textContent = text;
-    status.className = `form-status form-status--${kind}`;
-  };
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!form.email.value.trim() || !form.email.validity.valid) {
-      say("Bitte gib eine gültige E-Mail-Adresse ein.", "error");
+      say(status, "Bitte gib eine gültige E-Mail-Adresse ein.", "error");
       form.email.focus();
       return;
     }
     if (!form.consent.checked) {
-      say("Bitte setz den Haken, damit wir dir den Newsletter schicken dürfen.", "error");
+      say(status, "Bitte setz den Haken, damit wir dir den Newsletter schicken dürfen.", "error");
       form.consent.focus();
       return;
     }
-    const btn = $("button[type=submit]", form);
     btn.disabled = true;
-    say("", "ok");
+    say(status, "");
     try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ action: "subscribe", email: form.email.value, city: citySel.value, consent: true, website: form.website.value }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || "Das hat nicht geklappt. Bitte versuch es noch einmal.");
+      await call("/api/newsletter", { action: "subscribe", email: form.email.value, city: citySel.value, consent: true, website: form.website.value }, "Das hat nicht geklappt. Bitte versuch es noch einmal.");
       form.reset();
-      say("Fast geschafft! Wir haben dir gerade eine E-Mail geschickt. Klick dort auf „Anmeldung bestätigen“, dann kommt sofort deine erste Ausgabe.", "ok");
+      say(status, "Fast geschafft! Wir haben dir gerade eine E-Mail geschickt. Klick dort auf „Anmeldung bestätigen“, dann kommt sofort deine erste Ausgabe.", "ok");
     } catch (err) {
-      say(err.message.startsWith("Failed") ? "Das hat nicht geklappt. Bitte versuch es noch einmal." : err.message, "error");
+      say(status, err.message, "error");
     } finally {
       btn.disabled = false;
     }
@@ -632,28 +697,7 @@ function initNewsletter() {
 }
 
 // ------------------------------------------------------------------ misc
-function initNav() {
-  const toggle = $(".nav-toggle");
-  const nav = $("#site-nav");
-  if (!toggle || !nav) return;
-  const set = (open) => { toggle.setAttribute("aria-expanded", String(open)); nav.classList.toggle("is-open", open); };
-  toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
-  $$("a", nav).forEach((a) => a.addEventListener("click", () => set(false)));
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("is-open")) { set(false); toggle.focus(); } });
-}
-
-function initSocial() {
-  const ul = $("[data-social]");
-  if (!ul) return;
-  const names = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", spotify: "Spotify" };
-  Object.entries(TOUR.social).forEach(([k, url]) => {
-    if (!url) return;
-    const li = document.createElement("li");
-    li.innerHTML = `<a href="${url}" target="_blank" rel="noopener">${names[k] || k}</a>`;
-    ul.append(li);
-  });
-}
-
+// The dates for Google ("Events"), always with the current price.
 function injectEventData() {
   const origin = location.origin;
   const events = TOUR.shows.map((s) => ({
@@ -671,7 +715,7 @@ function injectEventData() {
       "@type": "Offer", name: c.name, price: (priceAt(c, now()) / 100).toFixed(2), priceCurrency: TOUR.currency.toUpperCase(),
       ...(saleAt(now()) ? { priceValidUntil: TOUR.sale.until.slice(0, 10) } : {}),
       url: `${origin}/#tickets`, validFrom: TOUR.presaleStart,
-      availability: isOpen() ? "https://schema.org/InStock" : "https://schema.org/PreOrder",
+      availability: { available: "https://schema.org/InStock", low: "https://schema.org/LimitedAvailability", soldout: "https://schema.org/SoldOut" }[statusFor(s.id, c.id).status] || "https://schema.org/PreOrder",
     })),
   }));
   const script = document.createElement("script");
@@ -680,69 +724,72 @@ function injectEventData() {
   document.head.append(script);
 }
 
-function initFaqPrices() {
-  const el = $("[data-faq-prices]");
-  if (!el) return;
-  const sale = saleAt(now());
-  el.textContent = sale
-    ? `${saleHeadline()}: ${priceListText()}. Danach gelten wieder die normalen Preise. Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.`
-    : `${priceListText()}. Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.`;
+function renderFaq() {
+  const all = "Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.";
+  setText("[data-faq-prices]", saleAt(now()) ? `${saleHeadline()}: ${priceListText()}. Danach gelten wieder die normalen Preise. ${all}` : `${priceListText()}. ${all}`);
+  const venue = $("[data-faq-venue]");
+  if (venue) venue.hidden = TOUR.shows.every((s) => s.venue);
 }
 
 // Hint at the Christmas Eve giveaway in the hero, from the start of the sign-up until the draw.
-function initGiveawayTeaser() {
+function renderGiveawayTeaser() {
   const el = $("[data-gw-teaser]");
   const g = TOUR.giveaway;
   if (!el || !g) return;
-  const phase = giveawayPhase(Date.now());
-  if (phase !== "open" && phase !== "closed") return;
+  const phase = giveawayPhase(now());
+  el.hidden = phase !== "open" && phase !== "closed";
   $("[data-gw-teaser-prizes]", el).textContent = `${g.tickets} Tickets + ${g.golden} Goldene Tickets`;
   $("[data-gw-teaser-cta]", el).textContent = phase === "open" ? "Jetzt mitmachen" : "Auslosung am 24.12.";
-  el.hidden = false;
-}
-
-// Merch: the menu item and the section appear only while the Shopify shop is open (TOUR.merch).
-function initMerch() {
-  const url = merchUrl();
-  if (!url) return;
-  $$("[data-merch-link]").forEach((a) => (a.href = url));
-  $$("[data-merch]").forEach((el) => (el.hidden = false));
 }
 
 // ------------------------------------------------------------------ start
-async function start() {
-  $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
-  initNav();
-  initSocial();
-  initFaqPrices();
-  fillCitySelects();
-  initShopForm();
-  initCart();
-  initVoucher();
-  initAlarm();
-  initNewsletter();
-  initGiveawayTeaser();
-  initMerch();
-  applyOpenState();
+function renderAll() {
+  renderOffer();
+  renderSpecial();
+  renderGiveawayTeaser();
   renderDates();
   renderShop();
   renderCart();
-  startClock();
+  renderFaq();
+  updateCartButton();
+}
+
+// Presale, price campaign, special and giveaway begin and end by themselves, also while the page is open.
+const phases = () => [isOpen(), specialNow(), Boolean(saleAt(now())), TOUR.giveaway && giveawayPhase(now())].join();
+let shown = "";
+function tick() {
+  tickCountdown();
+  if (phases() === shown) return;
+  shown = phases();
+  renderAll();
+  tickCountdown();
+}
+
+async function init() {
+  initShopForm();
+  initCart();
+  initVoucher();
+  initNewsletter();
+  initSpecial();
+  tick();
+
+  // The special only appears now, so a link to a section below it (or to the special) has to be followed again.
+  const isNew = performance.getEntriesByType("navigation")[0]?.type !== "reload";
+  if (isNew && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
 
   await loadAvailability();
-  opened = isOpen();
-  applyOpenState();
-  renderDates();
-  renderShop();
+  shown = phases();
+  renderAll();
   tickCountdown();
   injectEventData();
+  setInterval(tick, 1000);
 
   const p = new URLSearchParams(location.search);
-  if (p.get("show") && showById(p.get("show"))) selectShow(p.get("show"));
+  if (showById(p.get("show"))) selectShow(p.get("show"));
   if (p.get("abgebrochen")) {
-    $("[data-shop-status]").textContent = "Zahlung abgebrochen. Deine Tickets liegen noch im Warenkorb.";
-    $("#tickets")?.scrollIntoView();
+    say($("[data-shop-status]"), "Zahlung abgebrochen. Deine Tickets liegen noch im Warenkorb.");
+    $("#tickets").scrollIntoView();
   }
 }
 
-start();
+init();

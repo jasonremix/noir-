@@ -1,5 +1,7 @@
 // newsletter.html: confirm a sign-up (?bestaetigen=…) or unsubscribe (?abmelden=…).
 // Both need a click on a button, so link scanners in mail programs cannot do it by accident.
+import { call } from "./api.js";
+
 const $ = (s, r = document) => r.querySelector(s);
 const params = new URLSearchParams(location.search);
 const confirmToken = params.get("bestaetigen");
@@ -11,21 +13,15 @@ function show(state, message, focus = false) {
   if (focus) $(`[data-state="${state}"] h1`)?.focus();
 }
 
-async function call(action, token, button, done) {
+async function send(action, token, button, done) {
   button.disabled = true;
   $("[data-status]").textContent = "";
   try {
-    const res = await fetch("/api/newsletter", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action, token }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) return show(done, "", true);
-    if (res.status === 404 || res.status === 400) return show("error", data.message, true);
-    throw new Error(data.message);
+    await call("/api/newsletter", { action, token });
+    show(done, "", true);
   } catch (err) {
-    $("[data-status]").textContent = err.message || "Das hat nicht geklappt. Bitte versuch es gleich noch einmal.";
+    if (err.status === 404 || err.status === 400) return show("error", err.message, true);
+    $("[data-status]").textContent = err.message;
     button.disabled = false;
   }
 }
@@ -34,11 +30,11 @@ document.querySelectorAll("[data-state] h1").forEach((h) => h.setAttribute("tabi
 if (confirmToken) {
   show("confirm");
   const btn = $('[data-action="confirm"]');
-  btn.addEventListener("click", () => call("confirm", confirmToken, btn, "confirmed"));
+  btn.addEventListener("click", () => send("confirm", confirmToken, btn, "confirmed"));
 } else if (unsubToken) {
   show("unsubscribe");
   const btn = $('[data-action="unsubscribe"]');
-  btn.addEventListener("click", () => call("unsubscribe", unsubToken, btn, "unsubscribed"));
+  btn.addEventListener("click", () => send("unsubscribe", unsubToken, btn, "unsubscribed"));
 } else {
   show("error", "Hier fehlt der Link aus deiner E-Mail. Zum Anmelden geht es auf der Startseite.");
 }

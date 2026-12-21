@@ -56,6 +56,7 @@ export function fakeStripe({ baseUrl = "http://localhost" } = {}) {
           const s = {
             id,
             object: "checkout.session",
+            created: Math.floor(Date.now() / 1000),
             url: `${baseUrl}/__dev/checkout?id=${id}`,
             status: "open",
             payment_status: "unpaid",

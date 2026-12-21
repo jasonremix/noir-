@@ -1,52 +1,41 @@
-// Rendert public/assets/img/og.jpg (1200x630) aus den Bausteinen der Startseite.
+// Rendert public/assets/img/og.jpg (1200x630), das Bild der Link-Vorschau, aus dem Plakat der Startseite.
+// Es bleibt über Monate stehen: keine Preise, keine Aktionen, keine Fristen hineinschreiben.
 // Vorher den Dev-Server starten: npm run dev  (Port 8888 oder PORT=...)
-// Dann: node tools/make-og.cjs [http://localhost:8888]
+// Dann: node tools/make-og.cjs [http://localhost:8888] [Zieldatei]
 const { chromium } = require('playwright');
 const path = require('path');
 const BASE = process.argv[2] || 'http://localhost:8888';
-const OUT = path.join(__dirname, '..', 'public', 'assets', 'img', 'og.jpg');
+const OUT = process.argv[3] || path.join(__dirname, '..', 'public', 'assets', 'img', 'og.jpg');
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });
   await p.evaluate(() => {
-    const inner = document.querySelector('.hero__inner').cloneNode(true);
-    inner.querySelector('.presale').remove();
-    inner.style.cssText = 'width:1060px;max-width:none;margin:0;position:absolute;left:0;top:0;transform-origin:0 0;';
-    const og = document.createElement('div');
-    og.id = 'og';
-    og.style.cssText = 'position:fixed;inset:0;width:1200px;height:630px;z-index:99999;overflow:hidden;background:var(--paper) url(/assets/img/paper.jpg);';
-    const left = document.createElement('div');
-    left.style.cssText = 'position:absolute;left:52px;top:22px;width:520px;height:586px;';
-    left.appendChild(inner);
-    og.appendChild(left);
-    const strip = document.createElement('img');
-    strip.src = '/assets/img/purple-tall.webp';
-    strip.style.cssText = 'position:absolute;right:-150px;top:-40px;height:720px;width:auto;transform:rotate(3deg);filter:var(--shadow-cutout);';
-    og.appendChild(strip);
-    const right = document.createElement('div');
-    right.style.cssText = 'position:absolute;left:630px;top:0;width:430px;height:630px;display:flex;flex-direction:column;justify-content:center;gap:18px;color:var(--ink);';
-    right.innerHTML = `
-      <div style="background:var(--paper-light);padding:26px 28px 24px;box-shadow:6px 6px 0 var(--purple);transform:rotate(-1.5deg)">
-        <p style="margin:0 0 6px;font:700 22px/1 var(--f-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--purple)">Vorverkauf ab</p>
-        <p style="margin:0;font:700 64px/0.95 var(--f-cond);letter-spacing:.01em">11.12.2026</p>
-        <p style="margin:6px 0 0;font:600 28px/1 var(--f-cond);letter-spacing:.06em;text-transform:uppercase">Freitag · 16 Uhr</p>
-      </div>
-      <div style="background:var(--ink);color:var(--paper-light);padding:18px 24px;transform:rotate(1deg)">
-        <p style="margin:0;font:700 30px/1.05 var(--f-cond);letter-spacing:.06em;text-transform:uppercase">12 Städte</p>
-        <p style="margin:4px 0 0;font:500 22px/1.1 var(--f-cond);letter-spacing:.04em">06.08. – 22.10.2027</p>
-      </div>`;
-    og.appendChild(right);
-    document.body.appendChild(og);
-    document.documentElement.style.overflow = 'hidden';
-    const h = inner.getBoundingClientRect().height;
-    const s = Math.min(520 / 1060, 586 / h);
-    inner.style.transform = `scale(${s})`;
-    window.__s = { h, s };
-  });
-  await p.waitForTimeout(800);
+    const css = (el, text) => { el.style.cssText = text; return el; };
+    const og = css(document.createElement('div'), 'position:fixed;inset:0;z-index:99999;overflow:hidden;background:var(--paper) url(/assets/img/paper.jpg);');
+    og.innerHTML = '<img src="/assets/img/purple-tall.webp" alt="" style="position:absolute;right:-150px;top:-40px;height:720px;width:auto;transform:rotate(3deg);filter:var(--shadow-cutout)">';
 
-  await p.screenshot({ path: OUT, type: 'jpeg', quality: 86, clip: { x: 0, y: 0, width: 1200, height: 630 } });
+    // links das Plakat, so groß wie es in die Höhe passt
+    const poster = css(document.querySelector('.poster').cloneNode(true), 'position:absolute;left:44px;top:20px;width:620px;max-width:none;margin:0;transform-origin:0 0;');
+    og.append(poster);
+
+    const right = css(document.createElement('div'), 'position:absolute;left:640px;top:0;width:430px;height:630px;display:flex;flex-direction:column;justify-content:center;gap:20px;color:var(--ink);');
+    right.innerHTML = `
+      <div style="background:var(--paper-light);padding:28px 30px 26px;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--purple);transform:rotate(-1.5deg)">
+        <p style="margin:0;font:700 66px/.98 var(--f-cond);text-transform:uppercase">Tickets jetzt</p>
+        <p style="margin:6px 0 0;font:700 39px/1 var(--f-cond);letter-spacing:.05em;text-transform:uppercase;color:var(--purple)">im Vorverkauf</p>
+      </div>
+      <div style="background:var(--ink);color:var(--paper-light);padding:20px 26px;transform:rotate(1deg)">
+        <p style="margin:0;font:700 32px/1.05 var(--f-cond);letter-spacing:.05em;text-transform:uppercase">12 Städte</p>
+        <p style="margin:5px 0 0;font:600 26px/1.1 var(--f-cond);letter-spacing:.03em">06.08. – 22.10.2027</p>
+      </div>`;
+    og.append(right);
+    document.body.append(og);
+    document.documentElement.style.overflow = 'hidden';
+    poster.style.transform = `scale(${Math.min(1, 590 / poster.offsetHeight)})`;
+  });
+  await p.waitForTimeout(500);
+  await p.screenshot({ path: OUT, type: 'jpeg', quality: 78 });
   await b.close();
   console.log('geschrieben:', OUT);
 })();

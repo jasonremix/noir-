@@ -12,7 +12,7 @@ Output (public/assets/img/):
   tape-*.webp         masking tape
   swatch.webp         purple dry-brush swatch behind the date numbers
   brushline.webp      purple dry-brush underline
-  drybrush.png        mask that gives the big ZAEVEN its dry-brush gaps
+  drybrush.webp       mask that gives the big ZAEVEN its dry-brush gaps (its transparency is the mask)
   crowd.jpg           crowd silhouette with purple stage light (footer)
   purple-bg.jpg       purple paper texture for the dark shop section
   logo.svg            the ZAEVEN logo as SVG, from assets-src/logo.json
@@ -91,11 +91,15 @@ def paper_color(h, w, rng, base=PAPER, mott=6.0, grain=5.0):
     return np.clip(base[None, None, :] + m[..., None], 0, 255)
 
 
-def save_rgba(rgb, alpha, path, quality=84):
+def save_rgba(rgb, alpha, path, quality=62, scale=1.0):
+    """The paper grain is what makes these files big, so it is compressed hard. `scale` shrinks pictures
+    that the site never shows at full size (check with twice the CSS width, three times on phones)."""
     a = np.clip(alpha * 255, 0, 255).astype(np.uint8)
     im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), a]), "RGBA")
     im = im.crop(im.getbbox())
-    im.save(path, "WEBP", quality=quality, method=6)
+    if scale != 1:
+        im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+    im.save(path, "WEBP", quality=quality, alpha_quality=60, method=6)
     return im.size
 
 
@@ -116,6 +120,9 @@ PHOTOS = {
                  (818, 672), (838, 650), (840, 600), (838, 560), (850, 535), (860, 500), (868, 470)],
     "rose": [(32, 612), (120, 604), (214, 610), (220, 700), (214, 792), (120, 798), (30, 790), (26, 700)],
 }
+
+
+PHOTO_SCALE = {"selfie": 0.69, "portrait": 0.7, "sweater": 0.7}
 
 
 def make_photos(poster):
@@ -140,7 +147,7 @@ def make_photos(poster):
         edge = np.clip(1 - np.abs(inner - 0.5) * 2, 0, 1)[..., None]
         rim = rim * (1 - 0.18 * edge)
         rgb = photo * inner[..., None] + rim * (1 - inner[..., None])
-        size = save_rgba(rgb, mask, OUT / f"photo-{name}.webp")
+        size = save_rgba(rgb, mask, OUT / f"photo-{name}.webp", quality=74, scale=PHOTO_SCALE.get(name, 1))
         print("photo", name, size)
 
 
@@ -188,7 +195,7 @@ PURPLE_DARK = np.array([52, 20, 58], dtype=np.float32)
 LAVENDER = np.array([190, 158, 212], dtype=np.float32)
 
 
-def torn_piece(name, w, h, corners, rng, base, light, dark, rim=(3, 13), amp=5, sigma=7, speck=0.035):
+def torn_piece(name, w, h, corners, rng, base, light, dark, rim=(3, 13), amp=5, sigma=7, speck=0.035, scale=1.0):
     pts = [(x * w, y * h) for x, y in corners]
     outer = jagged(pts, rng, step=4, amp=amp, sigma=sigma, rough=1.0)
     mask = poly_mask(h, w, outer)
@@ -196,7 +203,7 @@ def torn_piece(name, w, h, corners, rng, base, light, dark, rim=(3, 13), amp=5, 
     tex = purple_texture(h, w, rng, base, light, dark, speck)
     paper = paper_color(h, w, rng)
     rgb = tex * inner[..., None] + paper * (1 - inner[..., None])
-    size = save_rgba(rgb, mask, OUT / f"{name}.webp")
+    size = save_rgba(rgb, mask, OUT / f"{name}.webp", scale=scale)
     print(name, size)
 
 
@@ -204,7 +211,7 @@ def make_purples():
     m = 0.03
     torn_piece("purple-strip", 1800, 420, [(m, .12), (.35, .05), (.7, .14), (1 - m, .06), (1 - m * .5, .9), (.6, .95),
                                           (.3, .88), (m * .4, .94)], np.random.default_rng(11), PURPLE, PURPLE_LIGHT,
-               PURPLE_DARK, rim=(3, 16), amp=7, sigma=9)
+               PURPLE_DARK, rim=(3, 16), amp=7, sigma=9, scale=0.8)
     torn_piece("purple-patch", 900, 760, [(.06, .1), (.5, .03), (.95, .12), (.9, .55), (.97, .93), (.45, .97),
                                          (.04, .9), (.1, .5)], np.random.default_rng(12), PURPLE, PURPLE_LIGHT,
                PURPLE_DARK, rim=(3, 14), amp=8, sigma=10)
@@ -291,6 +298,15 @@ def dry_brush(w, h, rng, color, taper=0.12, dens=0.22):
     return tex, alpha
 
 
+def hair(h, w, angle, along, across, rng):
+    """Noise stretched along one direction, like the hairs of a brush."""
+    d = int(math.hypot(h, w)) + 40
+    n = ndimage.gaussian_filter(rng.standard_normal((d, d)).astype(np.float32), (across, along))
+    n = ndimage.rotate(n, angle, reshape=False, order=1)
+    n = n[(d - h) // 2:(d - h) // 2 + h, (d - w) // 2:(d - w) // 2 + w]
+    return (n - n.mean()) / n.std()
+
+
 def make_brushes():
     rng = np.random.default_rng(60)
     rgb, a = dry_brush(360, 130, rng, (132, 50, 150))
@@ -301,24 +317,14 @@ def make_brushes():
     rng = np.random.default_rng(62)
     rgb, a = dry_brush(1400, 200, rng, (120, 46, 140), taper=0.05)
     save_rgba(rgb, a, OUT / "brush-wide.webp")
-    # dry-brush mask for the big ZAEVEN lettering: mostly opaque, with streaky gaps
+    # dry-brush mask for the big ZAEVEN lettering: mostly opaque, with streaky gaps along the strokes
     rng = np.random.default_rng(63)
-    w, h = 900, 360
-    n = rng.standard_normal((h, w))
-    # diagonal streaks: blur along a 60 degree direction by rotating
-    big = Image.fromarray(((n - n.min()) / (n.max() - n.min()) * 255).astype(np.uint8))
-    big = big.rotate(28, resample=Image.BICUBIC, expand=True)
-    arr = np.asarray(big, dtype=np.float32)
-    arr = ndimage.gaussian_filter(arr, (0.8, 14))
-    img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).rotate(-28, resample=Image.BICUBIC)
-    cw, ch = img.size
-    img = img.crop(((cw - w) // 2, (ch - h) // 2, (cw + w) // 2, (ch + h) // 2))
-    a = np.asarray(img, dtype=np.float32)
-    a = (a - a.mean()) / (a.std() + 1e-6)
-    holes = rng.random((h, w)) < 0.012
-    holes = ndimage.gaussian_filter(holes.astype(np.float32), 1.2) * 6
-    alpha = np.clip((a + 1.25) * 1.6, 0, 1) * np.clip(1 - holes, 0, 1)
-    Image.fromarray((alpha * 255).astype(np.uint8), "L").save(OUT / "drybrush.png", optimize=True)
+    w, h = 900, 270
+    streaks = 0.75 * hair(h, w, 60, 30, 0.7, rng) + 0.5 * hair(h, w, 60, 70, 2.2, rng)
+    dry = ndimage.gaussian_filter(rng.standard_normal((h, w)), 34)  # the brush runs dry in some places only
+    alpha = np.clip((streaks + 0.75 * dry / dry.std() + 1.6) * 2, 0, 1)
+    Image.fromarray(np.dstack([np.zeros((h, w, 3), np.uint8), (alpha * 255).astype(np.uint8)]), "RGBA").save(
+        OUT / "drybrush.webp", "WEBP", quality=20, alpha_quality=30, method=6)
     print("brushes")
 
 
@@ -383,7 +389,7 @@ def make_crowd():
     dark = np.array([16, 8, 20], np.float32)
     out = rgb * (1 - sil[..., None]) + dark[None, None] * sil[..., None]
     out += rng.standard_normal((H, W, 1)) * 5
-    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(OUT / "crowd.jpg", quality=80, optimize=True, progressive=True)
+    Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(OUT / "crowd.jpg", quality=50, optimize=True, progressive=True)
     print("crowd")
 
 
@@ -391,7 +397,9 @@ def make_purple_bg():
     rng = np.random.default_rng(90)
     W, H = 1600, 1000
     tex = purple_texture(H, W, rng, PURPLE * 0.9, PURPLE_LIGHT, PURPLE_DARK, 0.03)
-    Image.fromarray(np.clip(tex, 0, 255).astype(np.uint8)).save(OUT / "purple-bg.jpg", quality=78, optimize=True, progressive=True)
+    # lies under a dark veil of 80 % and more: small and heavily compressed is enough
+    im = Image.fromarray(np.clip(tex, 0, 255).astype(np.uint8)).resize((1120, 700), Image.LANCZOS)
+    im.save(OUT / "purple-bg.jpg", quality=42, optimize=True, progressive=True)
     print("purple-bg")
 
 

@@ -4,31 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ZAEVEN – Tour 2027 · Tourdaten &amp; Tickets</title>
-  <meta name="description" content="ZAEVEN Tour 2027 – die erste Tournee. 12 Städte von Berlin bis Potsdam, 06.08. bis 22.10.2027. Ticket-Vorverkauf ab Freitag, 11. Dezember 2026, 16 Uhr.">
+  <meta name="description" content="ZAEVEN Tour 2027, die erste Tournee: 12 Städte von Berlin bis Potsdam, 06.08. bis 22.10.2027. Tickets jetzt im offiziellen Vorverkauf auf zaeven.eu.">
   <meta name="theme-color" content="#7a2f8e">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="/">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ZAEVEN">
   <meta property="og:locale" content="de_DE">
   <meta property="og:title" content="ZAEVEN – Tour 2027 · Die erste Tournee">
-  <meta property="og:description" content="12 Städte, 06.08. – 22.10.2027. Ticket-Vorverkauf ab 11.12.2026, 16 Uhr.">
+  <meta property="og:description" content="12 Städte, 06.08. bis 22.10.2027. Tickets jetzt im offiziellen Vorverkauf.">
   <meta property="og:url" content="/">
-  <link rel="canonical" href="/">
   <meta property="og:image" content="/assets/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="ZAEVEN Tour 2027 – Vorverkauf ab 11.12.2026, 16 Uhr. 12 Städte, 06.08. bis 22.10.2027.">
+  <meta property="og:image:alt" content="ZAEVEN Tour 2027: Tickets jetzt im Vorverkauf. 12 Städte, 06.08. bis 22.10.2027.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="/assets/img/og.jpg">
   <link rel="preload" href="/assets/fonts/sedgwick-ave-display-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/img/photo-selfie.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="/assets/img/drybrush.webp" as="image" type="image/webp" crossorigin>
   <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="module" src="/assets/js/site.js"></script>
   <script type="module" src="/assets/js/app.js"></script>
 </head>
 <body>
+  <!-- kopf -->
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
-
   <header class="site-header" id="top">
     <div class="site-header__inner">
       <a class="site-header__logo" href="/" aria-label="ZAEVEN – Startseite">
@@ -43,99 +46,134 @@
           <li><a href="#tickets">Tickets</a></li>
           <li><a href="#setlist">Setlist</a></li>
           <li data-merch hidden><a href="#merch">Merch</a></li>
-          <li><a href="#alarm">Ticket-Alarm</a></li>
+          <li><a href="#newsletter">Newsletter</a></li>
           <li><a href="#faq">FAQ</a></li>
           <li><a href="/music-production.html">Music Production</a></li>
         </ul>
       </nav>
-      <button class="cart-button" type="button" data-open-cart aria-haspopup="dialog">
+      <a class="cart-button" href="#tickets" data-ticket-link>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 8v10" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
+        <span>Tickets</span>
+      </a>
+      <button class="cart-button cart-button--cart" type="button" data-open-cart aria-haspopup="dialog" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 8v10" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
         <span>Warenkorb</span>
         <span class="cart-button__count" data-cart-count>0</span>
       </button>
     </div>
   </header>
-
-  <!-- Logo als Symbol, einmal definiert und mehrfach benutzt -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="logo-path" viewBox="0 0 12.4504 1">
-      <path fill="currentColor" d="M0.0176 0.0350 L0.0939 0.1431 L1.0411 0.1431 L0.0000 0.9639 L1.3666 0.9639 L1.3646 0.9185 L1.3176 0.8480 L0.3498 0.8481 L1.3755 0.0357 Z M2.2032 0.9648 L2.3708 0.9606 L2.9670 0.2101 L3.5573 0.9641 L3.7217 0.9634 L2.9668 0.0096 Z M4.6595 0.0352 L5.8500 0.0352 L5.8500 0.1431 L4.6595 0.1431 Z M4.6595 0.4194 L5.8195 0.4194 L5.8195 0.5312 L4.6595 0.5312 Z M4.6588 0.8481 L5.8540 0.8481 L5.8540 0.9639 L4.6588 0.9639 Z M6.6635 0.0357 L7.3947 0.9841 L8.1294 0.0355 L7.9652 0.0355 L7.3943 0.7788 L6.8228 0.0351 Z M8.9846 0.0350 L10.1731 0.0350 L10.1731 0.1431 L8.9846 0.1431 Z M8.9846 0.4194 L10.1432 0.4194 L10.1432 0.5312 L8.9846 0.5312 Z M8.9843 0.8481 L10.1753 0.8481 L10.1753 0.9639 L8.9843 0.9639 Z M11.1310 0.0000 L11.1325 0.9639 L11.2640 0.9639 L11.2640 0.2378 L12.3509 0.9395 L12.4504 1.0000 L12.4504 0.0422 L12.3102 0.0406 L12.3102 0.7629 Z"/>
-    </symbol>
+    <symbol id="logo-path" viewBox="0 0 12.4504 1"><path fill="currentColor" d="M0.0176 0.0350 L0.0939 0.1431 L1.0411 0.1431 L0.0000 0.9639 L1.3666 0.9639 L1.3646 0.9185 L1.3176 0.8480 L0.3498 0.8481 L1.3755 0.0357 Z M2.2032 0.9648 L2.3708 0.9606 L2.9670 0.2101 L3.5573 0.9641 L3.7217 0.9634 L2.9668 0.0096 Z M4.6595 0.0352 L5.8500 0.0352 L5.8500 0.1431 L4.6595 0.1431 Z M4.6595 0.4194 L5.8195 0.4194 L5.8195 0.5312 L4.6595 0.5312 Z M4.6588 0.8481 L5.8540 0.8481 L5.8540 0.9639 L4.6588 0.9639 Z M6.6635 0.0357 L7.3947 0.9841 L8.1294 0.0355 L7.9652 0.0355 L7.3943 0.7788 L6.8228 0.0351 Z M8.9846 0.0350 L10.1731 0.0350 L10.1731 0.1431 L8.9846 0.1431 Z M8.9846 0.4194 L10.1432 0.4194 L10.1432 0.5312 L8.9846 0.5312 Z M8.9843 0.8481 L10.1753 0.8481 L10.1753 0.9639 L8.9843 0.9639 Z M11.1310 0.0000 L11.1325 0.9639 L11.2640 0.9639 L11.2640 0.2378 L12.3509 0.9395 L12.4504 1.0000 L12.4504 0.0422 L12.3102 0.0406 L12.3102 0.7629 Z"/></symbol>
   </svg>
+  <!-- /kopf -->
 
   <main id="main">
-    <!-- ============================================================ HERO -->
+    <!-- ============================================================ HERO: links das Tourposter, rechts die Tickets -->
     <section class="hero" aria-labelledby="hero-title">
       <img class="hero__side hero__side--l" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">
       <img class="hero__side hero__side--r" src="/assets/img/lavender-patch.webp" alt="" width="713" height="399">
 
-      <div class="hero__inner">
-        <p class="presents">Summer Records presents</p>
-        <svg class="hero__logo" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
+      <div class="hero__grid">
+        <div class="poster">
+          <p class="presents">Summer Records presents</p>
+          <svg class="poster__logo" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
 
-        <div class="ontour" aria-hidden="true">
-          <svg class="doodle doodle--crown" viewBox="0 0 120 70"><path d="M8 60 L14 14 L36 40 L58 8 L78 40 L104 12 L110 60 Z M10 62 Q60 56 112 63" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 52 L106 52" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-          <span class="ransom">
-            <span class="ransom__l ransom__l--1">O</span><span class="ransom__l ransom__l--2">N</span>
-            <span class="ransom__gap"></span>
-            <span class="ransom__l ransom__l--3">T</span><span class="ransom__l ransom__l--4">O</span><span class="ransom__l ransom__l--5">U</span><span class="ransom__l ransom__l--6">R</span>
-          </span>
-          <svg class="doodle doodle--star" viewBox="0 0 100 100"><path d="M50 6 L64 92 L8 38 L94 36 L30 94 Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M52 10 L62 88 M12 40 L90 38" stroke="currentColor" stroke-width="1.5" opacity=".6"/></svg>
+          <div class="ontour" aria-hidden="true">
+            <svg class="doodle doodle--crown" viewBox="0 0 120 70"><path d="M8 60 L14 14 L36 40 L58 8 L78 40 L104 12 L110 60 Z M10 62 Q60 56 112 63" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 52 L106 52" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+            <span class="ransom">
+              <span class="ransom__l ransom__l--1">O</span><span class="ransom__l ransom__l--2">N</span>
+              <span class="ransom__gap"></span>
+              <span class="ransom__l ransom__l--3">T</span><span class="ransom__l ransom__l--4">O</span><span class="ransom__l ransom__l--5">U</span><span class="ransom__l ransom__l--6">R</span>
+            </span>
+            <svg class="doodle doodle--star" viewBox="0 0 100 100"><path d="M50 6 L64 92 L8 38 L94 36 L30 94 Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M52 10 L62 88 M12 40 L90 38" stroke="currentColor" stroke-width="1.5" opacity=".6"/></svg>
+          </div>
+
+          <div class="collage">
+            <img class="piece piece--purple-a" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">
+            <img class="piece piece--lav" src="/assets/img/lavender-patch.webp" alt="" width="713" height="399">
+            <img class="piece piece--purple-b" src="/assets/img/purple-patch.webp" alt="" width="839" height="720">
+            <img class="piece piece--mask" src="/assets/img/photo-mask.webp" alt="ZAEVEN mit Rosenmaske" width="718" height="582">
+            <img class="piece piece--rose" src="/assets/img/photo-rose.webp" alt="" width="401" height="402">
+            <img class="piece piece--sweater" src="/assets/img/photo-sweater.webp" alt="ZAEVEN im hellen Pullover mit Maske" width="302" height="475">
+            <img class="piece piece--portrait" src="/assets/img/photo-portrait.webp" alt="ZAEVEN, Porträt" width="311" height="562">
+            <img class="piece piece--selfie" src="/assets/img/photo-selfie.webp" alt="ZAEVEN macht ein Spiegel-Selfie" width="639" height="769" fetchpriority="high">
+            <span class="piece piece--crownnote" aria-hidden="true">
+              <svg viewBox="0 0 120 70"><path d="M10 56 L16 16 L38 44 L60 12 L80 44 L102 14 L108 56 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M8 62 Q60 54 114 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+            </span>
+            <img class="piece piece--tape-a" src="/assets/img/tape-1.webp" alt="" width="420" height="120">
+            <img class="piece piece--tape-b" src="/assets/img/tape-2.webp" alt="" width="420" height="120">
+          </div>
+
+          <h1 class="hero__title" id="hero-title">
+            <span class="brush-band"><span class="brush-word" data-text="ZAEVEN">ZAEVEN</span></span>
+            <span class="tour-line">Tour <span class="tour-line__year">2027</span></span>
+            <span class="sr-only"> – </span>
+            <span class="tape-label">Die erste Tournee</span>
+          </h1>
         </div>
 
-        <div class="collage">
-          <img class="piece piece--purple-a" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">
-          <img class="piece piece--lav" src="/assets/img/lavender-patch.webp" alt="" width="713" height="399">
-          <img class="piece piece--purple-b" src="/assets/img/purple-patch.webp" alt="" width="839" height="720">
-          <img class="piece piece--mask" src="/assets/img/photo-mask.webp" alt="ZAEVEN mit Rosenmaske" width="718" height="582">
-          <img class="piece piece--rose" src="/assets/img/photo-rose.webp" alt="" width="401" height="402">
-          <img class="piece piece--sweater" src="/assets/img/photo-sweater.webp" alt="ZAEVEN im hellen Pullover mit Maske" width="432" height="678">
-          <img class="piece piece--portrait" src="/assets/img/photo-portrait.webp" alt="ZAEVEN, Porträt" width="444" height="803">
-          <img class="piece piece--selfie" src="/assets/img/photo-selfie.webp" alt="ZAEVEN macht ein Spiegel-Selfie" width="926" height="1114" fetchpriority="high">
-          <span class="piece piece--crownnote" aria-hidden="true">
-            <svg viewBox="0 0 120 70"><path d="M10 56 L16 16 L38 44 L60 12 L80 44 L102 14 L108 56 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M8 62 Q60 54 114 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
-          </span>
-          <img class="piece piece--tape-a" src="/assets/img/tape-1.webp" alt="" width="420" height="120">
-          <img class="piece piece--tape-b" src="/assets/img/tape-2.webp" alt="" width="420" height="120">
+        <div class="offer">
+          <div class="offer__card">
+            <p class="sale-sticker" data-hero-sale hidden></p>
+            <img class="offer__tape" src="/assets/img/tape-2.webp" alt="" width="420" height="120">
+            <ul class="offer__prices">
+              <li><span class="offer__cat">Stehplatz</span> <span class="offer__price" data-price="stehplatz">&nbsp;</span></li>
+              <li><span class="offer__cat">VIP</span> <span class="offer__price" data-price="vip">&nbsp;</span></li>
+            </ul>
+            <a class="btn btn--big btn--block" href="#tickets">Tickets kaufen</a>
+            <p class="offer__meta"><span data-offer-state>Der Vorverkauf läuft.</span> 12 Städte, 06.08. bis 22.10.2027. <a href="#tour">Alle Tourdaten</a></p>
+          </div>
+          <a class="strip strip--night" href="#silvester" data-special-teaser hidden>
+            <svg class="strip__icon" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><use href="#fw-a"/></svg>
+            <span class="strip__text"><strong data-special-teaser-title></strong> <span data-special-teaser-text></span></span>
+          </a>
+          <a class="strip strip--gold" href="/gewinnspiel.html" data-gw-teaser hidden>
+            <span class="strip__text"><strong>Heiligabend-Gewinnspiel</strong> <span data-gw-teaser-prizes>200 Tickets + 5 Goldene Tickets</span></span>
+            <span class="strip__cta" data-gw-teaser-cta>Jetzt mitmachen</span>
+          </a>
         </div>
+      </div>
+    </section>
 
-        <h1 class="hero__title" id="hero-title">
-          <span class="brush-band"><span class="brush-word" data-text="ZAEVEN">ZAEVEN</span></span>
-          <span class="tour-line">Tour <span class="tour-line__year">2027</span></span>
-          <span class="sr-only"> – </span>
-          <span class="tape-label">Die erste Tournee</span>
-        </h1>
-
-        <div class="presale" data-presale>
-          <div class="presale__before">
-            <p class="presale__kicker">Vorverkauf startet in</p>
+    <!-- ============================================================ SILVESTER-SPECIAL (Einstellungen: special in tour-data.js; davor und danach von selbst richtig) -->
+    <section class="section special" id="silvester" aria-labelledby="special-title" data-special hidden>
+      <div class="special__sky" aria-hidden="true">
+        <svg class="fw fw--1" viewBox="0 0 200 200"><use href="#fw-a"/></svg>
+        <svg class="fw fw--2" viewBox="0 0 200 200"><use href="#fw-c"/></svg>
+        <svg class="fw fw--3" viewBox="0 0 200 200"><use href="#fw-b"/></svg>
+        <svg class="fw fw--4" viewBox="0 0 200 200"><use href="#fw-c"/></svg>
+        <svg class="fw fw--5" viewBox="0 0 200 200"><use href="#fw-a"/></svg>
+      </div>
+      <div class="section__inner special__grid">
+        <div class="special__text">
+          <h2 class="section-title" id="special-title"><span data-special-name>Silvester-Special</span></h2>
+          <p class="special__big"><span class="special__percent" data-special-percent></span> <span class="special__on">Rabatt auf den Normalpreis</span></p>
+          <div class="special__clock">
+            <p class="special__label" data-special-clock-label></p>
             <div class="countdown" role="timer" aria-live="off" data-countdown>
               <div class="countdown__cell"><span class="countdown__num" data-cd="d">--</span><span class="countdown__unit">Tage</span></div>
               <div class="countdown__cell"><span class="countdown__num" data-cd="h">--</span><span class="countdown__unit">Std</span></div>
               <div class="countdown__cell"><span class="countdown__num" data-cd="m">--</span><span class="countdown__unit">Min</span></div>
               <div class="countdown__cell"><span class="countdown__num" data-cd="s">--</span><span class="countdown__unit">Sek</span></div>
             </div>
-            <p class="presale__date">Freitag, 11.12.2026 · 16:00 Uhr</p>
-            <div class="presale__actions">
-              <a class="btn" href="#alarm">Ticket-Alarm aktivieren</a>
-              <a class="btn btn--ghost" href="#tour">Tourdaten</a>
-            </div>
-          </div>
-          <div class="presale__after">
-            <p class="presale__kicker">Der Vorverkauf läuft</p>
-            <p class="presale__date">Stehplatz und VIP für alle Städte</p>
-            <p class="sale-sticker" data-hero-sale hidden></p>
-            <div class="presale__actions">
-              <a class="btn" href="#tickets">Tickets kaufen</a>
-              <a class="btn btn--ghost" href="#tour">Tourdaten</a>
-            </div>
           </div>
         </div>
 
-        <a class="gw-teaser" href="/gewinnspiel.html" data-gw-teaser hidden>
-          <span>Heiligabend-Gewinnspiel: <span data-gw-teaser-prizes>200 Tickets + 5 Goldene Tickets</span></span>
-          <span class="gw-teaser__cta" data-gw-teaser-cta>Jetzt mitmachen</span>
-        </a>
+        <div class="coupon">
+          <div class="coupon__top">
+            <p class="coupon__label">Dein Code</p>
+            <p class="coupon__code"><span class="sr-only" data-special-code></span><span class="coupon__letters" aria-hidden="true" data-special-letters></span></p>
+            <button class="btn btn--ghost btn--small coupon__copy" type="button" data-special-copy>Code kopieren</button>
+          </div>
+          <div class="coupon__bottom">
+            <ul class="coupon__prices" data-special-prices></ul>
+            <button class="btn btn--big btn--block" type="button" data-special-redeem hidden>Code einlösen</button>
+            <p class="coupon__when" data-special-when></p>
+            <p class="form-status" role="status" data-special-status></p>
+          </div>
+        </div>
+
+        <p class="special__terms" data-special-terms></p>
       </div>
     </section>
 
@@ -165,25 +203,19 @@
     <!-- ============================================================ TICKETSHOP -->
     <section class="section shop" id="tickets" aria-labelledby="shop-title">
       <div class="section__inner">
-        <h2 class="section-title section-title--light" id="shop-title"><span>Ticketshop</span></h2>
-        <p class="section-lead section-lead--light" data-shop-lead>Der Vorverkauf startet am Freitag, 11.12.2026 um 16:00 Uhr. Preise und Städte kannst du dir jetzt schon ansehen.</p>
+        <h2 class="section-title" id="shop-title"><span>Ticketshop</span></h2>
+        <p class="section-lead section-lead--light" data-shop-lead>Stadt, Ticketart und Anzahl wählen. Dein Ticket kommt gleich nach dem Bezahlen per E-Mail.</p>
 
         <div class="shop-sale" data-shop-sale role="note" hidden>
           <p class="sale-sticker" data-shop-sale-title hidden></p>
-          <p class="shop-sale__prices" data-shop-sale-prices hidden></p>
           <p class="shop-sale__news" data-ticket-news hidden></p>
         </div>
 
-        <p class="shop-notice" data-shop-notice role="note" hidden></p>
-
-        <div class="shop__grid">
-          <form class="shop-form" id="shop-form" novalidate>
+        <form class="shop__grid" id="shop-form" novalidate>
+          <div class="shop-steps">
             <fieldset class="shop-step">
               <legend><span class="step-num">1</span> Stadt</legend>
-              <label class="field">
-                <span class="field__label">Konzert</span>
-                <select class="field__control" id="shop-show" name="show"></select>
-              </label>
+              <select class="field__control" id="shop-show" name="show" aria-label="Konzert"></select>
               <p class="shop-meta" data-show-meta></p>
             </fieldset>
 
@@ -201,37 +233,40 @@
               </div>
               <p class="shop-meta" data-qty-meta></p>
             </fieldset>
-
-            <div class="shop-form__submit">
-              <p class="shop-total"><span>Summe</span> <strong data-line-total>–</strong></p>
-              <button class="btn btn--paper btn--big" type="submit" data-add-to-cart>In den Warenkorb</button>
-              <p class="shop-status" data-shop-status role="status"></p>
-            </div>
-          </form>
-
-          <div class="ticket-preview" aria-hidden="true">
-            <div class="ticket-stub">
-              <div class="ticket-stub__main">
-                <p class="ticket-stub__presents">Summer Records presents</p>
-                <svg class="ticket-stub__logo" viewBox="0 0 12.4504 1"><use href="#logo-path"/></svg>
-                <p class="ticket-stub__tour">Tour 2027</p>
-                <p class="ticket-stub__city" data-preview-city>Berlin</p>
-                <p class="ticket-stub__date" data-preview-date>FR · 06.08.2027</p>
-              </div>
-              <div class="ticket-stub__side">
-                <p class="ticket-stub__cat" data-preview-cat>Stehplatz</p>
-                <p class="ticket-stub__price" data-preview-price>29,90 €</p>
-                <div class="ticket-stub__qr"></div>
-              </div>
-            </div>
-            <img class="ticket-preview__tape" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
           </div>
-        </div>
+
+          <div class="shop-sum">
+            <div class="ticket-preview" aria-hidden="true">
+              <div class="ticket-stub">
+                <div class="ticket-stub__main">
+                  <p class="ticket-stub__presents">Summer Records presents</p>
+                  <svg class="ticket-stub__logo" viewBox="0 0 12.4504 1"><use href="#logo-path"/></svg>
+                  <p class="ticket-stub__tour">Tour 2027</p>
+                  <p class="ticket-stub__city" data-preview-city>Berlin</p>
+                  <p class="ticket-stub__date" data-preview-date>FR · 06.08.2027</p>
+                </div>
+                <div class="ticket-stub__side">
+                  <p class="ticket-stub__cat" data-preview-cat>Stehplatz</p>
+                  <p class="ticket-stub__price" data-preview-price>&nbsp;</p>
+                  <div class="ticket-stub__qr"></div>
+                </div>
+              </div>
+              <img class="ticket-preview__tape" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
+            </div>
+            <div class="shop-sum__buy">
+              <p class="shop-total"><span>Summe</span> <strong data-line-total>&nbsp;</strong></p>
+              <p class="shop-voucher" data-shop-voucher hidden><span data-shop-voucher-text></span> <button class="link-button" type="button" data-shop-redeem hidden>Code einlösen</button></p>
+              <button class="btn btn--paper btn--big btn--block" type="submit" data-add-to-cart>In den Warenkorb</button>
+              <p class="shop-status" data-shop-status role="status"></p>
+              <p class="shop-notice" data-shop-notice role="note" hidden></p>
+            </div>
+          </div>
+        </form>
 
         <ul class="shop-facts">
           <li>Sichere Zahlung über Stripe</li>
           <li>Ticket mit QR-Code per E-Mail</li>
-          <li>Max. <span data-max-per-order>10</span> Tickets pro Bestellung</li>
+          <li>Offizielle Tickets nur auf zaeven.eu</li>
         </ul>
       </div>
     </section>
@@ -248,9 +283,8 @@
         <div class="story__text">
           <h2 class="section-title" id="story-title"><span>Die erste Tournee</span></h2>
           <p class="story__big">Aus Jason Remix wurde ZAEVEN. 2027 geht es zum ersten Mal auf Tour.</p>
-          <p>Zwölf Freitage, zwölf Städte: Berlin, München, Leipzig, Hamburg, Kiel, Gelsenkirchen, Magdeburg, Köln, Saarbrücken, Frankfurt am Main, Cottbus und Potsdam.</p>
-          <p>Tickets gibt es hier im offiziellen Shop, ab Freitag, 11. Dezember 2026 um 16 Uhr.</p>
-          <a class="btn btn--ghost" href="#tour">Alle Termine</a>
+          <p>Am 6. August ist Tourstart in Berlin, am 22. Oktober ist das letzte Konzert in Potsdam. Dazwischen: zehn weitere Städte, jeden Freitag eine.</p>
+          <p>Auf der Setlist stehen elf Songs, von Slap House über Hardstyle bis Uptempo.</p>
         </div>
       </div>
     </section>
@@ -305,42 +339,17 @@
       </div>
     </section>
 
-    <!-- ============================================================ TICKET-ALARM -->
-    <section class="section alarm" id="alarm" aria-labelledby="alarm-title">
-      <div class="section__inner alarm__inner">
-        <div class="alarm__card">
-          <img class="alarm__tape" src="/assets/img/tape-1.webp" alt="" width="420" height="120" loading="lazy">
-          <h2 class="section-title" id="alarm-title"><span>Ticket-Alarm</span></h2>
-          <p>Wir schicken dir <strong>eine</strong> E-Mail, sobald der Vorverkauf startet. Kein Newsletter, kein Spam.</p>
-
-          <form class="alarm-form" name="ticket-alarm" method="POST" action="/alarm-danke.html" data-netlify="true" netlify-honeypot="website" data-alarm-form>
-            <input type="hidden" name="form-name" value="ticket-alarm">
-            <p class="hp"><label>Nicht ausfüllen: <input name="website" tabindex="-1" autocomplete="off"></label></p>
-            <label class="field">
-              <span class="field__label">E-Mail</span>
-              <input class="field__control" type="email" name="email" autocomplete="email" required placeholder="du@beispiel.de">
-            </label>
-            <label class="field">
-              <span class="field__label">Deine Stadt (optional)</span>
-              <select class="field__control" name="stadt" data-city-select>
-                <option value="alle">Alle Städte</option>
-              </select>
-            </label>
-            <label class="check">
-              <input type="checkbox" name="einwilligung" value="ja" required>
-              <span>Ja, erinnert mich einmalig per E-Mail an den Vorverkaufsstart. Die Einwilligung kann ich jederzeit widerrufen. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</span>
-            </label>
-            <button class="btn" type="submit">Ticket-Alarm aktivieren</button>
-            <p class="form-status" role="status" data-alarm-status></p>
-          </form>
-        </div>
-
-        <div class="alarm__card alarm__card--news" id="newsletter">
-          <img class="alarm__tape alarm__tape--news" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
-          <h2 class="section-title" id="newsletter-title"><span>Tour-Newsletter</span></h2>
-          <p><strong>Jeden Freitag</strong> eine neue Info zur Tour: Tour-Stopps, Tickets, Einlass. Nach der Anmeldung kommt sofort eine Mail. Einmal bestätigen, dann ist direkt die erste Ausgabe da.</p>
-
-          <form class="alarm-form" data-newsletter-form novalidate>
+    <!-- ============================================================ NEWSLETTER -->
+    <section class="section news" id="newsletter" aria-labelledby="newsletter-title">
+      <div class="section__inner">
+        <div class="news__card">
+          <img class="news__tape" src="/assets/img/tape-1.webp" alt="" width="420" height="120" loading="lazy">
+          <div class="news__text">
+            <h2 class="section-title" id="newsletter-title"><span>Tour-Newsletter</span></h2>
+            <p class="news__big">Jeden Freitag eine neue Info zur Tour: Stopps, Tickets, Einlass.</p>
+            <p>Nach der Anmeldung kommt sofort eine Mail. Einmal bestätigen, dann ist direkt die erste Ausgabe da.</p>
+          </div>
+          <form class="stack-form" data-newsletter-form novalidate>
             <p class="hp"><label>Nicht ausfüllen: <input name="website" tabindex="-1" autocomplete="off"></label></p>
             <label class="field">
               <span class="field__label">E-Mail</span>
@@ -356,7 +365,7 @@
               <input type="checkbox" name="consent" value="ja" required>
               <span>Ja, ich möchte den ZAEVEN Tour-Newsletter: einmal pro Woche eine E-Mail mit Infos zur Tour. Abmelden kann ich mich jederzeit über den Link in jeder Mail. Mehr in der <a href="/datenschutz.html">Datenschutzerklärung</a>.</span>
             </label>
-            <button class="btn" type="submit">Newsletter abonnieren</button>
+            <button class="btn" type="submit" disabled>Newsletter abonnieren</button>
             <p class="form-status" role="status" data-newsletter-status></p>
           </form>
         </div>
@@ -369,12 +378,20 @@
         <h2 class="section-title" id="faq-title"><span>Fragen &amp; Antworten</span></h2>
         <div class="faq__list">
           <details>
-            <summary>Wann startet der Vorverkauf?</summary>
-            <p>Am Freitag, 11. Dezember 2026 um 16:00 Uhr, hier im Ticketshop. Bis dahin läuft oben der Countdown. Mit dem <a href="#alarm">Ticket-Alarm</a> bekommst du zum Start eine E-Mail.</p>
+            <summary>Wo gibt es offizielle Tickets?</summary>
+            <p>Nur hier auf zaeven.eu. Der Vorverkauf läuft seit dem 11. Dezember 2026. Wir schreiben dich niemals per Direktnachricht an. Bietet dir dort jemand Tickets an, ist das Fake.</p>
           </details>
           <details>
             <summary>Was kosten die Tickets?</summary>
             <p data-faq-prices>Stehplatz 29,90 €, VIP 45,00 €. Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.</p>
+          </details>
+          <details data-special-faq hidden>
+            <summary>Was ist das <span data-special-name>Silvester-Special</span>?</summary>
+            <p data-special-faq-text></p>
+          </details>
+          <details data-faq-venue hidden>
+            <summary>Wo genau finden die Konzerte statt?</summary>
+            <p>Städte und Termine stehen fest. Location, Einlass und Beginn stehen hier auf der Seite, sobald alles klar ist. Im <a href="#newsletter">Tour-Newsletter</a> bekommst du die Infos per E-Mail.</p>
           </details>
           <details>
             <summary>Wie bezahle ich?</summary>
@@ -397,29 +414,54 @@
     </section>
   </main>
 
-  <!-- ============================================================ FOOTER -->
-  <footer class="site-footer">
+  <!-- fuss -->
+  <footer class="site-footer site-footer--crowd">
     <div class="site-footer__crowd">
-      <p class="footer-claim" data-footer-claim>Tickets ab 11.12.2026 im Vorverkauf</p>
+      <p class="footer-claim">Tickets jetzt im Vorverkauf</p>
     </div>
     <div class="site-footer__bar">
-      <div class="footer-logos">
-        <svg class="footer-logos__zaeven" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
-        <span class="footer-logos__sep" aria-hidden="true"></span>
-        <img class="footer-logos__label" src="/assets/img/summer-records.webp" alt="Summer Records" width="640" height="272" loading="lazy">
-        <span class="footer-logos__sep" aria-hidden="true"></span>
-        <svg class="footer-logos__globe" viewBox="0 0 40 40" role="img" aria-label="Weltweit"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="20" cy="20" rx="8" ry="17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 20h34M6 11h28M6 29h28" stroke="currentColor" stroke-width="2"/></svg>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <svg class="footer-logos__zaeven" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
+          <img class="footer-logos__label" src="/assets/img/summer-records.webp" alt="Summer Records" width="640" height="272" loading="lazy">
+          <ul class="footer-social" data-social></ul>
+        </div>
+        <nav class="footer-nav" aria-label="Fußzeile">
+          <div class="footer-col">
+            <p class="footer-col__title">Tour 2027</p>
+            <ul>
+              <li><a href="#tour">Tourdaten</a></li>
+              <li><a href="#tickets">Tickets</a></li>
+              <li><a href="#setlist">Setlist</a></li>
+              <li data-merch hidden><a href="#merch">Merch</a></li>
+              <li><a href="#newsletter">Newsletter</a></li>
+              <li><a href="#faq">Fragen &amp; Antworten</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col__title">Summer Records</p>
+            <ul>
+              <li><a href="/music-production.html">Music Production</a></li>
+              <li><a href="/music-production.html#pakete">Pakete und Preise</a></li>
+              <li><a href="/music-production.html#anfrage">Anfrage stellen</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col__title">Rechtliches</p>
+            <ul>
+              <li><a href="/impressum.html">Impressum</a></li>
+              <li><a href="/datenschutz.html">Datenschutz</a></li>
+              <li><a href="/agb.html">Ticket-AGB</a></li>
+              <li><a href="/agb-produktion.html">AGB Musikproduktion</a></li>
+              <li><a href="/widerruf.html">Vertrag widerrufen</a></li>
+            </ul>
+          </div>
+        </nav>
       </div>
-      <ul class="footer-social" data-social></ul>
-      <nav class="footer-nav" aria-label="Rechtliches">
-        <a href="/impressum.html">Impressum</a>
-        <a href="/datenschutz.html">Datenschutz</a>
-        <a href="/agb.html">Ticket-AGB</a>
-        <a href="#faq">Hilfe</a>
-      </nav>
       <p class="footer-copy">© <span data-year>2026</span> ZAEVEN · Summer Records</p>
     </div>
   </footer>
+  <!-- /fuss -->
 
   <!-- ============================================================ WARENKORB -->
   <dialog class="cart" id="cart" aria-labelledby="cart-title">
@@ -431,6 +473,10 @@
       <p class="cart__empty" data-cart-empty>Dein Warenkorb ist leer.</p>
       <ul class="cart__items" data-cart-items></ul>
       <form class="voucher" data-voucher-form novalidate hidden>
+        <div class="voucher__offer" data-voucher-offer hidden>
+          <p><strong data-special-name>Silvester-Special</strong> <span data-voucher-offer-text></span></p>
+          <button class="btn btn--small" type="button" data-voucher-offer-apply>Einlösen</button>
+        </div>
         <div class="voucher__entry" data-voucher-entry>
           <label class="voucher__label" for="voucher-code">Gutscheincode</label>
           <div class="voucher__row">
@@ -457,6 +503,13 @@
       <p class="form-status" role="status" data-checkout-status></p>
     </form>
   </dialog>
+
+  <!-- Feuerwerk (Silvester-Special), gezeichnet wie mit dem Marker -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="fw-a" viewBox="-100 -100 200 200"><path d="M18 -1Q51 -6 75 -4M24 7Q39 15 51 15M14 14Q39 36 54 54M8 13Q14 33 25 44M1 23Q5 57 3 82M-5 22Q-13 39 -13 53M-13 16Q-35 38 -49 57M-16 10Q-30 23 -44 27M-20 2Q-56 8 -83 9M-23 -6Q-40 -14 -52 -14M-17 -11Q-46 -28 -67 -41M-15 -18Q-30 -28 -34 -40M-6 -15Q-18 -50 -28 -76M2 -25Q1 -42 5 -52M9 -19Q21 -49 33 -69M12 -12Q29 -27 40 -38M13 -4Q46 -17 72 -22" stroke-width="3.4"/><path d="M84 -4h.1M56 17h.1M60 60h.1M28 49h.1M3 92h.1M-15 59h.1M-55 63h.1M-49 30h.1M-92 10h.1M-58 -15h.1M-74 -46h.1M-38 -44h.1M-32 -84h.1M5 -58h.1M37 -77h.1M44 -42h.1M80 -25h.1" stroke-width="7"/></symbol>
+    <symbol id="fw-b" viewBox="-100 -100 200 200"><path d="M-5 11Q-24 55 -33 75M-9 8Q-42 36 -58 66M-11 4Q-53 17 -73 53M-12 0Q-55 -8 -77 32M-11 -5Q-54 -39 -75 2M-9 -8Q-38 -53 -53 -16M-5 -11Q-25 -76 -34 -45M0 -12Q1 -69 1 -49M5 -11Q26 -78 36 -47M9 -8Q40 -58 56 -21M11 -5Q44 -34 61 6M12 0Q49 -9 68 31M11 4Q49 13 68 50M9 8Q42 36 58 66M5 11Q26 59 36 79" stroke-width="3.2"/><path d="M-33 82h.1M-73 60h.1M-75 9h.1M-34 -38h.1M36 -40h.1M61 13h.1M68 57h.1M36 86h.1" stroke-width="6.5"/></symbol>
+    <symbol id="fw-c" viewBox="-100 -100 200 200"><path d="M59 -1L90 -2M33 9L55 15M52 34L71 46M19 26L33 44M20 61L27 81M1 35L2 60M-19 58L-30 89M-19 30L-31 47M-46 37L-68 54M-31 9L-56 16M-61 -1L-90 -1M-31 -8L-54 -14M-49 -37L-70 -53M-20 -28L-33 -46M-17 -61L-24 -83M0 -34L1 -60M20 -57L31 -88M19 -28L32 -49M49 -38L67 -53M34 -10L55 -17" stroke-width="3.6"/><path d="M73 20h.1M45 61h.1M3 76h.1M-41 64h.1M-73 21h.1M-73 -20h.1M-44 -62h.1M1 -76h.1M42 -63h.1M73 -22h.1" stroke-width="6"/></symbol>
+  </svg>
 
   <noscript><p class="noscript">Für den Ticketshop brauchst du JavaScript. Die Tourdaten oben siehst du auch ohne.</p></noscript>
 </body>

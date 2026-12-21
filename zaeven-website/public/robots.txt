@@ -1,6 +1,5 @@
+# Interne Seiten tragen selbst den Hinweis "noindex". Hier nicht zusätzlich sperren:
+# Sonst kann Google den Hinweis nicht lesen und zeigt die Adresse vielleicht trotzdem.
+# Die Zeile mit der Sitemap ergänzt tools/prepare-deploy.mjs beim Veröffentlichen.
 User-agent: *
 Allow: /
-Disallow: /einlass.html
-Disallow: /danke.html
-Disallow: /ticket.html
-Disallow: /newsletter.html
