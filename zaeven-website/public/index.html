@@ -28,6 +28,11 @@
   <link rel="stylesheet" href="/assets/css/site.css">
   <script type="module" src="/assets/js/site.js"></script>
   <script type="module" src="/assets/js/app.js"></script>
+  <link rel="modulepreload" href="/assets/js/tour-data.js">
+  <link rel="modulepreload" href="/assets/js/pricing.js">
+  <link rel="modulepreload" href="/assets/js/api.js">
+  <link rel="modulepreload" href="/assets/js/perks.js">
+  <link rel="modulepreload" href="/assets/js/motion.js">
 </head>
 <body>
   <!-- kopf -->
@@ -72,6 +77,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <img class="hero__side hero__side--l" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">
       <img class="hero__side hero__side--r" src="/assets/img/lavender-patch.webp" alt="" width="713" height="399">
+      <div class="hero__sky" aria-hidden="true" data-hero-sky></div>
 
       <div class="hero__grid">
         <div class="poster">
@@ -79,25 +85,26 @@
           <svg class="poster__logo" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
 
           <div class="ontour" aria-hidden="true">
+            <svg class="doodle doodle--hat xmas-only" viewBox="0 0 120 84"><path class="hat__cap" d="M20 58C22 28 44 8 70 12C90 15 100 28 104 46"/><path class="hat__fold" d="M70 12C62 20 60 26 62 34"/><path class="hat__fur" d="M14 62Q10 50 22 51Q30 43 40 50Q50 43 60 50Q71 43 80 51Q93 50 90 62Q94 74 80 73Q70 80 60 74Q50 80 40 74Q29 80 23 73Q10 74 14 62Z"/><circle class="hat__ball" cx="106" cy="52" r="10"/></svg>
             <svg class="doodle doodle--crown" viewBox="0 0 120 70"><path d="M8 60 L14 14 L36 40 L58 8 L78 40 L104 12 L110 60 Z M10 62 Q60 56 112 63" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M14 52 L106 52" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
             <span class="ransom">
-              <span class="ransom__l ransom__l--1">O</span><span class="ransom__l ransom__l--2">N</span>
+              <span class="ransom__l ransom__l--1" data-snow="3">O</span><span class="ransom__l ransom__l--2" data-snow="3">N</span>
               <span class="ransom__gap"></span>
-              <span class="ransom__l ransom__l--3">T</span><span class="ransom__l ransom__l--4">O</span><span class="ransom__l ransom__l--5">U</span><span class="ransom__l ransom__l--6">R</span>
+              <span class="ransom__l ransom__l--3" data-snow="3">T</span><span class="ransom__l ransom__l--4" data-snow="3">O</span><span class="ransom__l ransom__l--5" data-snow="3">U</span><span class="ransom__l ransom__l--6" data-snow="3">R</span>
             </span>
             <svg class="doodle doodle--star" viewBox="0 0 100 100"><path d="M50 6 L64 92 L8 38 L94 36 L30 94 Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M52 10 L62 88 M12 40 L90 38" stroke="currentColor" stroke-width="1.5" opacity=".6"/></svg>
           </div>
 
           <div class="collage">
-            <img class="piece piece--purple-a" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">
-            <img class="piece piece--lav" src="/assets/img/lavender-patch.webp" alt="" width="713" height="399">
-            <img class="piece piece--purple-b" src="/assets/img/purple-patch.webp" alt="" width="839" height="720">
-            <img class="piece piece--mask" src="/assets/img/photo-mask.webp" alt="ZAEVEN mit Rosenmaske" width="718" height="582">
-            <img class="piece piece--rose" src="/assets/img/photo-rose.webp" alt="" width="401" height="402">
-            <img class="piece piece--sweater" src="/assets/img/photo-sweater.webp" alt="ZAEVEN im hellen Pullover mit Maske" width="302" height="475">
-            <img class="piece piece--portrait" src="/assets/img/photo-portrait.webp" alt="ZAEVEN, Porträt" width="311" height="562">
-            <img class="piece piece--selfie" src="/assets/img/photo-selfie.webp" alt="ZAEVEN macht ein Spiegel-Selfie" width="639" height="769" fetchpriority="high">
-            <span class="piece piece--crownnote" aria-hidden="true">
+            <img class="piece piece--purple-a" data-depth="3" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">
+            <img class="piece piece--lav" data-depth="5" src="/assets/img/lavender-patch.webp" alt="" width="713" height="399">
+            <img class="piece piece--purple-b" data-depth="4" src="/assets/img/purple-patch.webp" alt="" width="839" height="720">
+            <img class="piece piece--mask" data-depth="7" src="/assets/img/photo-mask.webp" alt="ZAEVEN mit Rosenmaske" width="718" height="582">
+            <img class="piece piece--rose" data-depth="11" src="/assets/img/photo-rose.webp" alt="" width="401" height="402">
+            <img class="piece piece--sweater" data-depth="6" src="/assets/img/photo-sweater.webp" alt="ZAEVEN im hellen Pullover mit Maske" width="302" height="475">
+            <img class="piece piece--portrait" data-depth="9" src="/assets/img/photo-portrait.webp" alt="ZAEVEN, Porträt" width="311" height="562">
+            <img class="piece piece--selfie" data-depth="12" src="/assets/img/photo-selfie.webp" alt="ZAEVEN macht ein Spiegel-Selfie" width="639" height="769" fetchpriority="high">
+            <span class="piece piece--crownnote" data-depth="17" aria-hidden="true">
               <svg viewBox="0 0 120 70"><path d="M10 56 L16 16 L38 44 L60 12 L80 44 L102 14 L108 56 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M8 62 Q60 54 114 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
             </span>
             <img class="piece piece--tape-a" src="/assets/img/tape-1.webp" alt="" width="420" height="120">
@@ -113,26 +120,28 @@
         </div>
 
         <div class="offer">
-          <div class="offer__card">
-            <p class="sale-sticker" data-hero-sale hidden></p>
+          <div class="offer__card" data-snow>
+            <p class="sale-sticker" data-hero-sale data-snow="5" hidden></p>
             <img class="offer__tape" src="/assets/img/tape-2.webp" alt="" width="420" height="120">
             <ul class="offer__prices">
               <li><span class="offer__cat">Stehplatz</span> <span class="offer__price" data-price="stehplatz">&nbsp;</span></li>
-              <li><span class="offer__cat">VIP</span> <span class="offer__price" data-price="vip">&nbsp;</span></li>
+              <li><span class="offer__cat">VIP</span> <span class="offer__price" data-price="vip">&nbsp;</span> <a class="offer__perks" href="#vip">mit Meet &amp; Greet, Essen und Chauffeur</a></li>
             </ul>
             <a class="btn btn--big btn--block" href="#tickets">Tickets kaufen</a>
             <p class="offer__meta"><span data-offer-state>Der Vorverkauf läuft.</span> 12 Städte, 06.08. bis 22.10.2027. <a href="#tour">Alle Tourdaten</a></p>
           </div>
-          <a class="strip strip--night" href="#silvester" data-special-teaser hidden>
+          <a class="strip strip--night" href="#silvester" data-special-teaser data-snow hidden>
             <svg class="strip__icon" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><use href="#fw-a"/></svg>
             <span class="strip__text"><strong data-special-teaser-title></strong> <span data-special-teaser-text></span></span>
           </a>
-          <a class="strip strip--gold" href="/gewinnspiel.html" data-gw-teaser hidden>
+          <a class="strip strip--gold" href="/gewinnspiel.html" data-gw-teaser data-snow hidden>
+            <svg class="strip__gift" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 30h44v27H10ZM6 19h52v11H6ZM32 19v38M32 19Q14 18 17 8Q25 2 32 19Q39 2 47 8Q50 18 32 19Z"/></svg>
             <span class="strip__text"><strong>Heiligabend-Gewinnspiel</strong> <span data-gw-teaser-prizes>200 Tickets + 5 Goldene Tickets</span></span>
             <span class="strip__cta" data-gw-teaser-cta>Jetzt mitmachen</span>
           </a>
         </div>
       </div>
+      <button class="motion-switch" type="button" data-motion-switch hidden>Animationen anhalten</button>
     </section>
 
     <!-- ============================================================ SILVESTER-SPECIAL (Einstellungen: special in tour-data.js; davor und danach von selbst richtig) -->
@@ -157,6 +166,7 @@
               <div class="countdown__cell"><span class="countdown__num" data-cd="s">--</span><span class="countdown__unit">Sek</span></div>
             </div>
           </div>
+          <button class="special__rocket" type="button" data-rocket><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V6.5L12 2l3 4.5V12zM12 12v10M8 15l-2.5 2.5M16 15l2.5 2.5"/></svg>Rakete starten</button>
         </div>
 
         <div class="coupon">
@@ -197,6 +207,55 @@
           <li class="date"><span class="date__num">11</span><span class="date__when">15. Okt 2027</span><span class="date__city">Cottbus</span></li>
           <li class="date"><span class="date__num">12</span><span class="date__when">22. Okt 2027</span><span class="date__city">Potsdam</span></li>
         </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================ VIP-TICKET (was drin ist: perks in tour-data.js, hier noch einmal mit Zeichnungen) -->
+    <section class="section vip" id="vip" aria-labelledby="vip-title">
+      <div class="section__inner vip__grid">
+        <div class="vip__pass" aria-hidden="true" data-pass>
+          <svg class="pass__strap" viewBox="0 0 240 170">
+            <path d="M116 14C62 52 78 118 112 158M124 14C178 52 162 118 128 158"/><path class="pass__stitch" d="M116 14C62 52 78 118 112 158M124 14C178 52 162 118 128 158"/>
+            <circle class="pass__pin" cx="120" cy="15" r="10"/><path class="pass__clip" d="M108 150h24v14a12 12 0 0 1-24 0Z"/>
+          </svg>
+          <div class="pass">
+            <svg class="pass__logo" viewBox="0 0 12.4504 1"><use href="#logo-path"/></svg>
+            <img class="pass__photo" src="/assets/img/photo-mask.webp" alt="" width="718" height="582" loading="lazy">
+            <span class="ransom pass__vip"><span class="ransom__l ransom__l--2">V</span><span class="ransom__l ransom__l--5">I</span><span class="ransom__l ransom__l--3">P</span></span>
+            <span class="pass__tour">Tour 2027</span>
+            <img class="pass__label" src="/assets/img/summer-records.webp" alt="" width="640" height="272" loading="lazy">
+            <span class="pass__shine"></span>
+          </div>
+        </div>
+        <div class="vip__text">
+          <h2 class="section-title" id="vip-title"><span>VIP-Ticket</span></h2>
+          <p class="vip__price"><span data-price="vip">45,00 €</span> <span class="vip__unit">pro Ticket</span></p>
+          <ul class="vip__perks">
+            <li><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M19 34a8 8 0 1 0-1-16a8 8 0 0 0 1 16ZM46 34a8 8 0 1 0-1-16a8 8 0 0 0 1 16ZM4 58Q4 41 18 41Q28 41 32 49Q36 41 46 41Q60 41 60 58M32 5l2.300 5.200l5.700.5l-4.300 3.700l1.300 5.600l-5-3l-5 3l1.300-5.600l-4.300-3.700l5.700-.5Z"/></svg><span>Meet &amp; Greet mit ZAEVEN</span></li>
+            <li><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M9 28Q8 9 32 9Q56 9 55 28ZM22 19h.1M32 16h.1M42 20h.1M7 36q6 6 12 0t12 0t12 0t14 0M10 44h44M11 50h42Q53 58 44 58H20Q11 58 11 50Z"/></svg><span>Kostenloses Essen</span></li>
+            <li><svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 30Q3 12 32 10Q61 12 54 30M10 30Q32 38 54 30L53 39Q32 47 11 39ZM13 43Q32 51 51 43Q49 56 32 56Q15 56 13 43ZM32 18l2 5h5l-4 3l2 5l-5-3l-5 3l2-5l-4-3h5Z"/></svg><span>Kostenlose Anfahrt oder Abholung mit Chauffeur</span></li>
+          </ul>
+          <p class="sponsor vip__sponsor">spendiert von <img class="sponsor__logo" src="/assets/img/summer-records.webp" alt="Summer Records" width="640" height="272" loading="lazy"></p>
+          <a class="btn btn--big" href="#tickets" data-pick="vip">VIP-Ticket aussuchen</a>
+        </div>
+      </div>
+      <div class="vip__road" aria-hidden="true">
+        <svg class="limo" viewBox="0 0 640 190" data-limo>
+          <linearGradient id="beam"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></linearGradient>
+          <path class="limo__beam" d="M600 114L820 78V186L600 134Z" fill="url(#beam)"/>
+          <g class="limo__body">
+            <path class="limo__cut" d="M34 146Q22 142 24 118Q24 98 44 94L128 88L166 52Q172 46 184 46L432 46Q444 46 452 53L494 88L584 100Q608 104 610 126Q611 144 600 147Z"/>
+            <path class="limo__paint" d="M34 146Q22 142 24 118Q24 98 44 94L128 88L166 52Q172 46 184 46L432 46Q444 46 452 53L494 88L584 100Q608 104 610 126Q611 144 600 147Z"/>
+            <path class="limo__glass" d="M146 86L174 58Q177 55 182 55L226 55L226 86ZM236 55H302V86H236ZM312 55H378V86H312ZM388 55H430Q437 55 441 58L475 86H388Z"/>
+            <g class="limo__driver"><path d="M402 86Q403 74 418 74Q434 74 435 86Z"/><circle cx="419" cy="66" r="8"/><g class="limo__cap"><path d="M409 62Q408 53 420 53Q431 53 430 61L436 64L409 64Z"/></g></g>
+            <path class="limo__line" d="M231 92V142M307 92V142M383 92V142M44 108H598M246 100h14M322 100h14M398 100h14"/>
+            <path class="limo__light" d="M590 106Q606 110 607 122L592 120Z"/><path class="limo__rear" d="M26 108Q24 118 26 128L36 126V108Z"/>
+            <g class="limo__xmas xmas-only"><path class="limo__tie" d="M250 46V22H300V46M275 22V46M250 33H300M275 22Q262 20 264 12Q271 8 275 22Q279 8 286 12Q288 20 275 22Z"/><path class="limo__antler" d="M404 45Q398 24 386 12M398 27L383 28M428 45Q432 24 444 12M432 27L447 28"/><circle class="limo__nose" cx="608" cy="121" r="13"/></g>
+            <image class="limo__logo" href="/assets/img/summer-records.webp" x="246" y="103" width="96" height="41"/>
+          </g>
+          <g class="limo__wheel"><circle cx="138" cy="146" r="29"/><circle class="limo__rim" cx="138" cy="146" r="15"/><path d="M138 131V161M123 146H153M127.500 135.500L148.500 156.500M148.500 135.500L127.500 156.500"/></g>
+          <g class="limo__wheel"><circle cx="506" cy="146" r="29"/><circle class="limo__rim" cx="506" cy="146" r="15"/><path d="M506 131V161M491 146H521M495.500 135.500L516.500 156.500M516.500 135.500L495.500 156.500"/></g>
+        </svg>
       </div>
     </section>
 
@@ -384,6 +443,10 @@
           <details>
             <summary>Was kosten die Tickets?</summary>
             <p data-faq-prices>Stehplatz 29,90 €, VIP 45,00 €. Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.</p>
+          </details>
+          <details>
+            <summary>Was ist im VIP-Ticket enthalten?</summary>
+            <p>Das Konzert, ein Meet &amp; Greet mit ZAEVEN, kostenloses Essen und kostenlose Anfahrt oder Abholung mit Chauffeur, <span class="sponsor">spendiert von <img class="sponsor__logo" src="/assets/img/summer-records.webp" alt="Summer Records" width="640" height="272" loading="lazy"></span>. Fragen zur Abholung? Schreib uns an <a href="mailto:info@zaeven.eu">info@zaeven.eu</a>.</p>
           </details>
           <details data-special-faq hidden>
             <summary>Was ist das <span data-special-name>Silvester-Special</span>?</summary>

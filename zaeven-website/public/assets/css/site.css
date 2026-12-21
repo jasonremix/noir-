@@ -164,7 +164,7 @@ button, input, select { font: inherit; color: inherit; }
 @media (max-width: 380px) { .nav-toggle__label { display: none; } .nav-toggle { min-width: 46px; justify-content: center; } .site-header__logo { width: 104px; } }
 
 /* ------------------------------------------------------------------ hero: links das Tourposter, rechts die Tickets */
-.hero { position: relative; overflow: hidden; padding: var(--s5) var(--s4) var(--s8); }
+.hero { position: relative; overflow: hidden; padding: 40px var(--s4) var(--s8); }
 .hero__grid { position: relative; max-width: var(--content); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s7) var(--s8); }
 @media (min-width: 900px) { .hero__grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; } }
 @media (min-width: 900px) and (max-width: 1099px) { .hero__grid { column-gap: var(--s6); } }
@@ -218,17 +218,25 @@ button, input, select { font: inherit; color: inherit; }
 .piece--tape-a { left: 30%; top: -2%; width: 13%; transform: rotate(-12deg); z-index: 3; }
 .piece--tape-b { left: 84%; top: 34%; width: 10%; transform: rotate(18deg); z-index: 3; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .piece, .ontour .ransom__l, .hero__title > * { animation: drop-in .7s cubic-bezier(.2, .9, .25, 1.15) both; }
-  .piece--lav { animation-delay: .00s; } .piece--purple-a { animation-delay: .04s; } .piece--purple-b { animation-delay: .06s; }
-  .piece--mask { animation-delay: .12s; } .piece--rose { animation-delay: .18s; } .piece--sweater { animation-delay: .16s; }
-  .piece--portrait { animation-delay: .22s; } .piece--selfie { animation-delay: .28s; } .piece--crownnote { animation-delay: .5s; }
-  .piece--tape-a, .piece--tape-b { animation-delay: .55s; }
-  .ontour .ransom__l--1 { animation-delay: .05s; } .ontour .ransom__l--2 { animation-delay: .1s; } .ontour .ransom__l--3 { animation-delay: .15s; }
-  .ontour .ransom__l--4 { animation-delay: .2s; } .ontour .ransom__l--5 { animation-delay: .25s; } .ontour .ransom__l--6 { animation-delay: .3s; }
-  .hero__title > :nth-child(1) { animation-delay: .4s; } .hero__title > :nth-child(2) { animation-delay: .5s; } .hero__title > :nth-child(4) { animation-delay: .6s; }
+@media (prefers-reduced-motion: no-preference) { /* the poster is glued together: every piece comes from its own side */
+  html:not(.is-still) .piece { animation: fly-in .75s cubic-bezier(.2, .9, .25, 1.12) backwards; }
+  html:not(.is-still) :is(.ontour .ransom__l, .hero__title > *) { animation: drop-in .6s cubic-bezier(.2, .9, .25, 1.15) backwards; }
+  .piece--lav { --fx: -70%; --fr: -14deg; } .piece--purple-a { --fy: -60%; animation-delay: .04s !important; } .piece--purple-b { --fx: 60%; --fr: 10deg; animation-delay: .06s !important; }
+  .piece--selfie { --fy: 34%; --fr: -5deg; animation-delay: .1s !important; } .piece--mask { --fx: -60%; --fr: -12deg; animation-delay: .24s !important; }
+  .piece--sweater { --fy: -50%; --fr: 9deg; animation-delay: .32s !important; } .piece--portrait { --fx: 80%; --fr: 14deg; animation-delay: .42s !important; }
+  .piece--rose { --fx: -90%; --fr: -30deg; animation-delay: .5s !important; } .piece--crownnote { --fy: 120%; --fr: 40deg; animation-delay: .8s !important; }
+  .piece--tape-a, .piece--tape-b { --fy: -140%; --fr: 20deg; animation-delay: .92s !important; }
+  .ontour .ransom__l--1 { animation-delay: .1s !important; } .ontour .ransom__l--2 { animation-delay: .17s !important; } .ontour .ransom__l--3 { animation-delay: .24s !important; }
+  .ontour .ransom__l--4 { animation-delay: .31s !important; } .ontour .ransom__l--5 { animation-delay: .38s !important; } .ontour .ransom__l--6 { animation-delay: .45s !important; }
+  html:not(.is-still) .hero__title > .brush-band { animation: paint .8s .45s cubic-bezier(.55, .1, .35, 1) backwards; }
+  .hero__title > :nth-child(2) { animation-delay: .95s !important; } .hero__title > :nth-child(4) { animation-delay: 1.1s !important; }
 }
-@keyframes drop-in { from { opacity: 0; translate: 0 -14px; scale: 1.04; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes fly-in { from { opacity: 0; translate: var(--fx, 0) var(--fy, 0); rotate: var(--fr, 8deg); scale: 1.12; } }
+@keyframes paint { /* the edge of the paint is ragged, like the end of a brush stroke */
+  from { clip-path: polygon(-9% -30%, -9% -30%, -14% 4%, -8% 17%, -13% 34%, -7% 50%, -12% 63%, -9% 78%, -15% 96%, -9% 130%, -9% 130%); }
+  to { clip-path: polygon(-9% -30%, 116% -30%, 111% 4%, 117% 17%, 112% 34%, 118% 50%, 113% 63%, 116% 78%, 110% 96%, 116% 130%, -9% 130%); }
+}
+@keyframes drop-in { from { opacity: 0; translate: 0 -26px; rotate: -9deg; scale: 1.15; } }
 
 /* title */
 .hero__title { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; margin-top: -24px; margin-top: -5.4cqi; }
@@ -257,8 +265,9 @@ button, input, select { font: inherit; color: inherit; }
 .offer__card { position: relative; padding: var(--s6) clamp(20px, 6vw, 32px) var(--s5); background: var(--paper-light) url("../img/paper.jpg"); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--purple); }
 .offer__tape { position: absolute; top: -24px; left: 50%; width: 160px; translate: -50% 0; rotate: -3deg; }
 .offer__prices { list-style: none; margin: 0 0 var(--s4); padding: 0; }
-.offer__prices li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; border-bottom: 2px solid rgba(29, 19, 32, .16); }
+.offer__prices li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; border-bottom: 2px solid rgba(29, 19, 32, .16); }
 .offer__cat { font: 700 1.4rem/1.1 var(--f-cond); font-size: clamp(1.15rem, 6vw, 1.4rem); letter-spacing: .05em; text-transform: uppercase; }
+.offer__perks { flex: 1 0 100%; margin-top: calc(-1 * var(--s2)); font-size: var(--t-sm); }
 .offer__price { font: 700 2.25rem/1 var(--f-cond); font-size: clamp(1.8rem, 9.4vw, 2.25rem); color: var(--purple); white-space: nowrap; }
 /* the sale sticker holds the card on the page; without a sale it is a strip of tape */
 .offer .sale-sticker {
@@ -276,7 +285,7 @@ button, input, select { font: inherit; color: inherit; }
 .strip:hover { translate: -1px -1px; box-shadow: 5px 5px 0 var(--ink); }
 .strip:focus-visible { box-shadow: 4px 4px 0 var(--ink), var(--focus); }
 .strip strong { display: block; font: 700 1.3rem/1.2 var(--f-cond); letter-spacing: .04em; text-transform: uppercase; }
-.strip__text { flex: 1 1 13em; }
+.strip__text { flex: 1 1 11em; }
 .strip__cta { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .strip--night, .strip--night:hover { background: var(--night); color: var(--lavender); }
 .strip--night strong { color: #fff; }
@@ -297,15 +306,10 @@ button, input, select { font: inherit; color: inherit; }
 @media (max-width: 899px) {
   .fw--1 { left: auto; right: 1%; top: 104px; width: 150px; }
   .fw--2 { left: auto; right: 24%; top: 240px; width: 92px; }
-  .fw--3 { right: -8%; top: 262px; width: 130px; }
+  .fw--3 { right: -9%; top: 196px; width: 130px; }
   .fw--4, .fw--5 { display: none; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .fw { scale: .2; opacity: 0; }
-  .is-lit .fw { animation: burst .9s cubic-bezier(.1, .8, .3, 1) forwards; }
-  .is-lit .fw--2 { animation-delay: .35s; } .is-lit .fw--3 { animation-delay: .7s; } .is-lit .fw--4 { animation-delay: 1.15s; } .is-lit .fw--5 { animation-delay: 1.5s; }
-}
-@keyframes burst { 0% { scale: .05; opacity: 0; } 25% { opacity: 1; } 100% { scale: 1; opacity: 1; } }
+.is-moving .fw { visibility: hidden; } /* the moving ones (motion.js) burst in the same places */
 
 .special__grid { position: relative; display: grid; gap: var(--s6) var(--s8); }
 @media (min-width: 900px) { .special__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; } .special__terms { grid-column: 1 / -1; } }
@@ -314,6 +318,10 @@ button, input, select { font: inherit; color: inherit; }
 .special__percent { font: 400 clamp(6.5rem, 17vw, 12rem)/.85 var(--f-brush); color: #fff; white-space: nowrap; word-spacing: -.2em; transform: rotate(-3deg); }
 .special__on { max-width: 9em; font: 700 clamp(1.5rem, 2.6vw, 2rem)/1.1 var(--f-cond); letter-spacing: .03em; text-transform: uppercase; color: var(--lavender); }
 .special__label { margin: 0 0 var(--s3); font: 700 1.25rem/1 var(--f-cond); letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+.special__rocket { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; margin: var(--s4) 0 0; padding: 0; border: 0; background: none; color: #fff; font: 700 1.2rem/1 var(--f-cond); letter-spacing: .04em; text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 2px; text-underline-offset: 5px; cursor: pointer; }
+.special__rocket svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--pink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s ease; }
+.special__rocket:hover svg { transform: translateY(-4px); }
+html:not(.is-moving) .special__rocket { display: none; }
 .special__terms { margin: 0; max-width: 100ch; font-size: var(--t-sm); line-height: 1.5; color: var(--lavender); }
 .countdown { display: flex; gap: clamp(8px, 2vw, 14px); }
 .countdown__cell {
@@ -327,7 +335,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* the coupon: a paper ticket with a tear line between the code and the prices */
 .coupon { container-type: inline-size; width: 100%; max-width: 480px; margin: 0 auto; color: var(--ink); filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .5)); }
-.coupon__top, .coupon__bottom { padding: var(--s5) clamp(18px, 6cqi, 32px); background: var(--paper-light) url("../img/paper.jpg"); --notch: 100%; }
+.coupon__top, .coupon__bottom { padding: var(--s5); padding: var(--s5) clamp(18px, 6cqi, 32px); background: var(--paper-light) url("../img/paper.jpg"); --notch: 100%; }
 .coupon__top { padding-bottom: var(--s2); border-bottom: 3px dashed rgba(29, 19, 32, .45); text-align: center; }
 .coupon__bottom { --notch: 0; }
 .coupon__top, .coupon__bottom {
@@ -402,6 +410,55 @@ button, input, select { font: inherit; color: inherit; }
   .date__city { font-size: 1.5rem; }
 }
 
+/* ------------------------------------------------------------------ VIP ticket: the pass on its pin, the car on the torn edge of the shop */
+.sponsor { display: inline-flex; align-items: center; gap: .45em; white-space: nowrap; }
+.sponsor__logo { width: 72px; } /* Summer Records: always the small logo instead of the name */
+.vip { overflow-x: clip; padding-bottom: 0; }
+.vip__grid { display: grid; gap: var(--s5) var(--s8); }
+.vip__text { position: relative; z-index: 1; }
+.vip__price { margin: 0 0 var(--s4); font: 700 clamp(2.4rem, 9vw, 3.25rem)/1 var(--f-cond); color: var(--purple); }
+.vip__unit { font-size: var(--t-md); font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.vip__perks { list-style: none; margin: 0 0 var(--s3); padding: 0; }
+.vip__perks li { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: var(--s4); align-items: center; padding: var(--s3) 0; background: url("../img/brushline.webp") left bottom / 100% 10px no-repeat; font: 700 clamp(1.3rem, 5vw, 1.625rem)/1.15 var(--f-cond); letter-spacing: .02em; }
+.vip__perks svg { width: 60px; height: 60px; fill: none; stroke: var(--purple); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.vip__sponsor { display: flex; margin: var(--s4) 0 var(--s5); font: 600 1.25rem/1 var(--f-cond); letter-spacing: .03em; color: var(--ink-soft); }
+.vip__sponsor .sponsor__logo { width: 92px; }
+
+.vip__pass { container-type: inline-size; position: relative; width: 200px; margin: 0 auto; transform-origin: 50% 16px; user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab; }
+.vip__pass:active { cursor: grabbing; }
+.pass__strap { width: 100%; height: auto; margin-bottom: -26px; position: relative; z-index: 1; fill: none; stroke: var(--ink); stroke-width: 15; stroke-linecap: round; filter: drop-shadow(0 5px 5px rgba(30, 10, 40, .3)); pointer-events: none; }
+.pass__stitch { stroke: var(--lavender); stroke-width: 1.6; stroke-dasharray: 5 5; }
+.pass__pin { fill: var(--pink); stroke: var(--ink); stroke-width: 3; }
+.pass__clip { fill: #cfc3d4; stroke: var(--ink); stroke-width: 3; }
+.pass {
+  position: relative; overflow: hidden; display: grid; justify-items: center; align-content: start; gap: 9px; gap: 3.6cqi; aspect-ratio: 240 / 350; padding: 32px 12px 10px; padding: 16.5cqi 6cqi 5cqi;
+  background: linear-gradient(rgba(34, 16, 42, .12), rgba(34, 16, 42, .5)), url("../img/purple-bg.jpg") center / cover, var(--purple); color: #fff;
+  border: 6px solid var(--paper-light); outline: 2px solid var(--ink); border-radius: 12px; box-shadow: 8px 12px 0 -2px rgba(40, 12, 52, .28);
+}
+.pass::before { content: ""; position: absolute; top: 8px; top: 3.8cqi; width: 46px; width: 22cqi; height: 8px; height: 4cqi; border-radius: 5px; background: var(--ink); }
+.pass__logo { width: 88%; }
+.pass__photo { width: 74%; margin: 2px 0 -32px; margin: 1cqi 0 -14.5cqi; rotate: -3deg; filter: var(--shadow-cutout); }
+.pass__vip { position: relative; font-size: 4rem; font-size: 32cqi; }
+.pass__tour { font: 400 1.4rem/1 var(--f-brush); font-size: 11.4cqi; }
+.pass__label { width: 32%; }
+.pass__shine { position: absolute; inset: 0; background: linear-gradient(115deg, #0000 30%, rgba(207, 176, 226, .5) 42%, rgba(255, 255, 255, .7) 50%, rgba(224, 86, 158, .45) 58%, #0000 70%) 50% 0 / 300% 100% no-repeat; mix-blend-mode: soft-light; pointer-events: none; }
+@media (min-width: 900px) { .vip__grid { grid-template-columns: minmax(0, 1fr) 360px; } .vip__pass { grid-column: 2; grid-row: 1; width: 260px; } .vip__text { grid-column: 1; grid-row: 1; padding-bottom: var(--s6); } }
+
+.vip__road { position: relative; z-index: 2; height: 150px; margin-bottom: -34px; pointer-events: none; }
+.vip + .shop { margin-top: 0; }
+.limo { position: absolute; bottom: 0; left: max(16px, calc(50% - var(--content) / 2)); width: min(480px, 92vw); height: auto; overflow: visible; filter: drop-shadow(0 6px 6px rgba(30, 10, 40, .3)); pointer-events: auto; cursor: pointer; }
+.limo__cut { fill: var(--paper-light); stroke: var(--paper-light); stroke-width: 12; stroke-linejoin: round; }
+.limo__paint { fill: var(--purple-night); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.limo__glass { fill: var(--lavender); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.limo__line { fill: none; stroke: rgba(207, 176, 226, .55); stroke-width: 2.5; stroke-linecap: round; }
+.limo__driver { fill: var(--ink); }
+.limo__driver circle { fill: #f1dccb; stroke: var(--ink); stroke-width: 2; }
+.limo__light { fill: #fff6d8; } .limo__rear { fill: var(--pink); }
+.limo__tie { fill: var(--pink); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; } .limo__antler { fill: none; stroke: #6b4a2f; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .limo__nose { fill: var(--pink); stroke: var(--ink); stroke-width: 3; }
+.limo__wheel { fill: var(--ink); stroke: var(--paper-light); stroke-width: 4; }
+.limo__rim { fill: var(--lavender); stroke: none; }
+.limo__wheel path { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+
 /* ------------------------------------------------------------------ shop (dark section) */
 .shop {
   color: #f3e9f7;
@@ -445,7 +502,7 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 
 .ticket-types { display: grid; gap: var(--s3); }
 @media (min-width: 520px) { .ticket-types { grid-template-columns: 1fr 1fr; } }
-.ticket-type { position: relative; display: block; cursor: pointer; }
+.ticket-type { position: relative; display: block; align-self: start; cursor: pointer; }
 .ticket-type input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .ticket-type__card {
   display: grid; gap: var(--s1); padding: var(--s4) var(--s4) var(--s4) var(--s5);
@@ -456,7 +513,10 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 .ticket-type__price { font: 700 2rem/1 var(--f-cond); color: var(--purple); }
 .ticket-type__code { justify-self: start; margin: 2px 0; padding: 5px 8px 4px; background: var(--purple); color: #fff; font: 700 1.05rem/1.1 var(--f-cond); letter-spacing: .03em; }
 .ticket-type__code:empty { display: none; }
-.ticket-type__note, .ticket-type__avail { font-size: var(--t-sm); line-height: 1.35; color: var(--ink-soft); }
+.ticket-type__perk { position: relative; padding-left: 1.3em; font-weight: 500; font-size: var(--t-sm); line-height: 1.35; }
+.ticket-type__perk::before { content: "✦"; content: "✦" / ""; position: absolute; left: 0; color: var(--purple); }
+.ticket-type .sponsor { margin-top: 2px; font-size: var(--t-sm); color: var(--ink-soft); }
+.ticket-type__avail { font-size: var(--t-sm); line-height: 1.35; color: var(--ink-soft); }
 .ticket-type__avail--low { color: #9c1f66; font-weight: 600; }
 .ticket-type input:checked + .ticket-type__card { border-color: var(--purple); transform: rotate(-1deg); box-shadow: 4px 4px 0 var(--pink); }
 .ticket-type input:checked + .ticket-type__card::after {
@@ -738,6 +798,7 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 .eticket__logo { width: 140px; color: var(--ink); margin-bottom: var(--s3); }
 .eticket__city { margin: 0; font: 400 2.2rem/1 var(--f-brush); text-transform: uppercase; }
 .eticket__line { margin: var(--s2) 0 0; font: 600 1.15rem/1.25 var(--f-cond); letter-spacing: .05em; text-transform: uppercase; }
+.eticket__perks { margin: var(--s2) 0 0; line-height: 1.5; }
 .eticket__code { margin: var(--s3) 0 0; font: 700 1.3rem/1 var(--f-cond); letter-spacing: .14em; }
 .eticket__qr { background: #fff; padding: 10px; border: 2px solid var(--ink); }
 .eticket__qr svg, .eticket__qr img { width: 100%; height: auto; }
@@ -752,6 +813,109 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
   body { background: #fff; }
   .eticket { box-shadow: none; }
 }
+
+/* ------------------------------------------------------------------ motion (assets/js/motion.js)
+   .is-moving  things may move         .is-still  turned off, or the device asks for less motion
+   .is-xmas    the Christmas look (christmas in tour-data.js)        .is-in  scrolled into view */
+.snow, .sky, .hero__sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.snow { z-index: 6; }
+.show { position: fixed; inset: 0; z-index: 59; background: radial-gradient(120% 90% at 50% 100%, #3a1449, var(--night) 70%); }
+.is-moving .show { animation: night 8.9s both; }
+html:not(.is-moving) .show { display: none; }
+@keyframes night { 0%, 100% { opacity: 0; } 7%, 86% { opacity: .97; } }
+.confetti { position: fixed; inset: 0; z-index: 60; width: 100vw; height: 100vh; max-width: none; pointer-events: none; }
+.is-moving :is([data-depth], .vip__pass) { will-change: translate, rotate; }
+.motion-switch { position: absolute; z-index: 7; right: 50%; bottom: var(--s2); translate: 50% 0; padding: var(--s3); border: 0; background: none; color: var(--ink-soft); font: 600 1rem/1 var(--f-cond); letter-spacing: .04em; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.motion-switch:hover { color: var(--ink); }
+html:not(.is-xmas) :is(.xmas-only, .snow, .lights), .is-xmas .doodle--crown { display: none; }
+
+.lights { position: absolute; z-index: 5; left: 0; top: 0; width: 100%; height: 44px; overflow: visible; pointer-events: none; }
+.lights__wire { fill: none; stroke: var(--ink); stroke-width: 2; }
+.lights__cap { fill: var(--ink); }
+.lights__set--1 { --bulb: var(--pink); } .lights__set--2 { --bulb: var(--lavender); } .lights__set--3 { --bulb: #fffaf0; } .lights__set--4 { --bulb: #a94fc4; }
+.lights__bulb { fill: var(--bulb); stroke: var(--ink); stroke-width: 1.3; }
+.is-moving .lights__set { animation: twinkle 2.8s steps(1) infinite; }
+.is-moving .lights__set--2 { animation-delay: -.7s; } .is-moving .lights__set--3 { animation-delay: -1.4s; } .is-moving .lights__set--4 { animation-delay: -2.1s; }
+@keyframes twinkle { 0% { opacity: 1; } 50% { opacity: .38; } 75% { opacity: 1; } }
+
+.doodle--hat { width: 46px; width: clamp(36px, 12cqi, 72px); transform: rotate(-10deg); overflow: visible; }
+.doodle--hat path, .doodle--hat circle { stroke: var(--ink); stroke-width: 3.6; stroke-linejoin: round; stroke-linecap: round; }
+.hat__cap { fill: var(--pink); } .hat__fold { fill: none; } .hat__fur, .hat__ball { fill: #fff; }
+.is-moving :is(.doodle, .piece--crownnote svg) { animation: boil .78s steps(1) infinite; } /* like a drawing filmed picture by picture */
+@keyframes boil { 0% { rotate: 0deg; } 33% { rotate: 3deg; scale: 1.03; } 66% { rotate: -2.4deg; scale: .98; } }
+
+.strip--gold { position: relative; overflow: hidden; }
+.strip__gift { flex: none; width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linejoin: round; stroke-linecap: round; }
+.is-moving .strip__gift { animation: wiggle 4s 1.5s infinite; transform-origin: 50% 90%; }
+@keyframes wiggle { 0%, 18%, 100% { rotate: 0deg; } 3%, 9% { rotate: -10deg; } 6%, 12% { rotate: 10deg; } 15% { rotate: -4deg; } }
+/* the gift with the Golden Ticket (gewinnspiel.html). As it is here, the box is open; .is-moving .is-in opens it */
+.gift { position: relative; max-width: 560px; margin: var(--s6) auto 0; padding: 0 7% 104px; cursor: pointer; }
+.gift__rays { position: absolute; z-index: -1; left: 50%; bottom: 212px; width: min(860px, 100vw); aspect-ratio: 1; translate: -50% 50%; background: repeating-conic-gradient(rgba(212, 162, 58, .42) 0 5deg, rgba(212, 162, 58, 0) 5.4deg 14.6deg, rgba(212, 162, 58, .42) 15deg); -webkit-mask: radial-gradient(closest-side, #000 30%, #0000); mask: radial-gradient(closest-side, #000 30%, #0000); pointer-events: none; }
+.gift__inside { position: absolute; left: 1.5%; right: 1.5%; bottom: 138px; height: 24px; background: linear-gradient(#1c0a24, #4c1a59); border: 2px solid var(--ink); border-bottom: 0; clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%); }
+.gift .gold-ticket-wrap { position: relative; z-index: 1; margin: 0; max-width: none; }
+.gift .gold-ticket { min-height: 216px; padding: 26px 34px 62px; }
+.gift .gold-ticket::after { inset: 14px 32px 4px; border-bottom: 0; }
+.gift .gold-ticket__title { font-size: clamp(2.1rem, 7.6vw, 3.6rem); }
+.gift__box, .gift__lid { position: absolute; background: linear-gradient(90deg, #0000 calc(50% - 31px), var(--ink) 0 calc(50% - 28px), var(--pink) 0 calc(50% + 28px), var(--ink) 0 calc(50% + 31px), #0000 0), url("../img/purple-bg.jpg") center / 560px auto, var(--purple); border: 5px solid var(--paper-light); outline: 2px solid var(--ink); }
+.gift__box { z-index: 2; left: 0; right: 0; bottom: 0; height: 144px; box-shadow: 8px 10px 0 -2px rgba(40, 12, 52, .28); }
+.gift__lid { z-index: 3; left: -2.5%; right: -2.5%; bottom: 132px; height: 48px; visibility: hidden; }
+.gift__bow { position: absolute; left: 50%; bottom: 14px; width: 210px; translate: -50% 0; fill: var(--pink); stroke: var(--ink); stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; overflow: visible; }
+.gift__fold { fill: none; }
+.gift__tag { position: absolute; left: calc(50% + 14px); top: 42px; padding: 12px 20px 8px 26px; background: url("../img/tape-2.webp") center / 100% 100% no-repeat; color: var(--ink); font: 400 1.5rem/1 var(--f-brush); rotate: 7deg; white-space: nowrap; filter: drop-shadow(0 3px 3px rgba(30, 10, 40, .4)); }
+.motion-line { margin: var(--s4) 0 var(--s5); text-align: center; }
+.motion-line .motion-switch { position: static; translate: none; }
+.gw-sky { position: absolute; z-index: 2; top: 66px; left: 0; right: 0; height: min(100vh, 1000px); overflow: hidden; pointer-events: none; }
+.gw-sky .snow { -webkit-mask: linear-gradient(#000 70%, #0000); mask: linear-gradient(#000 70%, #0000); }
+
+.gold-ticket > span { position: relative; z-index: 1; }
+.gold-ticket::before, .strip--gold::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(110deg, #0000 25%, rgba(255, 255, 255, .8) 50%, #0000 75%); translate: -110% 0; pointer-events: none; }
+.strip--gold > * { position: relative; z-index: 1; }
+.is-moving .gold-ticket::before, .is-moving .strip--gold::after { animation: shine 5s 2.4s infinite; }
+@keyframes shine { 0% { translate: -110% 0; } 26%, 100% { translate: 330% 0; } }
+
+.is-moving .gift:not(.is-in) .gift__lid { visibility: visible; }
+.is-moving .gift:not(.is-in) :is(.gold-ticket-wrap, .gift__rays, .gift__inside) { visibility: hidden; }
+.is-moving .gift.is-in .gift__box { animation: gift-shake 1.2s; transform-origin: 50% 100%; }
+.is-moving .gift.is-in .gift__lid { visibility: visible; animation: gift-shake 1.2s, lid-off 1.1s 1.2s cubic-bezier(.3, .1, .7, 1) both; transform-origin: 50% 180px; }
+.is-moving .gift.is-in .gift__inside { animation: pop-in .01s 1.2s backwards; }
+.is-moving .gift.is-in .gold-ticket-wrap { animation: ticket-up 1.2s 1.25s cubic-bezier(.2, .9, .3, 1.2) backwards, hover 5s 2.6s ease-in-out infinite; }
+.is-moving .gift.is-in .gift__rays { animation: rays-in 1.2s 1.35s cubic-bezier(.2, .8, .3, 1) backwards, turn 90s linear infinite; }
+@keyframes gift-shake { 0%, 100% { rotate: 0deg; } 10%, 34%, 58%, 82% { rotate: -2.4deg; } 22%, 46%, 70% { rotate: 2.4deg; } 88% { rotate: 0deg; translate: 0 0; } 94% { translate: 0 4px; } }
+@keyframes lid-off { 0% { opacity: 1; } 45% { translate: 60px -230px; rotate: 38deg; opacity: 1; animation-timing-function: ease-in; } 90% { opacity: 1; } 100% { translate: 300px 160px; rotate: 170deg; opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; } }
+@keyframes ticket-up { 0% { translate: 0 190px; scale: .5; opacity: 0; clip-path: inset(-60px -60px 60% -60px); } 12% { opacity: 1; } 45% { clip-path: inset(-60px -60px 0 -60px); } 100% { clip-path: inset(-60px -60px -60px -60px); } }
+@keyframes hover { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -7px; rotate: 1.2deg; } }
+@keyframes rays-in { from { scale: .2; opacity: 0; } }
+@keyframes turn { to { rotate: 360deg; } }
+
+/* headings are painted, the VIP extras drawn, as soon as they are in view */
+.has-reveal.is-moving .section-title:not(.is-in) span { clip-path: inset(-20% 104% -20% 0); }
+.is-moving .section-title.is-in span { animation: paint .75s cubic-bezier(.55, .1, .35, 1); }
+.has-reveal.is-moving .vip__perks li:not(.is-in) { opacity: 0; }
+.is-moving .vip__perks li.is-in { animation: line-in .7s cubic-bezier(.2, .8, .3, 1); }
+.is-moving .vip__perks li.is-in svg { stroke-dasharray: 150; animation: draw 1.3s .1s ease-out backwards; }
+@keyframes line-in { from { opacity: 0; translate: -28px 0; background-size: 0 10px; } }
+@keyframes draw { from { stroke-dashoffset: 150; } }
+
+/* the car: waits outside, drives up, brakes, the driver raises his cap */
+.limo__wheel { transform-box: fill-box; transform-origin: center; }
+.limo__body { transform-origin: 80% 100%; }
+.limo__cap { transform-box: fill-box; transform-origin: 20% 100%; }
+.is-moving .limo:not(.is-in) { translate: -115vw 0; }
+.is-moving .limo.is-in { animation: arrive 2.7s cubic-bezier(.16, .7, .3, 1); }
+.is-moving .limo.is-in .limo__wheel { animation: roll 2.7s cubic-bezier(.16, .7, .3, 1); }
+.is-moving .limo.is-in .limo__body { animation: brake 3.3s linear; }
+.is-moving .limo.is-in .limo__cap { animation: greet 1.6s 2.9s ease-in-out; }
+.is-moving .limo.is-off { translate: 125vw 0; transition: translate 1.8s cubic-bezier(.6, 0, .8, .5) !important; }
+.is-moving .limo.is-off .limo__wheel { rotate: var(--turn); transition: rotate 1.8s cubic-bezier(.6, 0, .8, .5) !important; }
+@keyframes arrive { from { translate: -115vw 0; } }
+@keyframes roll { from { rotate: calc(-1 * var(--turn, 2000deg)); } }
+@keyframes brake { 0% { rotate: -.8deg; } 20%, 40% { rotate: 0deg; } 30%, 50% { translate: 0 -1.5px; } 45% { translate: 0 0; } 70% { rotate: 1deg; translate: 0 0; } 82% { rotate: -.5deg; } 92% { rotate: .2deg; } }
+@keyframes greet { 0%, 100% { rotate: 0deg; translate: 0 0; } 22%, 40% { rotate: -24deg; translate: -3px -9px; } 60% { rotate: 0deg; translate: 0 0; } }
+
+/* choosing another city or ticket type: the preview ticket turns over */
+.is-moving .ticket-stub.is-new { animation: turn-over .5s cubic-bezier(.2, .8, .3, 1); }
+@keyframes turn-over { from { opacity: 0; transform: perspective(900px) rotateX(70deg) rotate(-2.5deg); } }
 
 /* ------------------------------------------------------------------ reduced motion */
 @media (prefers-reduced-motion: reduce) {

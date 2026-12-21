@@ -3,6 +3,8 @@
 import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialPeriodText, berlinParts, hourText } from "./tour-data.js";
 import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./pricing.js";
 import { call } from "./api.js";
+import { perkList, sponsorHtml } from "./perks.js";
+import { initMotion, reveal, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive } from "./motion.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -12,7 +14,7 @@ const setText = (sel, text) => $$(sel).forEach((el) => (el.textContent = nb(text
 
 const CART_KEY = "zaeven-cart-v1";
 const VOUCHER_KEY = "zaeven-voucher-v1";
-const preview = new URLSearchParams(location.search).get("vorschau"); // "silvester" or "shop", see below
+const preview = new URLSearchParams(location.search).get("vorschau"); // "silvester", "weihnachten", "feuerwerk" or "shop", see below
 
 // ------------------------------------------------------------------ time
 // The server sends its own clock and the presale start (which can be overridden there for tests),
@@ -29,6 +31,7 @@ const previewShift = preview === "silvester" && specialPhase(Date.now()) === "be
 const now = () => Date.now() + state.clockOffset + previewShift;
 const isOpen = () => preview === "shop" || now() >= state.presaleStart;
 const specialNow = () => specialPhase(now());
+const christmasNow = () => isChristmas(now());
 
 async function loadAvailability() {
   try {
@@ -222,9 +225,11 @@ function initSpecial() {
     }
     btn.disabled = true;
     say(status, "Wird geprüft …");
+    const party = partyFrom(btn);
     try {
       await redeem(special.code);
       say(status, `Code ${special.code} ist eingelöst.`, "ok");
+      party();
       after();
     } catch (err) {
       say(status, err.message, "error");
@@ -246,17 +251,61 @@ function initSpecial() {
     }
     setTimeout(() => (copy.textContent = "Code kopieren"), 2500);
   });
+}
 
-  // the fireworks start when the section comes into view
-  const section = $("[data-special]");
-  if (section && "IntersectionObserver" in window) {
-    const seen = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      section.classList.add("is-lit");
-      seen.disconnect();
-    }, { threshold: 0.25 });
-    seen.observe(section);
-  } else section?.classList.add("is-lit");
+// ------------------------------------------------------------------ everything that moves (motion.js)
+// Torn paper flies out of the button that was pressed. Its place is measured now, because it may be gone afterwards.
+function partyFrom(btn) {
+  const b = btn.getBoundingClientRect();
+  return () => confetti({ x: b.left + b.width / 2, y: b.top + b.height / 2, within: btn.closest("dialog") || document.body });
+}
+
+// Snow and fairy lights until 26.12.; while the special is running, fireworks behind the poster in the colours of its
+// markers. Also called when the clock of the server is known, because the one of the device can be wrong.
+const started = new Set();
+const once = (name, start) => { if (!started.has(name)) { started.add(name); start(); } };
+function season() {
+  document.documentElement.classList.toggle("is-xmas", christmasNow());
+  if (christmasNow()) once("christmas", () => christmas($(".hero")));
+  if (specialNow() === "active") once("fireworks", () => {
+    const host = $("[data-hero-sky]");
+    fireworks(host, {
+      paper: true,
+      spots: () => {
+        if (specialNow() !== "active") return [];
+        const o = host.getBoundingClientRect();
+        const corners = (el, r, list) => {
+          const b = el.getBoundingClientRect();
+          return list.map(([fx, fy]) => ({ x: b.left - o.left + b.width * fx, y: b.top - o.top + b.height * fy, r }));
+        };
+        const r = Math.min(105, Math.max(66, o.width * 0.1));
+        return [...corners($(".collage"), r, [[0, 0], [0.98, 0], [1.02, 0.6], [-0.02, 0.65]]), ...corners($(".offer"), r * 1.1, [[1, 0], [0.97, 1.06], [0.04, 1.04]])];
+      },
+    });
+  });
+}
+
+function initScenes() {
+  initMotion();
+  reveal(".section-title, .vip__perks li");
+  depth($(".collage"));
+  swing($("[data-pass]"));
+  drive($("[data-limo]"));
+  // they burst where the drawn ones are: next to the text, never behind it
+  const night = $("[data-special]");
+  const host = $(".special__sky", night);
+  fireworks(host, {
+    tap: night,
+    button: $("[data-rocket]"),
+    spots: () => {
+      const o = host.getBoundingClientRect();
+      const others = $$(".section-title span, .special__percent, .special__on, .special__clock, .coupon", night).map((el) => el.getBoundingClientRect());
+      const free = (b) => b.left > o.left && b.right < o.right && !others.some((k) => b.right > k.left && b.left < k.right && b.bottom > k.top && b.top < k.bottom);
+      return $$(".fw", host).map((el) => el.getBoundingClientRect()).filter((b) => b.width).map((b) => ({ x: b.left - o.left + b.width / 2, y: b.top - o.top + b.height / 2, r: b.width * 0.58, z: free(b) }));
+    },
+  });
+  season();
+  if (preview === "feuerwerk") setTimeout(() => show("2027"), 1200); // ?vorschau=feuerwerk: the show of the two midnights
 }
 
 // ------------------------------------------------------------------ tour dates
@@ -340,7 +389,7 @@ function renderShop() {
         <span class="ticket-type__name">${c.name}</span>
         <span class="ticket-type__price" data-type-price="${c.id}"></span>
         <span class="ticket-type__code" data-type-code="${c.id}"></span>
-        ${c.note ? `<span class="ticket-type__note">${c.note}</span>` : ""}
+        ${perkList(c).map((p) => `<span class="ticket-type__perk">${p}</span>`).join("")}${sponsorHtml(c)}
         <span class="ticket-type__avail${st.status === "low" ? " ticket-type__avail--low" : ""}">${availText(st)}</span>
       </span>`;
     const input = $("input", label);
@@ -405,8 +454,16 @@ function renderShopState() {
   btn.textContent = st.status === "presale" ? `Ab ${presaleDay} · ${hourText(start)}` : "In den Warenkorb";
   say(status, reason);
 
-  // preview ticket
+  // preview ticket: it turns over when another city or ticket type is chosen
   const d = formatDate(show.date);
+  const stub = $(".ticket-stub");
+  const chosen = `${show.id} ${cat.id}`;
+  if (stub.dataset.chosen && stub.dataset.chosen !== chosen) {
+    stub.classList.remove("is-new");
+    void stub.offsetWidth;
+    stub.classList.add("is-new");
+  }
+  stub.dataset.chosen = chosen;
   $("[data-preview-city]").textContent = show.city;
   $("[data-preview-date]").textContent = `${d.weekday} · ${d.short}`;
   $("[data-preview-cat]").textContent = cat.name;
@@ -435,6 +492,7 @@ function initShopForm() {
     if (!$("[data-shop-status]").textContent) say($("[data-shop-status]"), added);
     openCart();
   });
+  $$("[data-pick]").forEach((a) => a.addEventListener("click", () => { shop.catId = a.dataset.pick; renderShop(); }));
   const notice = $("[data-shop-notice]");
   if (notice && TOUR.shopNotice) {
     notice.textContent = TOUR.shopNotice;
@@ -594,8 +652,10 @@ function initVoucher() {
     if (!code) { say(status, "Bitte gib einen Gutscheincode ein.", "error"); input.focus(); return; }
     btn.disabled = true;
     say(status, "Wird geprüft …");
+    const party = partyFrom(btn);
     try {
       const voucher = await redeem(code);
+      party();
       input.value = "";
       say(status, `Gutschein ${voucher.code} eingelöst.`, "ok");
       $("[data-voucher-remove]").focus();
@@ -755,14 +815,28 @@ function renderAll() {
 }
 
 // Presale, price campaign, special and giveaway begin and end by themselves, also while the page is open.
-const phases = () => [isOpen(), specialNow(), Boolean(saleAt(now())), TOUR.giveaway && giveawayPhase(now())].join();
+const phases = () => [isOpen(), specialNow(), Boolean(saleAt(now())), TOUR.giveaway && giveawayPhase(now()), christmasNow()].join();
 let shown = "";
+
+// The two midnights: whoever is on the page when the special starts, or when the new year does, sees the sky light up.
+const MIDNIGHTS = [[Date.parse("2027-01-01T00:00:00+01:00"), "2027"]];
+if (special) MIDNIGHTS.push([Date.parse(special.start), `${special.percent} %`]);
+let lastTick = Infinity;
+function celebrate() {
+  const t = now();
+  const hit = MIDNIGHTS.find(([at]) => lastTick < at && t >= at && t - lastTick < 12e4);
+  lastTick = t;
+  if (hit) show(hit[1]);
+}
+
 function tick() {
   tickCountdown();
+  celebrate();
   if (phases() === shown) return;
   shown = phases();
   renderAll();
   tickCountdown();
+  season();
 }
 
 async function init() {
@@ -772,6 +846,7 @@ async function init() {
   initNewsletter();
   initSpecial();
   tick();
+  initScenes();
 
   // The special only appears now, so a link to a section below it (or to the special) has to be followed again.
   const isNew = performance.getEntriesByType("navigation")[0]?.type !== "reload";
@@ -779,6 +854,7 @@ async function init() {
 
   await loadAvailability();
   shown = phases();
+  season();
   renderAll();
   tickCountdown();
   injectEventData();

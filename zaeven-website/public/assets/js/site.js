@@ -1,5 +1,5 @@
 // On every public page: the menu button, the links that only exist while something is open (merch),
-// the social links and the year in the footer.
+// the social links and the year in the footer. And torn-paper confetti where there is something to celebrate.
 import { TOUR, merchUrl } from "./tour-data.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -39,3 +39,4 @@ $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 initNav();
 initSocial();
 initMerch();
+if ($("[data-party]")) import("./motion.js").then(({ initMotion, confetti }) => { initMotion(); confetti({ y: innerHeight * 0.45, n: 150 }); });

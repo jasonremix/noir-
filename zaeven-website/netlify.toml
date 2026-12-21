@@ -29,7 +29,8 @@
 [[headers]]
   for = "/assets/js/*"
   [headers.values]
-    Cache-Control = "public, max-age=300, must-revalidate"
+    # always ask whether there is a newer one: old and new scripts must never mix after a deploy
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/einlass.html"

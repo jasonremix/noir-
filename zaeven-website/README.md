@@ -4,8 +4,10 @@ Offizielle Website zur ersten ZAEVEN-Tour, gestaltet nach dem Tourposter, mit ei
 
 - **Startseite:**
   - Tourposter, daneben die Preise und der Knopf „Tickets kaufen“
-  - Silvester-Special: Gutscheincode mit Countdown, erscheint und verschwindet von selbst
+  - Weihnachts-Look mit Schnee und Lichterkette, bis 26.12.
+  - Silvester-Special: Gutscheincode mit Countdown und Feuerwerk, erscheint und verschwindet von selbst
   - 12 Tourdaten
+  - VIP-Ticket: Meet & Greet, Essen und Chauffeur, spendiert von Summer Records
   - Ticketshop (Stehplatz 29,90 €, VIP 45,00 €, bis 31.01.2027 zum halben Preis)
   - Setlist
   - Tour-Newsletter: jeden Freitag eine neue Info zur Tour, die erste Mail kommt sofort
@@ -23,14 +25,15 @@ Alles läuft auf **Netlify** (Hosting, Functions, Blobs-Speicher, Forms). Eine e
 
 ```
 public/                 die Website (HTML, CSS, JS, Bilder, Schriften)
-  assets/js/tour-data.js  ← Termine, Preise, Aktionen, Silvester-Special, Kontingente, Veranstalter: HIER wird gepflegt
+  assets/js/tour-data.js  ← Termine, Preise, VIP-Leistungen, Aktionen, Silvester-Special, Kontingente, Veranstalter: HIER wird gepflegt
+  assets/js/motion.js       alle Animationen: Schnee, Lichterkette, Feuerwerk, Geschenk, VIP-Pass, Limousine, Konfetti
 netlify/functions/      Kasse, Stripe-Webhook, Bestellung, Ticket, Einlass, Verfügbarkeit, Newsletter, Gewinnspiel, Widerruf
 netlify/lib/            Shop-Logik, E-Mail, Newsletter, Musikpakete, Hilfen
   newsletter-content.mjs  ← Texte und Reihenfolge der Newsletter-Ausgaben
 tools/                  lokaler Testserver, Bild-Generator, Deploy-Helfer
   seiten.mjs              ← Menü und Fußzeile aller Seiten (danach `npm run seiten`)
-tests/                  automatische Tests von Ticketshop, Special, Newsletter, Gewinnspiel, Musikpaketen und allen Seiten
-DESIGN.md               Farben, Schriften, Komponenten
+tests/                  automatische Tests von Ticketshop, VIP, Special, Newsletter, Gewinnspiel, Musikpaketen, Animationen und allen Seiten
+DESIGN.md               Farben, Schriften, Komponenten, Bewegung
 ```
 
 ---
@@ -181,6 +184,14 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Vorher ansehen: `https://<domain>/?vorschau=silvester` zeigt die Seite so, wie sie am 31.12. aussieht. Einlösen klappt trotzdem erst dann. Kurzer Link für Posts: `https://<domain>/silvester`.
   - In Stripe erkennst du die Käufe unter „Metadaten“ an `voucher: NEW YEAR 2027`.
   - Kein Special: `special: null`. Für ein neues Special Name, Code, Prozent und Zeitraum ändern, die Texte auf der Seite passen sich an.
+- **VIP-Ticket:** Was drin ist, steht in `tour-data.js` bei den Ticketarten unter `perks`. Daraus entstehen die Texte im Ticketshop, in der Kasse, auf dem Ticket, in der Ticket-Mail und im Newsletter.
+  - Der VIP-Bereich und die Antwort in den FAQ stehen direkt in `public/index.html`. Passt beides nicht mehr zusammen, meldet das ein Test.
+  - `sponsored: true` zeigt „spendiert von“ mit dem kleinen Summer-Records-Logo. In E-Mails ist es ein PNG (`summer-records-mail.png`), weil viele Mailprogramme kein WebP anzeigen.
+  - **Wie viele VIP-Tickets es gibt, steht pro Stadt unter `capacity.vip`.** Jedes davon verspricht Meet & Greet, Essen und Fahrt. Gib also nur so viele frei, wie ihr wirklich treffen, verköstigen und abholen könnt.
+- **Weihnachts-Look:** Unter `christmas` in `tour-data.js` steht der Zeitraum, im Moment 01.12. bis 26.12.2026. Dann schneit es auf der Startseite und beim Gewinnspiel, unter dem Menü hängt eine Lichterkette, und die Limousine bringt ein Geschenk mit. Danach verschwindet alles von selbst. `christmas: null` schaltet ihn ab. Außerhalb der Zeit ansehen: `https://<domain>/?vorschau=weihnachten`.
+- **Animationen:** Unter dem Poster und beim Gewinnspiel steht „Animationen anhalten“. Der Browser merkt sich die Wahl. Wer am Gerät „Bewegung reduzieren“ eingestellt hat, sieht von Anfang an ein ruhiges Bild.
+  - Am 31.12. und am 01.01. um 0:00 Uhr wird die Startseite für alle, die sie gerade offen haben, kurz zur Nacht, und das Feuerwerk schreibt „70 %“ und „2027“ an den Himmel. Ein Tipp beendet die Show. Wer gerade etwas ausfüllt oder den Warenkorb offen hat, wird nicht gestört.
+  - Die Show vorher ansehen: `https://<domain>/?vorschau=feuerwerk`.
 - **„Bald kommen neue Tickets dazu“:** Den Satz oben im Ticketshop steuert `ticketNews` in `tour-data.js`. Leer (`""`) blendet ihn aus.
 - **Menü und Fußzeile** sind auf allen Seiten gleich und stehen an einer Stelle: `tools/seiten.mjs`. Dort ändern, dann einmal `npm run seiten`. Das Skript schreibt beides in alle Seiten.
 - **Setlist:** Die Songs stehen direkt in `public/index.html` im Abschnitt `SETLIST`, ein `<li>` pro Song, in der Reihenfolge des Abends. Die Nummern (01, 02 …) setzt die Seite selbst. Dort änderst du Titel, Reihenfolge oder Artists.
@@ -304,7 +315,7 @@ Alle Seiten sprechen über `public/assets/js/api.js` mit dem Server. So bekommen
 ## Noch offen
 
 - [ ] Locations, Einlass- und Beginnzeiten der 12 Konzerte
-- [ ] Was im VIP-Ticket enthalten ist (`note` in `tour-data.js`)
+- [ ] VIP: wie viele Tickets pro Stadt (`capacity.vip`, im Moment 1000) und bis zu welcher Entfernung ihr abholt
 - [ ] Rechtstexte prüfen lassen, Telefonnummer für die Widerrufsbelehrung klären
 - [ ] Alte Ticket-Alarm-Anmeldungen in Netlify löschen, falls noch welche da sind
 - [ ] Social-Links eintragen

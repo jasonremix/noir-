@@ -21,6 +21,9 @@
   <link rel="stylesheet" href="/assets/css/site.css">
   <script type="module" src="/assets/js/site.js"></script>
   <script type="module" src="/assets/js/gewinnspiel.js"></script>
+  <link rel="modulepreload" href="/assets/js/tour-data.js">
+  <link rel="modulepreload" href="/assets/js/api.js">
+  <link rel="modulepreload" href="/assets/js/motion.js">
 </head>
 <body>
   <!-- kopf -->
@@ -55,22 +58,32 @@
   </svg>
   <!-- /kopf -->
 
+  <div class="gw-sky" aria-hidden="true" data-gw-sky></div>
   <main id="main" class="page gw">
     <div class="gw-head">
-      <p class="gw-kicker">Heiligabend-Gewinnspiel · 24.12.</p>
+      <p class="gw-kicker" data-snow="6">Heiligabend-Gewinnspiel · 24.12.</p>
       <h1 data-gw-live>Wir verlosen <span class="gw-big"><span data-gw-tickets>200</span></span> Tickets</h1>
       <h1 data-gw-over hidden>Die Gewinner stehen fest</h1>
       <p class="gw-lead" data-gw-live>für die ZAEVEN Tour 2027, in der Stadt deiner Wahl</p>
-      <p class="gw-cta" data-state="open" hidden><a class="btn btn--big" href="#mitmachen">Jetzt mitmachen</a></p>
+      <p class="gw-cta" data-state="open" hidden><a class="btn btn--big" href="#mitmachen" data-snow>Jetzt mitmachen</a></p>
     </div>
 
-    <div class="gold-ticket-wrap" data-gw-live>
-      <p class="gold-ticket">
-        <span class="gold-ticket__top">Dazu <span data-gw-golden>5</span>x das</span>
-        <span class="gold-ticket__title">Goldene Ticket</span>
-        <span class="gold-ticket__sub">für dich und deine Begleitung</span>
-      </p>
+    <div class="gift" data-gift data-gw-live>
+      <div class="gift__rays" aria-hidden="true"></div>
+      <div class="gift__inside" aria-hidden="true"></div>
+      <div class="gold-ticket-wrap">
+        <p class="gold-ticket">
+          <span class="gold-ticket__top">Dazu <span data-gw-golden>5</span>x das</span>
+          <span class="gold-ticket__title">Goldene Ticket</span>
+          <span class="gold-ticket__sub">für dich und deine Begleitung</span>
+        </p>
+      </div>
+      <div class="gift__box" aria-hidden="true"><span class="gift__tag">Für dich</span></div>
+      <div class="gift__lid" aria-hidden="true">
+        <svg class="gift__bow" viewBox="0 0 200 92" focusable="false"><path d="M94 62L62 90L90 85L100 66ZM106 62L138 90L110 85L100 66Z"/><path d="M100 62C70 6 14 0 10 34C8 64 62 72 100 62ZM100 62C130 6 186 0 190 34C192 64 138 72 100 62Z"/><path class="gift__fold" d="M96 58C78 40 50 28 32 38M104 58C122 40 150 28 168 38"/><path d="M87 50Q100 43 113 50L115 72Q100 79 85 72Z"/></svg>
+      </div>
     </div>
+    <p class="motion-line"><button class="motion-switch" type="button" data-motion-switch hidden>Animationen anhalten</button></p>
 
     <ul class="gw-perks" aria-label="Das Goldene Ticket" data-gw-live>
       <li><span><strong>Wir holen euch ab</strong>, auch von weit weg: über Land oder durch die Luft</span></li>
