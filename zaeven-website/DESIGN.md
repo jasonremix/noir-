@@ -16,21 +16,22 @@ Die Werte stehen als CSS-Variablen in `public/assets/css/site.css`, Abschnitt `:
 | `--ink-soft` | `#4b3d50` | Nebentext, Meta-Angaben |
 | `--purple` | `#7a2f8e` | Primärfarbe: Buttons, Links, Nummern, Jahreszahl |
 | `--purple-deep` | `#4c1a59` | Hover und aktive Zustände |
-| `--purple-night` | `#22102a` | dunkle Flächen: Ticketshop, Footer |
+| `--purple-night` | `#22102a` | dunkle Fläche des Ticketshops |
+| `--night` | `#120914` | noch dunkler, fast schwarz: Silvester-Special, Einstieg von Music Production, Footer. So liegen Special und Ticketshop nicht als eine Fläche da |
 | `--lavender` | `#cfb0e2` | Text und Linien auf dunklen Flächen |
-| `--pink` | `#e0569e` | der einzige Akzent: Ransom-„U“, gewählte Ticketart, Hinweis „Nur noch X Tickets“, Preisaktion (pinker Papierschnipsel mit ink-Text, 4,9:1) |
-| `--gold-foil` / `--gold-ink` | Verlauf `#9c6c17` bis `#fff0b3` / `#3d2804` | nur das Goldene Ticket beim Heiligabend-Gewinnspiel (Ticket auf der Gewinnspiel-Seite, Hinweis auf der Startseite). Text darauf in gold-ink |
+| `--pink` | `#e0569e` | der einzige Akzent: Ransom-„U“, Preisaktion (pinker Papierschnipsel mit ink-Text, 4,9:1), Schatten der gewählten Ticketart, Zähler am Warenkorb, eine Rakete im Feuerwerk. „Nur noch X Tickets“ steht in dunklerem Pink (`#9c1f66`), damit es auf Papier lesbar ist (6,5:1) |
+| `--gold-foil` / `--gold-ink` | Verlauf `#9c6c17` bis `#fff0b3` / `#3d2804` | nur das Goldene Ticket beim Heiligabend-Gewinnspiel (Ticket auf der Gewinnspiel-Seite, Hinweis auf der Startseite), nie für das Silvester-Special. Text darauf in gold-ink |
 | `--ok` / `--warn` / `--error` | `#2c7a4b` / `#9a5b00` / `#b3261e` | Statusmeldungen (Einlass, Formulare) |
 
 Gemessene Kontraste (Ziel: mindestens 4,5:1):
 
 - Text: ink auf paper 13,9:1, ink-soft auf paper 7,8:1.
 - Lila: purple auf paper 6,2:1, Weiß auf purple 8,0:1.
-- Dunkle Flächen: lavender auf purple-night 9,3:1, pink auf purple-night 5,1:1.
+- Dunkle Flächen: lavender auf purple-night 9,3:1, pink auf purple-night 5,1:1, lavender auf night 10,2:1.
 - Status: ok 4,6:1, warn 4,7:1, error 5,7:1, jeweils auf paper-light.
 - Gold: gold-ink auf der Goldfolie 6,0:1 in der Mitte, wo der Text steht (an den dunklen Rändern 3,0:1, dort steht kein Text).
 
-Die Seite hat keinen Dark Mode. Das Poster ist hell, und die dunklen Flächen (Shop, Footer) sind feste Teile des Layouts.
+Die Seite hat keinen Dark Mode. Das Poster ist hell, und die dunklen Flächen (Special, Shop, Footer) sind feste Teile des Layouts.
 
 ## Typografie
 
@@ -39,17 +40,17 @@ Alle Schriften liegen selbst gehostet in `public/assets/fonts/` (SIL Open Font L
 | Rolle | Schrift | Einsatz |
 |---|---|---|
 | Pinsel (`--f-brush`) | Sedgwick Ave Display | „ZAEVEN“, „TOUR 2027“, Abschnittstitel, Klebeband-Label, Songtitel der Setlist |
-| Ransom-Buchstaben | Abril Fatface, Playfair Display 900, DM Serif Display | nur „ON TOUR“, jeder Buchstabe auf eigenem Papierschnipsel |
+| Ransom-Buchstaben | Abril Fatface, Playfair Display 900, DM Serif Display | nur „ON TOUR“ und der Code auf dem Silvester-Gutschein, jedes Zeichen auf eigenem Papierschnipsel |
 | Überschriften/UI (`--f-cond`) | Barlow Condensed 500–700 | Navigation, Buttons, Daten, Städte, Preise, Labels (meist in Versalien) |
 | Fließtext (`--f-body`) | Barlow 400–600 | Texte, FAQ, Formular-Hinweise, Rechtstexte |
 
-Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55) · `--t-md` 22 · `--t-lg` 32 · `--t-xl` 40–68 (Abschnittstitel) · `--t-2xl` 52–120 („TOUR 2027“) · `--t-3xl` 72–224 („ZAEVEN“). Fließtext wird höchstens etwa 65 Zeichen breit.
+Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55) · `--t-md` 22 · `--t-lg` 32 · `--t-xl` 40–68 (Abschnittstitel). Die Schriften auf dem Poster haben keine festen Größen: Sie sind ein Anteil der Posterbreite (`cqi`), damit das Poster auf jedem Gerät gleich aussieht. Fließtext wird höchstens etwa 65 Zeichen breit.
 
 ## Abstände und Raster
 
 - 4er-Raster: `--s1` 4 · `--s2` 8 · `--s3` 12 · `--s4` 16 · `--s5` 24 · `--s6` 32 · `--s7` 48 · `--s8` 64 · `--s9` 96 · `--s10` 128.
 - Inhaltsbreite: `--content` 1120 px.
-- Abschnitte: `--section-y`, 56–104 px oben und unten.
+- Abschnitte: `--section-y`, 56–84 px oben und unten.
 
 ## Form und Tiefe
 
@@ -59,8 +60,25 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 - Harte Versatzschatten (`3px 3px 0 var(--ink)`) nur bei Buttons und gewählten Karten. So wirkt es gedruckt und aufgeklebt.
 - Kanten zwischen hellen und dunklen Abschnitten sind gerissen (`edge-a.webp`, `edge-b.webp`), nie gerade.
 
+## Aufbau der Startseite
+
+1. **Poster und Ticketkarte:** links das Tourposter, daneben sofort Preise und Kaufknopf. Auf dem Handy steht die Karte direkt unter dem Poster.
+2. **Silvester-Special** (dunkel, nur solange es angekündigt ist oder läuft)
+3. **Tourdaten** (hell)
+4. **Ticketshop** (dunkel)
+5. Story, Setlist, Merch (sobald offen), Newsletter, FAQ (hell)
+6. **Footer** (dunkel)
+
+Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
+
 ## Komponenten
 
+- **Poster** `.poster`: die Collage aus dem Tourposter, `ON TOUR` in Ransom-Buchstaben, darunter das lila Band mit ZAEVEN.
+  - Der Pinselschriftzug `.brush-word` ist echter Text mit einer Maske (`drybrush.webp`). Ihre Lücken lassen die Buchstaben gemalt aussehen, wie auf dem gedruckten Poster.
+- **Ticketkarte** `.offer__card`: Papierkarte mit Ink-Rahmen und lila Schatten, beide Preise, ein Knopf, eine Zeile Text. Der pinke Schnipsel der Preisaktion „hält“ die Karte fest, ohne Aktion ist es ein Klebeband.
+- **Hinweisstreifen** `.strip` unter der Ticketkarte: `--night` für das Silvester-Special (mit Rakete), `--gold` für das Gewinnspiel. Höchstens diese zwei.
+- **Silvester-Special** `.special`: Nachthimmel mit gezeichnetem Feuerwerk (Linien wie mit dem Marker, Inline-SVG). Die Raketen stehen neben dem Text, nie dahinter, und zünden einmal, wenn der Abschnitt ins Bild kommt. Bei „weniger Bewegung“ stehen sie still da. Die Zahl „70 %“ in Pinselschrift ist das Größte im Abschnitt.
+- **Gutschein** `.coupon`: Papierticket mit Abrisslinie und zwei Kerben. Oben der Code in Ransom-Buchstaben, ein Wort pro Zeile, darunter „Code kopieren“. Unten die Preise mit Code, der normale Preis durchgestrichen und dazu „ohne Code 14,95 €“, damit niemand die Ersparnis falsch versteht. Der Gutschein liegt gerade, denn er trägt Preise.
 - **Button** `.btn`: Lila, Barlow Condensed in Versalien, mindestens 48 px hoch, harter Ink-Schatten.
   - Hover: dunkleres Lila, der Button hebt sich 1 px an.
   - Aktiv: der Button wird „gedrückt“.
@@ -72,26 +90,29 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 - **Ticketart** `.ticket-type`: Radio-Karte. Gewählt bekommt sie einen Lila-Rahmen, einen pinken Versatzschatten und ein Häkchen, und sie dreht sich leicht. Pfeiltasten wechseln die Auswahl.
 - **Tourdaten-Zeile**:
   - Nummer auf einem Lila-Pinselstrich, Wochentag und Datum, Stadt.
-  - Rechts der Status („VVK ab 01.02.“, „Bald“, „Ausverkauft“, „Vorbei“) oder der Button „Tickets“.
+  - Rechts der Button „Tickets“ oder der Status („Bald“, „Ausverkauft“, „Vorbei“).
   - Unter jeder Zeile ein Pinselstrich.
 - **Ticket-Vorschau** `.ticket-stub`: Papierticket mit Abriss-Linie, Stadt in Pinselschrift, Muster-QR-Code. Es ist mit Klebeband befestigt.
-- **Countdown**: vier Lila-Schnipsel (Tage, Std, Min, Sek) bis zum Vorverkaufsstart.
+- **Countdown** `.countdown`: vier Lila-Schnipsel (Tage, Std, Min, Sek), nur im Silvester-Special: erst bis zum Start, dann bis zum Ende.
 - **Warenkorb**: `<dialog>` als Seitenleiste mit Fokusfalle; Escape schließt ihn.
-- **Navigation**: Kopfzeile bleibt oben, mit Logo links und Warenkorb rechts. Unter 1040 px Breite (Handy, Tablet) gibt es einen „Menü“-Knopf, weil die bis zu sieben Menüpunkte sonst nicht in eine Zeile passen.
-- **Preisaktion** `.sale-sticker`: pinker Papierschnipsel, leicht schief, Text in ink und Versalien („Alle Preise bis … halbiert“). Im Hero und oben im Ticketshop. Preise zeigen den Aktionspreis zuerst und den normalen Preis kleiner und durchgestrichen dahinter (`.price-was`).
+- **Navigation**: Kopfzeile bleibt oben, mit Logo links und Tickets-Knopf bzw. Warenkorb rechts. Sie ist auf allen Seiten gleich und wird wie der Footer aus `tools/seiten.mjs` in die Seiten geschrieben. Unter 1040 px Breite (Handy, Tablet) gibt es einen „Menü“-Knopf, weil die bis zu sieben Menüpunkte sonst nicht in eine Zeile passen.
+- **Preisaktion** `.sale-sticker`: pinker Papierschnipsel, leicht schief, Text in ink und Versalien („Alle Preise bis … halbiert“). Auf der Ticketkarte und oben im Ticketshop. Preise zeigen den Aktionspreis zuerst und den normalen Preis kleiner und durchgestrichen dahinter (`.price-was`).
 - **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in fester Reihenfolge: links die Nummer (01, 02 …) in Lila, daneben der Titel in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
-- **Merch** `.merch__board`: Papierkarte wie beim Ticket-Alarm (Ink-Rahmen, lila Versatzschatten, oben Klebeband). Links Titel, ein Satz, der Button „Zum Merch-Shop“ und der Hinweis, dass Merch bei Shopify bezahlt wird. Rechts die Produktarten als schief aufgeklebte Papierschnipsel (Lavendel, Lila mit weißer Schrift, Weiß, Kraftpapier), Pinselschrift in Versalien. Kein Pink, das bleibt der Preisaktion. Erscheint erst, wenn der Shop offen ist.
-- **Music Production** (`music-production.html`): dunkler Einstieg wie der Ticketshop. Titel in Barlow Condensed (Versalien, „Production“ in Lavendel), Untertitel in Pinselschrift, rechts das Summer-Records-Logo. Danach Paketkarten, Ablauf in vier nummerierten Schritten und das Anfrageformular als Papierkarte.
+- **Merch** `.merch__board`: Papierkarte wie beim Newsletter (Ink-Rahmen, lila Versatzschatten, oben Klebeband). Links Titel, ein Satz, der Button „Zum Merch-Shop“ und der Hinweis, dass Merch bei Shopify bezahlt wird. Rechts die Produktarten als schief aufgeklebte Papierschnipsel (Lavendel, Lila mit weißer Schrift, Weiß, Kraftpapier), Pinselschrift in Versalien. Kein Pink, das bleibt der Preisaktion. Erscheint erst, wenn der Shop offen ist.
+- **Music Production** (`music-production.html`): dunkler Einstieg wie der Ticketshop. Titel in Barlow Condensed (Versalien, „Production“ in Lavendel), Untertitel in Pinselschrift, rechts das Summer-Records-Logo. Danach Paketkarten, Ablauf in vier nummerierten Schritten und eine Papierkarte mit den beiden Formularen.
+- **Schalter** `.switch`: zwei Felder nebeneinander, „Buchen“ und „Anfragen“. Das gewählte ist lila mit weißer Schrift, darunter steht nur dieses eine Formular. Beide Felder sind Links (`#buchen`, `#anfrage`), man kann also direkt auf ein Formular verlinken.
+- **Hinweis** `.notice`: lavendelfarbene Fläche mit lila Balken links, für einen wichtigen Satz über einem Formular.
 - **Buchen-Knopf auf der Paketkarte** `.package__cta`: Hauptknopf „Jetzt buchen“ (springt zum Formular „Buchen“), darunter der kleine Textlink `.package__ask` „oder erst unverbindlich anfragen“.
 - **Paketkarte** `.package`: paper-light, Ink-Rahmen, Versatzschatten. Nummer lila und kursiv, Name in Versalien, Preis groß, Leistungen mit kurzem lila Strich, Button unten. „Unsere Empfehlung“ (04): lila Rahmen, Schatten und Etikett. „Premium“ (07): dunkle Karte über die ganze Breite, Etikett in Lavendel, heller Button.
-- **Footer**: dunkel, mit Publikum-Silhouette, gerissener Oberkante, Logos (ZAEVEN | Summer-Records-Logo `summer-records.webp`) und Rechtslinks.
+- **Footer**: dunkel, mit gerissener Oberkante, beiden Logos (ZAEVEN und Summer Records, `summer-records.webp`) und drei Spalten: Tour 2027, Summer Records, Rechtliches (mit „Vertrag widerrufen“). Auf der Startseite steht darüber die Publikum-Silhouette.
 
 ## Bilder und Icons
 
 - Fotos sind schwarz-weiß, freigestellt und mit weißem Papierrand. Sie stammen im Moment aus dem Poster (`tools/make_assets.py`). Mit Originalfotos in hoher Auflösung werden sie schärfer.
 - Papierflächen, Schnipsel, Klebeband und Pinselstriche erzeugt `tools/make_assets.py`. Das Logo kommt als Vektor aus `assets-src/logo.json`.
-- Icons sind nur Linienzeichnungen im Marker-Stil (Krone, Stern) und wenige UI-Symbole als Inline-SVG. Es gibt keine Emoji und kein Icon-Paket.
-- Das Vorschaubild für geteilte Links (`og.jpg`, 1200×630) baut `tools/make-og.cjs` aus denselben Bausteinen.
+- Die Bilder sind so klein gerechnet, wie es ohne sichtbaren Unterschied geht (WebP, Startseite zusammen rund 1,1 MB). Neue Bilder bitte auch verkleinern, viele Fans kommen mit dem Handy.
+- Icons sind nur Linienzeichnungen im Marker-Stil (Krone, Stern, Feuerwerk) und wenige UI-Symbole als Inline-SVG. Es gibt keine Emoji und kein Icon-Paket.
+- Das Vorschaubild für geteilte Links (`og.jpg`, 1200×630) baut `tools/make-og.cjs` aus dem Poster der Startseite. Darauf stehen keine Preise und keine Aktionen, denn das Bild bleibt monatelang in alten Nachrichten stehen.
 
 ## Bewusst vermieden
 

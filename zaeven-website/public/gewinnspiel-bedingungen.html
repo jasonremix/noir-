@@ -7,29 +7,48 @@
   <meta name="description" content="Teilnahmebedingungen für das Heiligabend-Gewinnspiel der ZAEVEN Tour 2027.">
   <meta name="theme-color" content="#7a2f8e">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="/gewinnspiel-bedingungen.html">
   <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="module" src="/assets/js/site.js"></script>
 </head>
 <body>
+  <!-- kopf -->
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="site-header__inner">
-      <a class="site-header__logo" href="/" aria-label="ZAEVEN – zur Startseite">
+      <a class="site-header__logo" href="/" aria-label="ZAEVEN – Startseite">
         <svg viewBox="0 0 12.4504 1" aria-hidden="true" focusable="false"><use href="#logo-path"/></svg>
       </a>
-      <a class="btn btn--ghost btn--small" style="margin-left:auto" href="/">Zur Startseite</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span><span class="nav-toggle__label">Menü</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Hauptmenü">
+        <ul>
+          <li><a href="/#tour">Tourdaten</a></li>
+          <li><a href="/#tickets">Tickets</a></li>
+          <li><a href="/#setlist">Setlist</a></li>
+          <li data-merch hidden><a href="/#merch">Merch</a></li>
+          <li><a href="/#newsletter">Newsletter</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/music-production.html">Music Production</a></li>
+        </ul>
+      </nav>
+      <a class="cart-button" href="/#tickets">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 8v10" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
+        <span>Tickets</span>
+      </a>
     </div>
   </header>
-  <!-- Logo als Symbol, einmal definiert und mehrfach benutzt -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="logo-path" viewBox="0 0 12.4504 1">
-      <path fill="currentColor" d="M0.0176 0.0350 L0.0939 0.1431 L1.0411 0.1431 L0.0000 0.9639 L1.3666 0.9639 L1.3646 0.9185 L1.3176 0.8480 L0.3498 0.8481 L1.3755 0.0357 Z M2.2032 0.9648 L2.3708 0.9606 L2.9670 0.2101 L3.5573 0.9641 L3.7217 0.9634 L2.9668 0.0096 Z M4.6595 0.0352 L5.8500 0.0352 L5.8500 0.1431 L4.6595 0.1431 Z M4.6595 0.4194 L5.8195 0.4194 L5.8195 0.5312 L4.6595 0.5312 Z M4.6588 0.8481 L5.8540 0.8481 L5.8540 0.9639 L4.6588 0.9639 Z M6.6635 0.0357 L7.3947 0.9841 L8.1294 0.0355 L7.9652 0.0355 L7.3943 0.7788 L6.8228 0.0351 Z M8.9846 0.0350 L10.1731 0.0350 L10.1731 0.1431 L8.9846 0.1431 Z M8.9846 0.4194 L10.1432 0.4194 L10.1432 0.5312 L8.9846 0.5312 Z M8.9843 0.8481 L10.1753 0.8481 L10.1753 0.9639 L8.9843 0.9639 Z M11.1310 0.0000 L11.1325 0.9639 L11.2640 0.9639 L11.2640 0.2378 L12.3509 0.9395 L12.4504 1.0000 L12.4504 0.0422 L12.3102 0.0406 L12.3102 0.7629 Z"/>
-    </symbol>
+    <symbol id="logo-path" viewBox="0 0 12.4504 1"><path fill="currentColor" d="M0.0176 0.0350 L0.0939 0.1431 L1.0411 0.1431 L0.0000 0.9639 L1.3666 0.9639 L1.3646 0.9185 L1.3176 0.8480 L0.3498 0.8481 L1.3755 0.0357 Z M2.2032 0.9648 L2.3708 0.9606 L2.9670 0.2101 L3.5573 0.9641 L3.7217 0.9634 L2.9668 0.0096 Z M4.6595 0.0352 L5.8500 0.0352 L5.8500 0.1431 L4.6595 0.1431 Z M4.6595 0.4194 L5.8195 0.4194 L5.8195 0.5312 L4.6595 0.5312 Z M4.6588 0.8481 L5.8540 0.8481 L5.8540 0.9639 L4.6588 0.9639 Z M6.6635 0.0357 L7.3947 0.9841 L8.1294 0.0355 L7.9652 0.0355 L7.3943 0.7788 L6.8228 0.0351 Z M8.9846 0.0350 L10.1731 0.0350 L10.1731 0.1431 L8.9846 0.1431 Z M8.9846 0.4194 L10.1432 0.4194 L10.1432 0.5312 L8.9846 0.5312 Z M8.9843 0.8481 L10.1753 0.8481 L10.1753 0.9639 L8.9843 0.9639 Z M11.1310 0.0000 L11.1325 0.9639 L11.2640 0.9639 L11.2640 0.2378 L12.3509 0.9395 L12.4504 1.0000 L12.4504 0.0422 L12.3102 0.0406 L12.3102 0.7629 Z"/></symbol>
   </svg>
+  <!-- /kopf -->
 
   <main id="main" class="page">
     <!-- Selbst gewählte Bedingungen für das Heiligabend-Gewinnspiel. Am besten von einer Fachperson prüfen lassen.
          Wer Termine oder Gewinne in public/assets/js/tour-data.js (giveaway) ändert, muss sie hier auch ändern. -->
-    <h1>Teilnahmebedingungen</h1>
+    <h1>Teilnahme&shy;bedingungen</h1>
     <p>Für das Heiligabend-Gewinnspiel der ZAEVEN Tour 2027 auf <a href="/gewinnspiel.html">zaeven.eu/gewinnspiel</a>.</p>
 
     <h2>1. Veranstalter</h2>
@@ -87,16 +106,50 @@
     <p>Es gilt deutsches Recht. Sollte eine dieser Bestimmungen unwirksam sein, bleiben die übrigen wirksam.</p>
     <p>Stand: Dezember 2026</p>
   </main>
-  <footer class="site-footer" style="margin-top:0">
+  <!-- fuss -->
+  <footer class="site-footer">
     <div class="site-footer__bar">
-      <nav class="footer-nav" aria-label="Rechtliches">
-        <a href="/impressum.html">Impressum</a>
-        <a href="/datenschutz.html">Datenschutz</a>
-        <a href="/agb.html">Ticket-AGB</a>
-        <a href="/#faq">Hilfe</a>
-      </nav>
-      <p class="footer-copy">© 2026 ZAEVEN · Summer Records</p>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <svg class="footer-logos__zaeven" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
+          <img class="footer-logos__label" src="/assets/img/summer-records.webp" alt="Summer Records" width="640" height="272" loading="lazy">
+          <ul class="footer-social" data-social></ul>
+        </div>
+        <nav class="footer-nav" aria-label="Fußzeile">
+          <div class="footer-col">
+            <p class="footer-col__title">Tour 2027</p>
+            <ul>
+              <li><a href="/#tour">Tourdaten</a></li>
+              <li><a href="/#tickets">Tickets</a></li>
+              <li><a href="/#setlist">Setlist</a></li>
+              <li data-merch hidden><a href="/#merch">Merch</a></li>
+              <li><a href="/#newsletter">Newsletter</a></li>
+              <li><a href="/#faq">Fragen &amp; Antworten</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col__title">Summer Records</p>
+            <ul>
+              <li><a href="/music-production.html">Music Production</a></li>
+              <li><a href="/music-production.html#pakete">Pakete und Preise</a></li>
+              <li><a href="/music-production.html#anfrage">Anfrage stellen</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col__title">Rechtliches</p>
+            <ul>
+              <li><a href="/impressum.html">Impressum</a></li>
+              <li><a href="/datenschutz.html">Datenschutz</a></li>
+              <li><a href="/agb.html">Ticket-AGB</a></li>
+              <li><a href="/agb-produktion.html">AGB Musikproduktion</a></li>
+              <li><a href="/widerruf.html">Vertrag widerrufen</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <p class="footer-copy">© <span data-year>2026</span> ZAEVEN · Summer Records</p>
     </div>
   </footer>
+  <!-- /fuss -->
 </body>
 </html>

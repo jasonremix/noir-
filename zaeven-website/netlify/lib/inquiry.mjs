@@ -1,7 +1,7 @@
 // Music Production inquiries: the form "musikproduktion" on music-production.html is stored by Netlify Forms.
 // For every verified submission Netlify starts netlify/functions/submission-created.mjs, which hands it to
 // notifyInquiry(): inquiries from this form go out by e-mail (Resend) to ANFRAGE_AN, with the person asking
-// as reply address. Submissions of other forms (Ticket-Alarm) are ignored.
+// as reply address. Submissions of any other form are ignored.
 import { env, log } from "./deps.mjs";
 import { cleanAddress, sendMail } from "./mail.mjs";
 

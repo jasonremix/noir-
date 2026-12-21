@@ -11,7 +11,7 @@ import { ShopError, store, stripe, now, log } from "./deps.mjs";
 import { cleanAddress, sendMail } from "./mail.mjs";
 import { inquiryRecipient, esc } from "./inquiry.mjs";
 
-const SITE = "https://zaeven.eu";
+export const SITE = "https://zaeven.eu";
 
 // Change packages or prices here AND on music-production.html (the tests compare both).
 export const PACKAGES = [
@@ -37,7 +37,7 @@ export const WIDERRUF = [
   "Widerrufsrecht",
   "Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.",
   "Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.",
-  `Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (${SELLER}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.`,
+  `Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (${SELLER}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Sie können Ihr Widerrufsrecht auch online unter ${SITE}/widerruf.html ausüben. Wenn Sie diese Online-Funktion nutzen, übermitteln wir Ihnen auf einem dauerhaften Datenträger (z. B. durch eine E-Mail) unverzüglich eine Eingangsbestätigung mit Informationen zum Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.`,
   "Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.",
   "Folgen des Widerrufs",
   "Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.",
@@ -71,7 +71,7 @@ export function parseBooking(body) {
   if (projekt.length < 20) throw new ShopError("invalid", "Bitte beschreib dein Projekt in mindestens 20 Zeichen.");
   if (!CONTRACT_OPTIONS.includes(b.vertrag)) throw new ShopError("invalid", "Bitte wähle, wie du den Vertrag abschließen möchtest.");
   if (b.volljaehrig !== true) {
-    throw new ShopError("adult", "Direkt buchen kannst du ab 18. Bist du jünger, schick uns bitte unten eine Anfrage: Deine Eltern unterschreiben dann mit.");
+    throw new ShopError("adult", "Direkt buchen kannst du ab 18. Bist du jünger, wähl bitte „Erst anfragen“: Deine Eltern unterschreiben dann mit.");
   }
   if (b.agb !== true || b.datenschutz !== true) throw new ShopError("consent", "Bitte bestätige die AGB und die Datenschutzerklärung.");
   return { pkg, vorname, nachname, kuenstlername: line(b.kuenstlername, 120), email, projekt, vertrag: b.vertrag, start: b.start === true };
@@ -122,9 +122,10 @@ const startText = (m) => (m.start === "sofort"
   ? "Du möchtest, dass wir schon vor Ablauf der Widerrufsfrist anfangen."
   : "Wir beginnen nach Ablauf der 14-tägigen Widerrufsfrist.");
 
-function rowsOf(m, email, paid) {
+function rowsOf(m, email, paid, booked) {
   return [
     ["Paket", m.paket],
+    ["Gebucht am", booked],
     ["Bezahlt", paid],
     ["Künstlername", m.kuenstlername],
     ["Name", [m.vorname, m.nachname].filter(Boolean).join(" ")],
@@ -135,41 +136,42 @@ function rowsOf(m, email, paid) {
   ].filter(([, v]) => v);
 }
 
-const table = (rows) => `<table style="border-collapse:collapse;width:100%;font-size:15px;line-height:1.45">
+export const mailTable = (rows) => `<table style="border-collapse:collapse;width:100%;font-size:15px;line-height:1.45">
 ${rows.map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;vertical-align:top;color:#4b3d50;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join("\n")}
 </table>`;
-const wrap = (kicker, inner) => `<div style="font-family:Arial,Helvetica,sans-serif;color:#1d1320;max-width:640px">
+export const mailWrap = (kicker, inner) => `<div style="font-family:Arial,Helvetica,sans-serif;color:#1d1320;max-width:640px">
 <p style="margin:0 0 12px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#7a2f8e;font-weight:bold">${esc(kicker)}</p>
 ${inner}
 </div>`;
-const paras = (list) => list.map((p, i) => (i === 0 ? `<h3 style="margin:18px 0 6px;font-size:16px">${esc(p)}</h3>` : `<p style="margin:0 0 8px;font-size:13px;line-height:1.5">${esc(p)}</p>`)).join("\n");
+const paras = (list) => list.map((p, i) => (i === 0 || p === "Folgen des Widerrufs" ? `<h3 style="margin:18px 0 6px;font-size:16px">${esc(p)}</h3>` : `<p style="margin:0 0 8px;font-size:13px;line-height:1.5">${esc(p)}</p>`)).join("\n");
 
-export function buyerMail(m, email, paid) {
-  const rows = rowsOf(m, email, paid);
+export function buyerMail(m, email, paid, booked) {
+  const rows = rowsOf(m, email, paid, booked);
+  const withdraw = `${SITE}/widerruf.html?buchung=${encodeURIComponent([m.paket, booked && `gebucht am ${booked}`].filter(Boolean).join(", "))}`;
   const next = "Wie es weitergeht: Wir melden uns per E-Mail bei dir, stimmen die Details mit dir ab und schicken dir den Produktionsvertrag.";
   const agb = `Es gelten die AGB für Musikproduktion: ${SITE}/agb-produktion.html`;
   const subject = `Deine Buchung: ${m.paket}`.replace(/\s+/g, " ").slice(0, 200);
   const text = [
     `Hallo ${m.vorname},`, "", "danke für deine Buchung bei Summer Records. Deine Zahlung ist angekommen.", "",
-    ...rows.map(([k, v]) => `${k}: ${v}`), "", next, "", agb, "", "", ...WIDERRUF, "", ...WIDERRUF_FORM,
+    ...rows.map(([k, v]) => `${k}: ${v}`), "", next, "", agb, `Vertrag widerrufen: ${withdraw}`, "", "", ...WIDERRUF, "", ...WIDERRUF_FORM,
   ].join("\n");
-  const html = wrap("Music Production · Deine Buchung", `<p style="font-size:15px">Hallo ${esc(m.vorname)},<br>danke für deine Buchung bei Summer Records. Deine Zahlung ist angekommen.</p>
-${table(rows)}
+  const html = mailWrap("Music Production · Deine Buchung", `<p style="font-size:15px">Hallo ${esc(m.vorname)},<br>danke für deine Buchung bei Summer Records. Deine Zahlung ist angekommen.</p>
+${mailTable(rows)}
 <p style="margin:16px 0 0;font-size:15px">${esc(next)}</p>
-<p style="margin:8px 0 0;font-size:15px">Es gelten die <a href="${SITE}/agb-produktion.html" style="color:#7a2f8e">AGB für Musikproduktion</a>.</p>
+<p style="margin:8px 0 0;font-size:15px">Es gelten die <a href="${SITE}/agb-produktion.html" style="color:#7a2f8e">AGB für Musikproduktion</a>. Du kannst innerhalb von 14 Tagen online den <a href="${withdraw}" style="color:#7a2f8e">Vertrag widerrufen</a>.</p>
 <hr style="margin:20px 0;border:0;border-top:1px solid #d8c6e3">
 ${paras(WIDERRUF)}
 ${paras(WIDERRUF_FORM)}`);
   return { subject, text, html };
 }
 
-export function bookingMail(m, email, paid) {
-  const rows = rowsOf(m, email, paid);
+export function bookingMail(m, email, paid, booked) {
+  const rows = rowsOf(m, email, paid, booked);
   const who = m.kuenstlername ? `${m.kuenstlername} (${m.vorname} ${m.nachname})` : `${m.vorname} ${m.nachname}`;
   const subject = `Neue Buchung (bezahlt): ${m.paket} – ${who}`.replace(/\s+/g, " ").slice(0, 200);
   const hint = "Bezahlt über Stripe. Mit „Antworten“ schreibst du direkt an die Person, die gebucht hat.";
   const text = ["Neue Buchung über zaeven.eu (Music Production)", "", ...rows.map(([k, v]) => `${k}: ${v}`), "", hint].join("\n");
-  const html = wrap("Music Production · Neue Buchung", `${table(rows)}
+  const html = mailWrap("Music Production · Neue Buchung", `${mailTable(rows)}
 <p style="margin:16px 0 0;font-size:13px;color:#4b3d50">${esc(hint)}</p>`);
   return { subject, text, html };
 }
@@ -183,11 +185,13 @@ export async function fulfillProduction(session) {
   const m = session.metadata || {};
   const email = cleanAddress(session.customer_details?.email || session.customer_email);
   const paid = euro(session.amount_total ?? 0);
+  // The day of the booking comes from the session, not from the clock: a retry has to send exactly the same mail.
+  const booked = session.created ? new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date(session.created * 1000)) : "";
   const okBuyer = email
-    ? await sendMail({ ...buyerMail(m, email, paid), to: email }, { sender: "tickets", idempotencyKey: `buchung-${session.id}` })
+    ? await sendMail({ ...buyerMail(m, email, paid, booked), to: email }, { sender: "tickets", idempotencyKey: `buchung-${session.id}` })
     : true;
   const okUs = await sendMail(
-    { ...bookingMail(m, email, paid), to: inquiryRecipient(), replyTo: email || undefined },
+    { ...bookingMail(m, email, paid, booked), to: inquiryRecipient(), replyTo: email || undefined },
     { sender: "tickets", idempotencyKey: `buchung-intern-${session.id}` },
   );
   if (!okBuyer || !okUs) throw new Error(`Buchungs-Mail für ${session.id} nicht verschickt (RESEND_API_KEY/MAIL_FROM prüfen)`);

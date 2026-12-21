@@ -164,6 +164,7 @@ const BOOKING = {
   projekt: "Hardstyle-Song mit Hook, Demo folgt per Link", vertrag: "Digital", volljaehrig: true, agb: true, start: true, datenschutz: true,
   price: 1, unit_amount: 1,
 };
+const BOOKED = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date());
 const book = (body) => produktionCheckout(new Request("https://zaeven.example/api/produktion-checkout", { method: "POST", body: JSON.stringify(body) }));
 const hook = (type, obj) => {
   const e = stripe.signedEvent(type, obj, "whsec_test");
@@ -209,7 +210,8 @@ test("booking webhook: paid booking mails the buyer (with Widerrufsbelehrung) an
   const [buyer, us] = mails;
   assert.ok(JSON.stringify(buyer.body.to).includes("mia@example.com"));
   assert.equal(buyer.body.subject, "Deine Buchung: 04 Full Song Production · 399 €");
-  for (const part of ["Bezahlt: 399 €", "Widerrufsrecht", "Muster-Widerrufsformular", "vor Ablauf der Widerrufsfrist anfangen", "agb-produktion.html"]) assert.ok(buyer.body.text.includes(part), part);
+  for (const part of ["Bezahlt: 399 €", "Widerrufsrecht", "Muster-Widerrufsformular", "vor Ablauf der Widerrufsfrist anfangen", "agb-produktion.html", `Gebucht am: ${BOOKED}`, "Vertrag widerrufen: https://zaeven.eu/widerruf.html?buchung=04%20Full%20Song%20Production"]) assert.ok(buyer.body.text.includes(part), part);
+  assert.match(buyer.body.html, /<a href="https:\/\/zaeven\.eu\/widerruf\.html\?buchung=[^"]+"[^>]*>Vertrag widerrufen<\/a>/);
   assert.equal(buyer.headers["idempotency-key"], `buchung-${id}`);
   assert.equal(us.body.subject, "Neue Buchung (bezahlt): 04 Full Song Production · 399 € – MC Mia (Mia Muster)");
   assert.equal(us.body.reply_to, "mia@example.com");

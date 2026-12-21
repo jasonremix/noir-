@@ -1,5 +1,6 @@
 // Door check-in: scan a QR code (camera) or type the code. Needs CHECKIN_PIN.
 import { TOUR, formatDate } from "./tour-data.js";
+import { call } from "./api.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const PIN_KEY = "zaeven-door-pin";
@@ -9,11 +10,23 @@ let lastCode = "";
 let lastAt = 0;
 
 async function api(body) {
-  const res = await fetch("/api/checkin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin, ...body }) });
-  const data = await res.json().catch(() => ({}));
-  if (res.status === 401) { sessionStorage.removeItem(PIN_KEY); throw new Error("PIN falsch oder abgelaufen"); }
-  if (!res.ok) throw new Error(data.message || "Server nicht erreichbar");
-  return data;
+  try {
+    return await call("/api/checkin", { pin, ...body }, "Der Server ist nicht erreichbar. Bitte noch einmal scannen.");
+  } catch (err) {
+    if (err.status !== 401) throw err;
+    sessionStorage.removeItem(PIN_KEY);
+    throw Object.assign(new Error("Die PIN ist falsch oder abgelaufen."), { status: 401 });
+  }
+}
+
+// The big coloured answer. Names and scanned codes come from strangers, so they go in as text, never as HTML:
+// a forged QR code could otherwise paint its own "Gültig" on the screen.
+function answer(kind, title, detail) {
+  const box = $("[data-result]");
+  const line = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+  box.className = `door-result door-result--${kind}`;
+  box.replaceChildren(line("strong", title), line("span", detail));
+  box.hidden = false;
 }
 
 function todayShowId() {
@@ -31,12 +44,12 @@ function showDoor() {
 }
 
 const RESULT = {
-  ok: ["door-result--ok", "Gültig – rein!"],
-  already: ["door-result--warn", "Schon eingecheckt"],
-  wrong_show: ["door-result--warn", "Falsche Stadt"],
-  void: ["door-result--bad", "Storniert"],
-  invalid: ["door-result--bad", "Ungültiger Code"],
-  busy: ["door-result--warn", "Bitte noch mal scannen"],
+  ok: ["ok", "Gültig – rein!"],
+  already: ["warn", "Schon eingecheckt"],
+  wrong_show: ["warn", "Falsche Stadt"],
+  void: ["bad", "Storniert"],
+  invalid: ["bad", "Ungültiger Code"],
+  busy: ["warn", "Bitte noch mal scannen"],
 };
 
 async function check(code) {
@@ -45,27 +58,23 @@ async function check(code) {
   if (code === lastCode && Date.now() - lastAt < 3000) return; // same QR still in front of the camera
   lastCode = code; lastAt = Date.now();
   busy = true;
-  const box = $("[data-result]");
   try {
     const r = await api({ action: "checkin", code, showId: $("[data-door-show]").value });
-    const [cls, title] = RESULT[r.result] || RESULT.invalid;
+    const [kind, title] = RESULT[r.result] || RESULT.invalid;
     const t = r.ticket;
-    let detail = code;
+    let detail = code.length > 40 ? `${code.slice(0, 40)} …` : code;
     if (t) {
       detail = `${t.city} · ${t.date} · ${t.category}${t.name ? " · " + t.name : ""}`;
       if (r.result === "already" && t.checkedInAt) {
         detail += ` · um ${new Intl.DateTimeFormat("de-DE", { timeStyle: "short", timeZone: "Europe/Berlin" }).format(new Date(t.checkedInAt))} Uhr`;
       }
     }
-    box.className = `door-result ${cls}`;
-    box.innerHTML = `<strong>${title}</strong><span>${detail}</span>`;
+    answer(kind, title, detail);
     navigator.vibrate?.(r.result === "ok" ? 80 : [60, 60, 60]);
   } catch (err) {
-    box.className = "door-result door-result--bad";
-    box.innerHTML = `<strong>Fehler</strong><span>${err.message}</span>`;
-    if (err.message.startsWith("PIN")) location.reload();
+    answer("bad", "Fehler", err.message);
+    if (err.status === 401) location.reload();
   } finally {
-    box.hidden = false;
     busy = false;
   }
 }
@@ -133,6 +142,7 @@ function stopCam() {
 }
 
 // ---- wire up
+document.querySelectorAll("[data-login-form] button, [data-manual] button").forEach((b) => (b.disabled = false)); // off in the HTML until now: the PIN must not end up in the URL
 $("[data-login-form]").addEventListener("submit", async (e) => {
   e.preventDefault();
   pin = e.target.pin.value;
@@ -158,10 +168,7 @@ $("[data-cam-toggle]").addEventListener("click", async (e) => {
     await startCam();
     e.target.textContent = "Kamera stoppen";
   } catch {
-    const box = $("[data-result]");
-    box.hidden = false;
-    box.className = "door-result door-result--bad";
-    box.innerHTML = "<strong>Keine Kamera</strong><span>Erlaube den Kamerazugriff oder tippe den Code ein.</span>";
+    answer("bad", "Keine Kamera", "Erlaube den Kamerazugriff oder tippe den Code ein.");
   }
 });
 $("[data-stats]").closest("details").addEventListener("toggle", (e) => { if (e.target.open) loadStats(); });

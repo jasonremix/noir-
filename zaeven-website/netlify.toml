@@ -48,3 +48,9 @@
   from = "/gewinnspiel"
   to = "/gewinnspiel.html"
   status = 301
+
+# Silvester-Special: zaeven.eu/silvester (302, weil die Adresse nächstes Jahr woanders hinführen kann)
+[[redirects]]
+  from = "/silvester"
+  to = "/#silvester"
+  status = 302

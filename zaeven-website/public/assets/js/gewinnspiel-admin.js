@@ -1,4 +1,6 @@
 // gewinnspiel-admin.html: who signed up, who won, which prize e-mails went out. Needs GIVEAWAY_PIN.
+import { call } from "./api.js";
+
 const $ = (s, r = document) => r.querySelector(s);
 const PIN_KEY = "zaeven-gw-pin";
 let pin = sessionStorage.getItem(PIN_KEY) || "";
@@ -9,11 +11,14 @@ const STATUS = { sent: "verschickt", open: "noch offen", retry: "wird erneut ver
 const BAD = new Set(["no_seat", "failed"]);
 
 async function api(body) {
-  const res = await fetch("/api/gewinnspiel-admin", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin, ...body }) });
-  const data = await res.json().catch(() => ({}));
-  if (res.status === 401) { sessionStorage.removeItem(PIN_KEY); pin = ""; throw new Error("PIN falsch oder abgelaufen"); }
-  if (!res.ok) throw new Error(data.message || "Server nicht erreichbar");
-  return data;
+  try {
+    return await call("/api/gewinnspiel-admin", { pin, ...body }, "Der Server ist gerade nicht erreichbar.");
+  } catch (err) {
+    if (err.status !== 401) throw err;
+    sessionStorage.removeItem(PIN_KEY);
+    pin = "";
+    throw new Error("Die PIN ist falsch oder abgelaufen.");
+  }
 }
 
 function table(rows) {
@@ -70,6 +75,7 @@ function showLogin() {
   $("[data-panel]").hidden = true;
 }
 
+$("[data-login-form] button").disabled = false; // off in the HTML until this script takes over: the PIN must not end up in the URL
 $("[data-login-form]").addEventListener("submit", async (e) => {
   e.preventDefault();
   pin = e.target.pin.value;

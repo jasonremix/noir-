@@ -11,7 +11,11 @@
 //   max         how many orders may use it in total; optional (default: no limit)
 //   categories  only these ticket types, e.g. ["stehplatz"]; optional (default: all)
 //   minQty      only from this many paid tickets; optional (default 1)
-import { categoryById } from "../../public/assets/js/tour-data.js";
+//
+// The one public code is the special in tour-data.js (TOUR.special). The website announces it, so it is not a
+// secret, and it needs no entry in VOUCHERS.
+import { TOUR, categoryById, specialPhase } from "../../public/assets/js/tour-data.js";
+import { specialRule, normalizeCode } from "../../public/assets/js/pricing.js";
 import { ShopError, env, log } from "./deps.mjs";
 
 const ZONE = "Europe/Berlin";
@@ -62,20 +66,26 @@ function normalizeRule(code, r) {
   return bad ? null : rule;
 }
 
-export const normalizeCode = (code) => String(code ?? "").trim().toUpperCase().replace(/\s+/g, "");
-
-// All usable codes. A broken entry is left out (and logged), so one typo does not break the others.
+// All usable codes: the ones from VOUCHERS and the special. A broken entry is left out (and logged), so one typo
+// does not break the others. The special counts more than an entry with the same code: the website promises it.
 export function vouchers() {
+  const out = envVouchers();
+  const s = TOUR.special;
+  if (specialPhase(0) !== null) out.set(normalizeCode(s.code), { ...specialRule(), max: null, from: Date.parse(s.start), until: Date.parse(s.until) });
+  return out;
+}
+
+function envVouchers() {
+  const out = new Map();
   const raw = env("VOUCHERS");
-  if (!raw) return new Map();
+  if (!raw) return out;
   let data;
   try {
     data = JSON.parse(raw);
   } catch {
-    log("VOUCHERS ist kein gültiges JSON – es gelten gerade keine Gutscheine.");
-    return new Map();
+    log("VOUCHERS ist kein gültiges JSON – die Codes aus Netlify gelten gerade nicht.");
+    return out;
   }
-  const out = new Map();
   for (const [key, r] of Object.entries(data && typeof data === "object" ? data : {})) {
     const code = normalizeCode(key);
     const rule = code && normalizeRule(code, r);
@@ -92,8 +102,8 @@ export function findVoucher(input, t) {
   const code = normalizeCode(input);
   const rule = code ? vouchers().get(code) : null;
   if (!rule) throw new ShopError("voucher_invalid", "Diesen Gutscheincode gibt es nicht. Bitte prüf die Schreibweise.", 404);
-  if (rule.from !== null && t < rule.from) throw new ShopError("voucher_not_yet", `Der Gutschein ${code} gilt erst ab ${when(rule.from)} Uhr.`, 409);
-  if (rule.until !== null && t > rule.until) throw new ShopError("voucher_expired", `Der Gutschein ${code} ist leider abgelaufen.`, 409);
+  if (rule.from !== null && t < rule.from) throw new ShopError("voucher_not_yet", `Der Gutschein ${rule.code} gilt erst ab ${when(rule.from)} Uhr.`, 409);
+  if (rule.until !== null && t > rule.until) throw new ShopError("voucher_expired", `Der Gutschein ${rule.code} ist leider abgelaufen.`, 409);
   return rule;
 }
 
@@ -105,4 +115,5 @@ export const publicRule = (rule) => ({
   minQty: rule.minQty,
   categories: rule.categories,
   until: rule.until === null ? null : new Date(rule.until).toISOString(),
+  ...(rule.base ? { base: rule.base } : {}),
 });

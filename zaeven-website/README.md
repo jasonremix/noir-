@@ -3,12 +3,14 @@
 Offizielle Website zur ersten ZAEVEN-Tour, gestaltet nach dem Tourposter, mit eigenem Ticketshop.
 
 - **Startseite:**
-  - Countdown bis zum Vorverkauf (Fr, 11.12.2026, 16 Uhr)
+  - Tourposter, daneben die Preise und der Knopf „Tickets kaufen“
+  - Silvester-Special: Gutscheincode mit Countdown, erscheint und verschwindet von selbst
   - 12 Tourdaten
-  - Ticketshop (Stehplatz 29,90 €, VIP 45,00 €)
-  - Ticket-Alarm per E-Mail
+  - Ticketshop (Stehplatz 29,90 €, VIP 45,00 €, bis 31.01.2027 zum halben Preis)
+  - Setlist
   - Tour-Newsletter: jeden Freitag eine neue Info zur Tour, die erste Mail kommt sofort
   - FAQ
+- **Weitere Seiten:** Heiligabend-Gewinnspiel, Music Production (Pakete buchen oder anfragen), „Vertrag widerrufen“, Rechtstexte
 - **Kasse:** Stripe Checkout. Karte, Apple Pay, Google Pay, PayPal usw., je nachdem, was im Stripe-Konto aktiviert ist.
 - **Tickets:**
   - Nach der Zahlung zeigt die Danke-Seite das E-Ticket mit QR-Code.
@@ -21,12 +23,13 @@ Alles läuft auf **Netlify** (Hosting, Functions, Blobs-Speicher, Forms). Eine e
 
 ```
 public/                 die Website (HTML, CSS, JS, Bilder, Schriften)
-  assets/js/tour-data.js  ← Termine, Preise, Kontingente, VVK-Start, Veranstalter: HIER wird gepflegt
-netlify/functions/      Kasse, Stripe-Webhook, Bestellung, Ticket, Einlass, Verfügbarkeit, Newsletter
-netlify/lib/            Shop-Logik, E-Mail, Newsletter, Hilfen
+  assets/js/tour-data.js  ← Termine, Preise, Aktionen, Silvester-Special, Kontingente, Veranstalter: HIER wird gepflegt
+netlify/functions/      Kasse, Stripe-Webhook, Bestellung, Ticket, Einlass, Verfügbarkeit, Newsletter, Gewinnspiel, Widerruf
+netlify/lib/            Shop-Logik, E-Mail, Newsletter, Musikpakete, Hilfen
   newsletter-content.mjs  ← Texte und Reihenfolge der Newsletter-Ausgaben
 tools/                  lokaler Testserver, Bild-Generator, Deploy-Helfer
-tests/                  automatische Tests von Ticketshop, Newsletter und Gewinnspiel
+  seiten.mjs              ← Menü und Fußzeile aller Seiten (danach `npm run seiten`)
+tests/                  automatische Tests von Ticketshop, Special, Newsletter, Gewinnspiel, Musikpaketen und allen Seiten
 DESIGN.md               Farben, Schriften, Komponenten
 ```
 
@@ -45,9 +48,9 @@ DESIGN.md               Farben, Schriften, Komponenten
 
 Nach jedem Push auf den Branch baut Netlify die Seite automatisch neu.
 
-### 2. Formulare einschalten (Ticket-Alarm)
+### 2. Formulare einschalten (Anfragen für Music Production)
 
-Netlify → Site configuration → **Forms** → „Enable form detection“, dann einmal neu deployen. Die Anmeldungen erscheinen unter Forms → `ticket-alarm`. Unter „Form notifications“ lässt sich eine E-Mail für jede neue Anmeldung einstellen.
+Netlify → Site configuration → **Forms** → „Enable form detection“, dann einmal neu deployen. Die Anfragen erscheinen unter Forms → `musikproduktion`. Jede Anfrage kommt außerdem sofort per E-Mail, wenn Resend eingerichtet ist (Schritt 4).
 
 ### 3. Stripe einrichten
 
@@ -64,6 +67,7 @@ Netlify → Site configuration → **Forms** → „Enable form detection“, da
      - `checkout.session.async_payment_failed`
      - `checkout.session.expired`
      - `charge.refunded`
+     - `charge.dispute.created`
    - Danach das „Signing secret“ kopieren (`whsec_…`).
 5. Optional: Settings → Emails → „Successful payments“ einschalten. Dann bekommen Käufer zusätzlich die Zahlungsquittung von Stripe.
 
@@ -91,13 +95,14 @@ Netlify → Site configuration → **Environment variables** → „Add a variab
 | `RESEND_API_KEY` | für E-Mails | Schlüssel aus Schritt 4 |
 | `MAIL_FROM` | für E-Mails | Absender, z. B. `ZAEVEN Tickets <tickets@deine-domain.de>` (Domain muss bei Resend bestätigt sein). Typische Tippfehler vom Handy wie `‹ ›` statt `< >` oder ein Leerzeichen in der Adresse korrigiert die Seite selbst; ist der Wert gar keine Adresse, steht das im Funktions-Log. |
 | `MAIL_REPLY_TO` | nein | Adresse, an die Antworten auf Ticket- und Newsletter-Mails gehen |
+| `ANFRAGE_AN` | nein | Adresse, an die Anfragen, Buchungen und Widerrufe für Musikpakete gehen. Ohne sie gehen sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. |
 | `NEWSLETTER_FROM` | nein | eigener Absender für den Newsletter, z. B. `ZAEVEN Tour <news@deine-domain.de>`. Ohne ihn kommt der Newsletter von `MAIL_FROM`. |
 | `SITE_URL` | nein | nur falls die Links in den Newsletter-Mails auf eine andere Adresse zeigen sollen als die Hauptdomain der Netlify-Seite |
 | `PRESALE_START` | nein | nur zum Testen: z. B. `2026-12-01T10:00:00+01:00`, öffnet den Shop sofort. **Vor dem echten Start wieder löschen.** |
 | `SHOP_PAUSED` | nein | `1` hält den Verkauf sofort an (z. B. bei einer Panne) |
 | `STRIPE_TERMS_CONSENT` | nein | `1` = Käufer müssen in der Stripe-Kasse die AGB bestätigen (dazu in Stripe unter Settings → Public details die AGB-URL eintragen) |
 | `STRIPE_INVOICES` | nein | `1` = Stripe erstellt zu jeder Bestellung eine Rechnung (kostet bei Stripe extra) |
-| `VOUCHERS` | nein | Gutscheincodes, siehe „Gutscheine“ unter „Im Betrieb“. Leer = keine Gutscheine. |
+| `VOUCHERS` | nein | Gutscheincodes, siehe „Gutscheine“ unter „Im Betrieb“. Leer = keine Gutscheine. Der Code vom Silvester-Special gehört nicht hierhin, er steht in `tour-data.js`. |
 | `GIVEAWAY_PIN` | fürs Gewinnspiel | mindestens 8 Zeichen; damit öffnest du `/gewinnspiel-admin.html` (Gewinnerliste). Die Auslosung selbst läuft auch ohne. |
 
 Nach dem Ändern von Variablen: Deploys → „Trigger deploy“, damit sie wirken.
@@ -114,15 +119,11 @@ Sobald die Hallen feststehen, die Zahlen eintragen, z. B.:
 
 `venue`, `doors` und `start` erscheinen dann automatisch auf der Website, im Ticket und in der Kasse. Danach committen und pushen; Netlify veröffentlicht von selbst. Auch Preise, VVK-Start und die VIP-Beschreibung (`note`) werden in dieser Datei gepflegt.
 
-### 7. Rechtstexte ausfüllen
+### 7. Rechtstexte
 
-Veranstalter, Anschrift, Newsletter, Weiterverkauf, Altersregel und Rückgabefrist stehen schon drin. Die restlichen offenen Stellen sind **pink markiert** (`[…]`):
+Impressum, Datenschutz, Ticket-AGB, AGB Musikproduktion und die Teilnahmebedingungen vom Gewinnspiel sind ausgefüllt. Auftragsverarbeitungsverträge (DPA) mit Netlify und Resend schließt du im jeweiligen Konto ab.
 
-- Impressum: Name der Inhaberin bzw. des Inhabers (bei GmbH/UG: Geschäftsführung und Handelsregister), Kontakt-E-Mail, Telefon (optional), USt-ID (oder Zeile löschen), verantwortliche Person nach § 18 MStV, Bildrechte
-- Datenschutz: Name, Kontakt-E-Mail; Auftragsverarbeitungsverträge (DPA) mit Netlify und Resend im jeweiligen Konto abschließen
-- AGB: Name, Kontakt-E-Mail
-
-Die Texte sind eine solide Vorlage, aber **keine Rechtsberatung**. Vor dem Verkaufsstart bitte von einer Anwältin oder einem Anwalt bzw. einem Rechtstext-Dienst prüfen lassen, gerade die Ticket-AGB.
+Die Texte sind eine solide Vorlage, aber **keine Rechtsberatung**. Bitte von einer Anwältin oder einem Anwalt bzw. einem Rechtstext-Dienst prüfen lassen, gerade die Ticket-AGB und die Widerrufsbelehrung. Das amtliche Muster der Belehrung sieht auch eine Telefonnummer vor, auf der Website steht bisher keine.
 
 ### 8. Eigene Domain
 
@@ -131,7 +132,10 @@ Netlify → Domain management → „Add a domain“. Entweder die Nameserver zu
 Danach:
 
 - Die Webhook-URL in Stripe auf die neue Domain ändern.
-- Einmal neu deployen. Beim Deploy trägt `tools/prepare-deploy.mjs` die Domain automatisch in das Vorschaubild für WhatsApp, Instagram usw. ein.
+- Einmal neu deployen. `tools/prepare-deploy.mjs` macht die Seiten bei jedem Deploy von selbst fertig:
+  - Es trägt die Domain in die Link-Vorschau (WhatsApp, Instagram usw.) und in die Adressen für Google ein.
+  - Es schreibt `sitemap.xml` und den Hinweis darauf in `robots.txt`.
+  - Stylesheet und Vorschaubild bekommen eine Prüfsumme in ihre Adresse. So sehen auch Stammgäste nach einem Update sofort das neue Aussehen.
 
 ### 9. Testlauf vor dem echten Verkauf
 
@@ -144,7 +148,7 @@ Danach:
    - `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` auf die **Live**-Werte umstellen (Live-Webhook separat anlegen).
    - Echte Kontingente eintragen und neu deployen.
 
-Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. Die Uhrzeit kommt vom Server, an der Handy-Uhr lässt sich nichts drehen.
+Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in `tour-data.js`). Vor diesem Zeitpunkt steht auf der Website „Vorverkauf ab …“, und die Kasse ist zu. Die Uhrzeit kommt vom Server, an der Handy-Uhr lässt sich nichts drehen.
 
 **Testen, während der Verkauf schon läuft:** In Netlify für `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` bei „Deploy Previews“ eigene **Test**-Werte eintragen und einen Test-Webhook auf die Vorschau-Adresse (`https://deploy-preview-<Nr>--<projekt>.netlify.app/api/stripe-webhook`) anlegen. Mit einem Test-Schlüssel nutzt der Shop einen eigenen Speicher (`zaeven-tickets-test`): Testkäufe belegen keine echten Plätze, und Testtickets gelten nicht am echten Einlass. SEPA testen mit der Stripe-Test-IBAN `DE89370400440532013000` (klappt) oder `DE62370400440532013001` (scheitert).
 
@@ -166,23 +170,33 @@ Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. D
 - **Preisaktion:** In `tour-data.js` steht unter `sale`, um wie viel Prozent alle Tickets bis wann günstiger sind. Im Moment gilt `{ percent: 50, until: "2027-01-31T23:59:59+01:00" }`, also alle Preise bis 31.01.2027 halbiert.
   - Die Kasse berechnet den Aktionspreis. Die Website zeigt ihn mit dem normalen Preis durchgestrichen daneben: im Shop, im Warenkorb, in den FAQ und mit einem pinken Hinweis oben auf der Seite. Auch die Ticket-Mail und der Newsletter zeigen ihn.
   - Ab dem 01.02.2027 um 0:00 Uhr gilt von selbst wieder der normale Preis (`price` bei den Ticketarten). Du musst nichts ändern.
-  - Gutscheine gelten zusätzlich, ihr Rabatt geht vom Aktionspreis ab. 50 % mit Gutschein auf 14,95 € ergibt 7,47 €.
+  - Gutscheine aus `VOUCHERS` gelten zusätzlich, ihr Rabatt geht vom Aktionspreis ab. 50 % mit Gutschein auf 14,95 € ergibt 7,47 €. Ausnahme ist das Silvester-Special, siehe unten.
   - In Stripe steht bei Zahlungen zum Aktionspreis unter „Metadaten“ `sale` mit dem Prozentsatz.
   - Für eine spätere Aktion kann `start` dazukommen, z. B. `start: "2027-06-01T00:00:00+02:00"`. Ohne Aktion: `sale: null`.
+- **Silvester-Special:** In `tour-data.js` steht unter `special` ein Gutscheincode, den die Website selbst ankündigt: Name, Code, Prozent, Beginn und Ende. Im Moment: `NEW YEAR 2027`, 70 %, vom 31.12.2026, 0:00 Uhr, bis 01.01.2027, 23:59 Uhr.
+  - Vorher steht das Special als Ankündigung mit Countdown auf der Startseite. In der Zeit selbst gibt es Knöpfe zum Einlösen, auch im Ticketshop und im Warenkorb. Danach verschwindet alles von selbst.
+  - Der Rabatt geht vom **normalen** Preis ab und ersetzt die Preisaktion: Stehplatz 8,97 € statt 29,90 €, VIP 13,50 € statt 45,00 €. Er kommt nicht noch auf den halben Preis obendrauf.
+  - Beim Eintippen sind Groß- und Kleinschreibung und Leerzeichen egal: `new Year 2027` klappt genauso.
+  - Der Code steht nur hier. Nicht zusätzlich in `VOUCHERS` eintragen.
+  - Vorher ansehen: `https://<domain>/?vorschau=silvester` zeigt die Seite so, wie sie am 31.12. aussieht. Einlösen klappt trotzdem erst dann. Kurzer Link für Posts: `https://<domain>/silvester`.
+  - In Stripe erkennst du die Käufe unter „Metadaten“ an `voucher: NEW YEAR 2027`.
+  - Kein Special: `special: null`. Für ein neues Special Name, Code, Prozent und Zeitraum ändern, die Texte auf der Seite passen sich an.
 - **„Bald kommen neue Tickets dazu“:** Den Satz oben im Ticketshop steuert `ticketNews` in `tour-data.js`. Leer (`""`) blendet ihn aus.
+- **Menü und Fußzeile** sind auf allen Seiten gleich und stehen an einer Stelle: `tools/seiten.mjs`. Dort ändern, dann einmal `npm run seiten`. Das Skript schreibt beides in alle Seiten.
 - **Setlist:** Die Songs stehen direkt in `public/index.html` im Abschnitt `SETLIST`, ein `<li>` pro Song, in der Reihenfolge des Abends. Die Nummern (01, 02 …) setzt die Seite selbst. Dort änderst du Titel, Reihenfolge oder Artists.
 - **Merch-Shop (Shopify):** In `tour-data.js` steht unter `merch` der Link zum Shopify-Shop. Solange `open: false` gilt, sind der Menüpunkt „Merch“ und der Merch-Bereich unter der Setlist ausgeblendet.
   - Zum Shop-Start in Shopify das Passwort entfernen und hier `open: true` setzen. Dann erscheinen beide, und „Zum Merch-Shop“ führt zur `url`.
   - Ist die Adresse shop.zaeven.eu mit Shopify verbunden, trägst du sie als `url` ein (mit `https://`).
   - Bezahlt wird Merch im Shopify-Shop, getrennt von den Tickets. Impressum, Datenschutz, AGB und Widerrufsbelehrung für den Merch richtest du in Shopify ein (Einstellungen → Richtlinien).
-- **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records. Jedes Paket kann man direkt buchen (Stripe, wie die Tickets) oder erst unverbindlich anfragen.
+- **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records. Jedes Paket kann man direkt buchen (Stripe, wie die Tickets) oder erst unverbindlich anfragen. Beide Formulare liegen auf einer Karte, der Schalter darüber wechselt zwischen „Buchen“ (`#buchen`) und „Anfragen“ (`#anfrage`).
   - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`netlify/lib/production.mjs`, `PACKAGES`); Gutscheine und Preisaktion gelten nicht. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
   - Pakete, Preise und Leistungen stehen direkt in `public/music-production.html`. `tests/production.test.mjs` prüft sie gegen die Liste dort, also beides zusammen ändern.
-  - Jede Anfrage kommt sofort per E-Mail (Resend, Absender `MAIL_FROM`) an die Adresse in der Netlify-Variable `ANFRAGE_AN`. Ohne sie geht sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. Mit „Antworten“ schreibst du direkt der Person, die angefragt hat. Das erledigt `netlify/functions/submission-created.mjs`, das Netlify bei jeder Formular-Einsendung selbst startet; Ticket-Alarm-Anmeldungen werden dabei nicht gemailt.
+  - Jede Anfrage kommt sofort per E-Mail (Resend, Absender `MAIL_FROM`) an die Adresse in der Netlify-Variable `ANFRAGE_AN`. Ohne sie geht sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. Mit „Antworten“ schreibst du direkt der Person, die angefragt hat. Das erledigt `netlify/functions/submission-created.mjs`, das Netlify bei jeder Formular-Einsendung selbst startet.
   - Zusätzlich liegt jede Anfrage in Netlify unter **Forms** im Formular „musikproduktion“. Eine Netlify-E-Mail-Benachrichtigung brauchst du nicht.
   - Angebot und Vertrag schickst du selbst per E-Mail (oder per Post, wenn das gewählt wurde; die Versandkosten nennst du im Angebot). Bei „unter 18“ stehen Name und E-Mail der gesetzlichen Vertreter in der Anfrage: Sie müssen zustimmen und mit unterschreiben.
+  - **Widerruf:** Wer online ein Paket bucht, muss den Vertrag auch online widerrufen können (§ 356a BGB). Dafür gibt es die Seite `/widerruf.html`, verlinkt in der Fußzeile jeder Seite und in der Buchungs-Mail. Du bekommst den Widerruf per E-Mail an `ANFRAGE_AN`, die Person bekommt sofort eine Eingangsbestätigung mit Datum und Uhrzeit. **Das Geld erstattest du selbst in Stripe**, spätestens 14 Tage nach dem Widerruf. Hatte die Arbeit auf Wunsch schon begonnen, steht dir ein Anteil zu (siehe AGB Musikproduktion). Den Link „Vertrag widerrufen“ nie entfernen, solange Pakete online buchbar sind.
   - Anfragen ohne Vertrag spätestens 6 Monate nach der letzten Nachricht in Netlify löschen. So steht es in der Datenschutzerklärung (Abschnitt 9).
-- **Gutscheine:** Die Codes stehen in der Netlify-Variable `VOUCHERS`, nicht im Code. Das Repository ist öffentlich, sonst könnte sie jeder lesen. Der Wert ist eine Zeile, zum Beispiel:
+- **Gutscheine:** Die Codes stehen in der Netlify-Variable `VOUCHERS`, nicht im Code. Das Repository ist öffentlich, sonst könnte sie jeder lesen. (Nur der Code vom Silvester-Special steht im Code, der wird ja öffentlich beworben.) Der Wert ist eine Zeile, zum Beispiel:
 
   ```json
   {"ZAEVEN27":{"percent":50,"free":1,"from":"12.12.2026 03:00","until":"07.07.2027"}}
@@ -202,7 +216,7 @@ Der Shop öffnet sich dann von selbst am **Freitag, 11.12.2026 um 16:00 Uhr**. D
   - In Stripe steht bei jeder Zahlung mit Gutschein unter „Metadaten“ `voucher` mit dem Code. So siehst du, welcher Code wie oft genutzt wurde.
   - Ein fehlerhafter Eintrag gilt nicht, die anderen schon. Im Funktions-Log steht dann, welcher Code fehlerhaft ist.
   - Nach dem Ändern der Variable neu deployen (Deploys → „Trigger deploy“).
-- **Ticket-Alarm-Liste:** Netlify → Forms → `ticket-alarm` → als CSV exportieren, dann zum VVK-Start eine Mail an alle schicken, die zugestimmt haben.
+- **Ticket-Alarm:** Den gibt es seit dem Vorverkaufsstart nicht mehr. Falls in Netlify unter Forms → `ticket-alarm` noch alte Anmeldungen liegen, dort löschen: So steht es in der Datenschutzerklärung (Abschnitt 4).
 
 ## Heiligabend-Gewinnspiel
 
@@ -262,29 +276,36 @@ Voraussetzung: Node.js 20 oder neuer.
 ```bash
 cd zaeven-website
 npm install
-npm test                 # 73 automatische Tests (Ticketshop, Preisaktion, Merch-Link, Music Production mit Buchung, Newsletter, Gewinnspiel, E-Mail-Absender)
-npm run dev              # http://localhost:8888 – Shop zu, Countdown läuft
+npm test                 # alle automatischen Tests
+npm run dev              # http://localhost:8888 – die Website mit Test-Kasse ohne Stripe
 
-# Shop sofort offen, 300 Tickets pro Stadt und Ticketart, Test-Kasse ohne Stripe:
-PRESALE_START=2026-01-01T00:00:00+01:00 DEV_CAPACITY=300 npm run dev
+# So tun, als wäre es ein anderer Tag, z. B. mitten im Silvester-Special:
+DEV_NOW=2026-12-31T12:00:00+01:00 npm run dev
 
-# dazu ein Test-Gutschein:
-VOUCHERS='{"ZAEVEN27":{"percent":50,"free":1}}' DEV_CAPACITY=300 npm run dev
+# Nur 3 Tickets pro Stadt und Ticketart, dazu ein Test-Gutschein:
+DEV_CAPACITY=3 VOUCHERS='{"TEST50":{"percent":50,"free":1}}' npm run dev
+
+npm run seiten           # nach einer Änderung an Menü oder Fußzeile (tools/seiten.mjs)
 ```
 
-Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Newsletter testen: auf der Startseite anmelden, die Bestätigungsmail aus `out/dev-mail/` im Browser öffnen und bestätigen; `http://localhost:8888/__dev/newsletter-versand` löst den Freitagsversand sofort aus. Gewinnspiel testen: unter `/gewinnspiel` mitmachen (der Shop-Testschalter gilt hier nicht: das Formular ist nur vom 12.12. bis 23.12. offen, die Zeiten stehen in `tour-data.js`), bestätigen, dann löst `http://localhost:8888/__dev/gewinnspiel-auslosung` die Auslosung sofort aus. Der Gewinnspiel-Bereich hat lokal die PIN `12345678`. Der Einlass hat die PIN `123456`. Mit `?vorschau=shop` an der Adresse sieht man die Shop-Ansicht schon vor dem Start; kaufen geht dann trotzdem erst ab VVK-Start.
+Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Newsletter testen: auf der Startseite anmelden, die Bestätigungsmail aus `out/dev-mail/` im Browser öffnen und bestätigen; `http://localhost:8888/__dev/newsletter-versand` löst den Freitagsversand sofort aus. Gewinnspiel testen: unter `/gewinnspiel` mitmachen (der Shop-Testschalter gilt hier nicht: das Formular ist nur vom 12.12. bis 23.12. offen, die Zeiten stehen in `tour-data.js`), bestätigen, dann löst `http://localhost:8888/__dev/gewinnspiel-auslosung` die Auslosung sofort aus. Der Gewinnspiel-Bereich hat lokal die PIN `12345678`. Der Einlass hat die PIN `123456`. Steht der VVK-Start in der Zukunft, zeigt `?vorschau=shop` an der Adresse die Shop-Ansicht trotzdem schon; kaufen geht dann erst ab VVK-Start.
+
+Die Tests prüfen auch die Seiten selbst: ob alle Links, Sprungziele und Bilder existieren, ob Menü und Fußzeile überall gleich sind und ob feste Texte zu `tour-data.js` passen. Schlägt nach einer Textänderung ein Test fehl, steht dabei, welche Stelle nicht mehr stimmt.
+
+Alle Seiten sprechen über `public/assets/js/api.js` mit dem Server. So bekommen Besucher bei einem Fehler immer einen deutschen Satz zu sehen.
 
 ## Bilder
 
 - Die Fotos sind im Moment aus dem Tourposter ausgeschnitten (`tools/make_assets.py`). Mit den **Originalfotos in hoher Auflösung** werden sie deutlich schärfer: einfach die Dateien `public/assets/img/photo-*.webp` ersetzen (freigestellt, mit Papierrand).
-- Das Link-Vorschaubild `public/assets/img/og.jpg` erzeugt `tools/make-og.cjs` neu. Dafür muss der Dev-Server laufen und Playwright installiert sein.
+- `python3 tools/make_assets.py` baut alle Papier-, Klebeband- und Fotobilder neu, immer mit demselben Ergebnis (braucht Pillow, numpy und scipy).
+- Das Link-Vorschaubild `public/assets/img/og.jpg` erzeugt `node tools/make-og.cjs` neu. Dafür muss der Dev-Server laufen und Playwright installiert sein. Das Bild bleibt monatelang stehen, deshalb stehen darauf keine Preise und keine Aktionen.
 - Social-Links (Instagram, TikTok, YouTube, Spotify) in `tour-data.js` unter `social` eintragen. Leere Einträge werden nicht angezeigt.
 
 ## Noch offen
 
-- [ ] Kontingente pro Stadt und Ticketart (ohne sie verkauft der Shop nichts)
-- [ ] Locations, Einlass- und Beginnzeiten
-- [ ] Was im VIP-Ticket enthalten ist (`note` in `tour-data.js`, FAQ)
-- [ ] Restliche pinke Stellen in Impressum, Datenschutz und AGB ausfüllen und prüfen lassen
-- [ ] Stripe-Konto verifizieren, Resend-Domain bestätigen (ohne Resend kein Newsletter)
+- [ ] Locations, Einlass- und Beginnzeiten der 12 Konzerte
+- [ ] Was im VIP-Ticket enthalten ist (`note` in `tour-data.js`)
+- [ ] Rechtstexte prüfen lassen, Telefonnummer für die Widerrufsbelehrung klären
+- [ ] Alte Ticket-Alarm-Anmeldungen in Netlify löschen, falls noch welche da sind
 - [ ] Social-Links eintragen
+- [ ] Shopify-Shop öffnen, dann `merch.open: true`

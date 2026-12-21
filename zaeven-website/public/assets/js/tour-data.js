@@ -1,9 +1,10 @@
 // ZAEVEN TOUR 2027 – zentrale Daten für die Website UND die Kasse.
 // Website und Kasse lesen beide diese Datei. Wenn du hier etwas änderst, gilt es überall.
 //
-//  presaleStart  Start des Vorverkaufs (deutsche Zeit). Vorher läuft der Countdown, die Kasse ist zu.
+//  presaleStart  Start des Vorverkaufs (deutsche Zeit). Vorher steht auf der Seite "Vorverkauf ab …", die Kasse ist zu.
 //  categories    Ticketarten. price ist in Cent: 2990 = 29,90 €. Das ist der normale Preis.
 //  sale          Preisaktion: bis "until" kosten alle Tickets "percent" Prozent weniger. null = keine Aktion.
+//  special       Silvester-Special: ein Gutscheincode, den die Website selbst ankündigt. null = kein Special.
 //  shows         Die 12 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
 //  capacity      Wie viele Tickets pro Ticketart in dieser Stadt verkauft werden dürfen.
 //                null = noch nicht festgelegt -> in dieser Stadt wird NICHT verkauft ("Bald verfügbar").
@@ -56,6 +57,23 @@ export const TOUR = {
   // Preisaktion: Die Kasse berechnet den Aktionspreis, die Website zeigt den normalen Preis durchgestrichen daneben.
   // Nach "until" gilt automatisch wieder der normale Preis. Gutscheine gelten zusätzlich, auf den Aktionspreis.
   sale: { percent: 50, until: "2027-01-31T23:59:59+01:00" },
+
+  // Silvester-Special: Gutscheincode mit eigenem Bereich auf der Startseite. Die Kasse kennt ihn von hier,
+  // in Netlify (VOUCHERS) muss er nicht eingetragen werden.
+  //  name          Überschrift auf der Startseite
+  //  code          der Code in Großbuchstaben, so wie er auf der Seite steht. Aus den Wörtern werden die aufgeklebten
+  //                Buchstaben. Beim Eintippen ist die Schreibweise egal: "new Year 2027" oder "newyear2027" klappt auch.
+  //  percent       Rabatt auf den NORMALEN Preis. Er ersetzt die Preisaktion und kommt nicht noch dazu:
+  //                70 heißt 8,97 € statt 29,90 € (und nicht 70 % vom halben Preis).
+  //  start, until  Zeitraum (deutsche Zeit). Vorher zeigt die Website die Ankündigung mit Countdown, in dieser Zeit
+  //                den Knopf zum Einlösen, danach verschwindet alles von selbst. null statt { … } = kein Special.
+  special: {
+    name: "Silvester-Special",
+    code: "NEW YEAR 2027",
+    percent: 70,
+    start: "2026-12-31T00:00:00+01:00",
+    until: "2027-01-01T23:59:59+01:00",
+  },
 
   // Hinweis im Ticketshop auf neue Tickets. "" = kein Hinweis.
   ticketNews: "Bald kommen neue Tickets dazu.",
@@ -127,6 +145,25 @@ export function saleUntilText(sale = TOUR.sale) {
 // "Alle Preise bis 31.01.2027 halbiert"
 export function saleHeadline(sale = TOUR.sale) {
   return `Alle Preise bis ${saleUntilText(sale)} ${sale.percent === 50 ? "halbiert" : `${sale.percent} % günstiger`}`;
+}
+
+// German time of a moment: { weekday: "Donnerstag", day: "31", month: "12", year: "2026", hour: "00", minute: "00" }
+const berlinFormat = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Berlin" });
+export const berlinParts = (time) => Object.fromEntries(berlinFormat.formatToParts(new Date(time)).map((x) => [x.type, x.value]));
+
+// "0 Uhr", "16 Uhr", "23:59 Uhr"
+export const hourText = (p) => `${p.minute === "00" ? Number(p.hour) : `${p.hour}:${p.minute}`} Uhr`;
+
+// Where the special stands at time t (ms): "before" (announced) | "active" | "over", or null without a special.
+export function specialPhase(t, s = TOUR.special) {
+  if (!s || !s.code || !(s.percent > 0)) return null;
+  if (t < Date.parse(s.start)) return "before";
+  return t <= Date.parse(s.until) ? "active" : "over";
+}
+
+// "31.12.2026, 0 Uhr bis 01.01.2027, 23:59 Uhr"
+export function specialPeriodText(s = TOUR.special) {
+  return [s.start, s.until].map(berlinParts).map((p) => `${p.day}.${p.month}.${p.year}, ${hourText(p)}`).join(" bis ");
 }
 
 // The merch shop link while the shop is open, else null. Only https links count.

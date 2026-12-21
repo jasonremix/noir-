@@ -242,8 +242,9 @@ export async function createCheckout({ items, origin, voucher }) {
       const show = showById(i.showId);
       const cat = categoryById(i.categoryId);
       const d = formatDate(show.date);
-      const campaign = i.price < i.regular ? ` · Aktionspreis (−${sale.percent} %)` : "";
       const off = i.unit < i.price ? ` · Gutschein ${rule.code} (−${rule.percent} %)` : "";
+      // the special's percent replaces the campaign price, so the line names only the code
+      const campaign = i.price < i.regular && !(off && rule.base === "regular") ? ` · Aktionspreis (−${sale.percent} %)` : "";
       return {
         quantity: i.qty,
         price_data: {

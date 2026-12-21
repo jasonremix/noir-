@@ -7,24 +7,43 @@
   <meta name="description" content="Datenschutzerklärung der offiziellen ZAEVEN Website und des Ticketshops.">
   <meta name="theme-color" content="#7a2f8e">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="/datenschutz.html">
   <link rel="stylesheet" href="/assets/css/site.css">
+  <script type="module" src="/assets/js/site.js"></script>
 </head>
 <body>
+  <!-- kopf -->
   <a class="skip-link" href="#main">Zum Inhalt springen</a>
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="site-header__inner">
-      <a class="site-header__logo" href="/" aria-label="ZAEVEN – zur Startseite">
+      <a class="site-header__logo" href="/" aria-label="ZAEVEN – Startseite">
         <svg viewBox="0 0 12.4504 1" aria-hidden="true" focusable="false"><use href="#logo-path"/></svg>
       </a>
-      <a class="btn btn--ghost btn--small" style="margin-left:auto" href="/">Zur Startseite</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle__bars" aria-hidden="true"></span><span class="nav-toggle__label">Menü</span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Hauptmenü">
+        <ul>
+          <li><a href="/#tour">Tourdaten</a></li>
+          <li><a href="/#tickets">Tickets</a></li>
+          <li><a href="/#setlist">Setlist</a></li>
+          <li data-merch hidden><a href="/#merch">Merch</a></li>
+          <li><a href="/#newsletter">Newsletter</a></li>
+          <li><a href="/#faq">FAQ</a></li>
+          <li><a href="/music-production.html">Music Production</a></li>
+        </ul>
+      </nav>
+      <a class="cart-button" href="/#tickets">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4V8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 8v10" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></svg>
+        <span>Tickets</span>
+      </a>
     </div>
   </header>
-  <!-- Logo als Symbol, einmal definiert und mehrfach benutzt -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="logo-path" viewBox="0 0 12.4504 1">
-      <path fill="currentColor" d="M0.0176 0.0350 L0.0939 0.1431 L1.0411 0.1431 L0.0000 0.9639 L1.3666 0.9639 L1.3646 0.9185 L1.3176 0.8480 L0.3498 0.8481 L1.3755 0.0357 Z M2.2032 0.9648 L2.3708 0.9606 L2.9670 0.2101 L3.5573 0.9641 L3.7217 0.9634 L2.9668 0.0096 Z M4.6595 0.0352 L5.8500 0.0352 L5.8500 0.1431 L4.6595 0.1431 Z M4.6595 0.4194 L5.8195 0.4194 L5.8195 0.5312 L4.6595 0.5312 Z M4.6588 0.8481 L5.8540 0.8481 L5.8540 0.9639 L4.6588 0.9639 Z M6.6635 0.0357 L7.3947 0.9841 L8.1294 0.0355 L7.9652 0.0355 L7.3943 0.7788 L6.8228 0.0351 Z M8.9846 0.0350 L10.1731 0.0350 L10.1731 0.1431 L8.9846 0.1431 Z M8.9846 0.4194 L10.1432 0.4194 L10.1432 0.5312 L8.9846 0.5312 Z M8.9843 0.8481 L10.1753 0.8481 L10.1753 0.9639 L8.9843 0.9639 Z M11.1310 0.0000 L11.1325 0.9639 L11.2640 0.9639 L11.2640 0.2378 L12.3509 0.9395 L12.4504 1.0000 L12.4504 0.0422 L12.3102 0.0406 L12.3102 0.7629 Z"/>
-    </symbol>
+    <symbol id="logo-path" viewBox="0 0 12.4504 1"><path fill="currentColor" d="M0.0176 0.0350 L0.0939 0.1431 L1.0411 0.1431 L0.0000 0.9639 L1.3666 0.9639 L1.3646 0.9185 L1.3176 0.8480 L0.3498 0.8481 L1.3755 0.0357 Z M2.2032 0.9648 L2.3708 0.9606 L2.9670 0.2101 L3.5573 0.9641 L3.7217 0.9634 L2.9668 0.0096 Z M4.6595 0.0352 L5.8500 0.0352 L5.8500 0.1431 L4.6595 0.1431 Z M4.6595 0.4194 L5.8195 0.4194 L5.8195 0.5312 L4.6595 0.5312 Z M4.6588 0.8481 L5.8540 0.8481 L5.8540 0.9639 L4.6588 0.9639 Z M6.6635 0.0357 L7.3947 0.9841 L8.1294 0.0355 L7.9652 0.0355 L7.3943 0.7788 L6.8228 0.0351 Z M8.9846 0.0350 L10.1731 0.0350 L10.1731 0.1431 L8.9846 0.1431 Z M8.9846 0.4194 L10.1432 0.4194 L10.1432 0.5312 L8.9846 0.5312 Z M8.9843 0.8481 L10.1753 0.8481 L10.1753 0.9639 L8.9843 0.9639 Z M11.1310 0.0000 L11.1325 0.9639 L11.2640 0.9639 L11.2640 0.2378 L12.3509 0.9395 L12.4504 1.0000 L12.4504 0.0422 L12.3102 0.0406 L12.3102 0.7629 Z"/></symbol>
   </svg>
+  <!-- /kopf -->
 
   <main id="main" class="page">
     <!-- Rosa markierte Stellen noch ausfüllen. Den Text am besten von einer Fachperson prüfen lassen. -->
@@ -50,7 +69,7 @@
     <p>Deine Tickets verschicken wir über den E-Mail-Dienst Resend (Plus Five Five, Inc., USA) als Auftragsverarbeiter. Dafür werden deine E-Mail-Adresse und der Ticketinhalt an Resend übermittelt.</p>
 
     <h2>4. Ticket-Alarm</h2>
-    <p>Wenn du den Ticket-Alarm aktivierst, speichern wir deine E-Mail-Adresse und (optional) deine Stadt, um dir einmalig zum Vorverkaufsstart eine E-Mail zu schicken. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit per E-Mail an <a href="mailto:info@zaeven.eu">info@zaeven.eu</a> widerrufen kannst. Die Daten werden über Netlify Forms gespeichert und nach dem Versand der Erinnerung gelöscht.</p>
+    <p>Der Ticket-Alarm ist beendet, neue Anmeldungen sind nicht mehr möglich. Wer sich vor dem Vorverkaufsstart eingetragen hat: Wir haben deine E-Mail-Adresse und, falls angegeben, deine Stadt gespeichert, um dir einmalig zum Vorverkaufsstart eine E-Mail zu schicken. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die du jederzeit per E-Mail an <a href="mailto:info@zaeven.eu">info@zaeven.eu</a> widerrufen kannst. Die Daten werden über Netlify Forms gespeichert und nach dem Versand der Erinnerung gelöscht.</p>
 
     <h2>5. Tour-Newsletter</h2>
     <p>Wenn du den Tour-Newsletter abonnierst, speichern wir deine E-Mail-Adresse, optional deine Stadt, den Zeitpunkt der Anmeldung und der Bestätigung, den Text deiner Einwilligung und welche Ausgaben du schon bekommen hast. Damit schicken wir dir einmal pro Woche eine E-Mail mit Infos zur ZAEVEN Tour 2027. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).</p>
@@ -73,7 +92,8 @@
     <h2 id="produktion">9. Anfragen und Buchungen für Musikproduktion</h2>
     <p>Wenn du auf der Seite „Music Production“ ein Paket anfragst, verarbeiten wir deinen Namen, deinen Künstlernamen (falls angegeben), deine E-Mail-Adresse, das gewählte Paket, deine Projektbeschreibung, die gewünschte Art des Vertragsabschlusses, ob du volljährig bist und, wenn du unter 18 bist, Name und E-Mail-Adresse deiner gesetzlichen Vertreter. Damit beantworten wir deine Anfrage, schicken dir ein Angebot und bereiten den Vertrag vor. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Anfrage vor einem Vertrag), für die Angaben zu deinen gesetzlichen Vertretern Art. 6 Abs. 1 lit. f DSGVO (ein Vertrag mit Minderjährigen braucht ihre Zustimmung).</p>
     <p>Die Anfragen werden über Netlify Forms gespeichert (siehe „Hosting“). Damit wir schnell antworten können, schicken wir uns jede Anfrage zusätzlich per E-Mail über Resend (siehe „Ticket-E-Mail“). Kommt kein Vertrag zustande, löschen wir deine Anfrage spätestens 6 Monate nach unserer letzten Nachricht. Kommt ein Vertrag zustande, bewahren wir die Unterlagen so lange auf, wie es das Handels- und Steuerrecht verlangt (bis zu 10 Jahre).</p>
-    <p>Buchst du ein Paket direkt, gehen das Paket, dein Name, dein Künstlername (falls angegeben), deine E-Mail-Adresse, deine Projektbeschreibung, die gewünschte Art des Vertragsabschlusses und ob wir vor Ablauf der Widerrufsfrist beginnen sollen, zusammen mit der Zahlung an Stripe (siehe „Ticketkauf“) und werden dort gespeichert. Die Buchungsbestätigung an dich und eine Nachricht an uns verschicken wir über Resend. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag). Die Buchungsunterlagen bewahren wir so lange auf, wie es das Handels- und Steuerrecht verlangt (bis zu 10 Jahre).</p>
+    <p>Buchst du ein Paket direkt, gehen das Paket, dein Name, dein Künstlername (falls angegeben), deine E-Mail-Adresse, deine Projektbeschreibung, die gewünschte Art des Vertragsabschlusses und ob wir vor Ablauf der Widerrufsfrist beginnen sollen, zusammen mit der Zahlung an Stripe (siehe „Ticketkauf“) und werden dort gespeichert. Die Buchungsbestätigung an dich und eine Nachricht an uns verschicken wir über Resend. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag). Die Buchungsunterlagen bewahren wir so lange auf, wie es das Handels- und Steuerrecht verlangt (bis zu 10 Jahre). Damit du nach einer abgebrochenen Bezahlung nicht alles neu eintippen musst, merkt sich dein Browser deine Angaben, bis du zurückkommst oder den Tab schließt.</p>
+    <p>Widerrufst du eine Buchung über „<a href="/widerruf.html">Vertrag widerrufen</a>“, verarbeiten wir deinen Namen, deine E-Mail-Adresse und deine Angaben zum Vertrag, um den Widerruf zu bearbeiten und dir die Eingangsbestätigung zu schicken, die das Gesetz verlangt (Art. 6 Abs. 1 lit. c DSGVO, § 356a BGB). Beide E-Mails verschicken wir über Resend und bewahren sie so lange auf, wie es das Handels- und Steuerrecht verlangt. Zum Schutz vor Missbrauch zählen wir die Widerrufe pro Tag und Adresse; deine Adresse speichern wir dafür nur als Prüfsumme.</p>
 
     <h2>10. Schriften</h2>
     <p>Alle Schriften liegen auf unserem eigenen Server. Beim Laden der Seite wird keine Verbindung zu Google oder anderen Schriftanbietern aufgebaut.</p>
@@ -83,16 +103,50 @@
     <p>Stand: Dezember 2026</p>
   </main>
 
-  <footer class="site-footer" style="margin-top:0">
+  <!-- fuss -->
+  <footer class="site-footer">
     <div class="site-footer__bar">
-      <nav class="footer-nav" aria-label="Rechtliches">
-        <a href="/impressum.html">Impressum</a>
-        <a href="/datenschutz.html">Datenschutz</a>
-        <a href="/agb.html">Ticket-AGB</a>
-        <a href="/#faq">Hilfe</a>
-      </nav>
-      <p class="footer-copy">© 2026 ZAEVEN · Summer Records</p>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <svg class="footer-logos__zaeven" viewBox="0 0 12.4504 1" role="img" aria-label="ZAEVEN"><use href="#logo-path"/></svg>
+          <img class="footer-logos__label" src="/assets/img/summer-records.webp" alt="Summer Records" width="640" height="272" loading="lazy">
+          <ul class="footer-social" data-social></ul>
+        </div>
+        <nav class="footer-nav" aria-label="Fußzeile">
+          <div class="footer-col">
+            <p class="footer-col__title">Tour 2027</p>
+            <ul>
+              <li><a href="/#tour">Tourdaten</a></li>
+              <li><a href="/#tickets">Tickets</a></li>
+              <li><a href="/#setlist">Setlist</a></li>
+              <li data-merch hidden><a href="/#merch">Merch</a></li>
+              <li><a href="/#newsletter">Newsletter</a></li>
+              <li><a href="/#faq">Fragen &amp; Antworten</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col__title">Summer Records</p>
+            <ul>
+              <li><a href="/music-production.html">Music Production</a></li>
+              <li><a href="/music-production.html#pakete">Pakete und Preise</a></li>
+              <li><a href="/music-production.html#anfrage">Anfrage stellen</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col__title">Rechtliches</p>
+            <ul>
+              <li><a href="/impressum.html">Impressum</a></li>
+              <li><a href="/datenschutz.html" aria-current="page">Datenschutz</a></li>
+              <li><a href="/agb.html">Ticket-AGB</a></li>
+              <li><a href="/agb-produktion.html">AGB Musikproduktion</a></li>
+              <li><a href="/widerruf.html">Vertrag widerrufen</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <p class="footer-copy">© <span data-year>2026</span> ZAEVEN · Summer Records</p>
     </div>
   </footer>
+  <!-- /fuss -->
 </body>
 </html>

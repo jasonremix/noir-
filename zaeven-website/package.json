@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/dev-server.mjs",
+    "seiten": "node tools/seiten.mjs",
     "test": "node --test tests/*.test.mjs"
   },
   "engines": {

@@ -1,5 +1,6 @@
 // danke.html and ticket.html: show the issued tickets with their QR codes.
 import qrcode from "../vendor/qrcode.mjs";
+import { call } from "./api.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -42,69 +43,50 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-print]")
 
 async function danke() {
   const id = params.get("session_id") || "";
-  const status = $("[data-order-status]");
-  const spinner = $(".spinner");
-  if (!id) {
-    spinner.hidden = true;
-    status.textContent = "Keine Bestellung gefunden.";
-    return;
-  }
+  // the last word on the order: text, new headline if "Danke!" does not fit, and the way back to the shop
+  const say = (text, title, shop = Boolean(title)) => {
+    $(".spinner").hidden = true;
+    $("[data-order-status]").textContent = text;
+    if (title) $("[data-order-title]").textContent = title;
+    $("[data-order-shop]").hidden = !shop;
+  };
+  if (!id) return say("Zu diesem Link gehört keine Bestellung. Deine Tickets findest du in der E-Mail, die nach der Bezahlung bei dir ankommt.", "Keine Bestellung gefunden");
   localStorage.removeItem("zaeven-cart-v1");
   for (let attempt = 0; attempt < 40; attempt++) {
     try {
-      const res = await fetch(`/api/order?session_id=${encodeURIComponent(id)}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Fehler");
+      const data = await call(`/api/order?session_id=${encodeURIComponent(id)}`, null, "Deine Bestellung lässt sich gerade nicht laden.");
       if (data.tickets?.length) {
-        spinner.hidden = true;
         const n = data.tickets.length;
-        status.textContent = data.status === "refunded"
-          ? "Diese Bestellung wurde erstattet. Die Tickets sind nicht mehr gültig."
-          : `Deine Zahlung ist da. Hier ${n === 1 ? "ist dein Ticket" : `sind deine ${n} Tickets`}${data.email ? `, und per E-Mail an ${data.email} sind sie auch unterwegs` : ""}.`;
+        if (data.status === "refunded") say("Diese Bestellung wurde erstattet. Die Tickets sind nicht mehr gültig.", "Bestellung erstattet", false);
+        else say(`Deine Zahlung ist da. Hier ${n === 1 ? "ist dein Ticket" : `sind deine ${n} Tickets`}${data.email ? `, und per E-Mail an ${data.email} ${n === 1 ? "ist es" : "sind sie"} auch unterwegs` : ""}.`);
         $("[data-ticket-list]").innerHTML = data.tickets.map(ticketCard).join("");
         $("[data-order-actions]").hidden = false;
         return;
       }
-      if (data.status === "processing") {
-        spinner.hidden = true;
-        status.textContent = `Danke für deine Bestellung! Du zahlst per Lastschrift. Die Bank bestätigt die Zahlung meist innerhalb weniger Werktage. Bis dahin sind deine Tickets für dich reserviert. Sobald die Zahlung da ist, kommen sie per E-Mail${data.email ? ` an ${data.email}` : ""}.`;
-        return;
-      }
-      if (data.status === "failed") {
-        spinner.hidden = true;
-        status.textContent = "Die Lastschrift ist leider nicht durchgegangen. Die Tickets wurden wieder freigegeben. Du kannst sie im Ticketshop neu kaufen.";
-        return;
-      }
-      if (data.status === "expired") {
-        spinner.hidden = true;
-        status.textContent = "Die Bezahlung ist abgelaufen. Es wurde nichts abgebucht.";
-        return;
-      }
+      if (data.status === "processing") return say(`Du zahlst per Lastschrift. Die Bank bestätigt die Zahlung meist innerhalb weniger Werktage. Bis dahin sind deine Tickets für dich reserviert. Sobald die Zahlung da ist, kommen sie per E-Mail${data.email ? ` an ${data.email}` : ""}.`);
+      if (data.status === "failed") return say("Die Lastschrift ist leider nicht durchgegangen. Die Tickets wurden wieder freigegeben. Du kannst sie im Ticketshop neu kaufen.", "Zahlung nicht angekommen");
+      if (data.status === "expired") return say("Die Zeit zum Bezahlen ist abgelaufen. Es wurde nichts abgebucht.", "Nichts gekauft");
     } catch (err) {
-      if (attempt > 3) {
-        spinner.hidden = true;
-        status.textContent = `${err.message}. Wenn du bezahlt hast, keine Sorge: deine Tickets kommen per E-Mail.`;
-        return;
-      }
+      if (err.status === 400 || attempt > 3) return say(`${err.message} Wenn du bezahlt hast, keine Sorge: Deine Tickets kommen per E-Mail.`, "Das hat nicht geklappt", false);
     }
     await new Promise((r) => setTimeout(r, attempt < 10 ? 1500 : 4000));
   }
-  spinner.hidden = true;
-  status.textContent = "Die Bestätigung dauert länger als sonst. Deine Tickets kommen per E-Mail, sobald die Zahlung da ist.";
+  say("Die Bestätigung dauert länger als sonst. Deine Tickets kommen per E-Mail, sobald die Zahlung da ist.");
 }
 
 async function ticket() {
   const code = (params.get("c") || "").toUpperCase();
   const status = $("[data-ticket-status]");
   try {
-    const res = await fetch(`/api/ticket?code=${encodeURIComponent(code)}`);
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.message || "Ticket nicht gefunden");
+    const data = await call(`/api/ticket?code=${encodeURIComponent(code)}`, null, "Dein Ticket lässt sich gerade nicht laden. Bitte versuch es gleich noch einmal.");
     status.textContent = data.status === "void" ? "Dieses Ticket wurde storniert." : "Zeig diesen QR-Code am Einlass.";
     $("[data-ticket-list]").innerHTML = ticketCard(data);
     $("[data-ticket-actions]").hidden = false;
   } catch (err) {
-    status.textContent = err.message + ".";
+    if (err.status !== 404) return (status.textContent = err.message);
+    $("[data-ticket-title]").textContent = "Ticket nicht gefunden";
+    status.textContent = `${code ? "Diesen Ticketcode gibt es nicht." : "In diesem Link fehlt der Ticketcode."} Öffne am besten den Link aus deiner Ticket-E-Mail noch einmal. Fragen? Schreib uns an info@zaeven.eu.`;
+    $("[data-ticket-shop]").hidden = false;
   }
 }
 
