@@ -115,7 +115,8 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 
 Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fliegen ein und werden festgeklebt, Titel werden gemalt, der VIP-Pass pendelt am Band, Konfetti ist gerissenes Papier. Kein sanftes Einblenden, kein Zoom, kein Hüpfen ohne Grund.
 
-- **Der fertige Zustand ist der Normalfall.** Das CSS beschreibt das stehende Bild. Animationen hängen an der Klasse `.is-moving`. Ohne JavaScript, bei „Bewegung reduzieren“ und nach „Animationen anhalten“ fehlt also nichts, es steht nur still. Die Tests achten darauf.
+- **Der fertige Zustand ist der Normalfall.** Das CSS beschreibt das stehende Bild. Animationen hängen an der Klasse `.is-moving`. Ohne JavaScript, bei „Bewegung reduzieren“ und nach „Animationen anhalten“ fehlt also nichts, es steht nur still. Die Tests achten darauf. Der Knopf zählt mehr als das Gerät: Auch bei „Bewegung reduzieren“ kann man die Animationen einschalten.
+- **Das Poster wartet auf seine Bilder.** Mit langsamem Internet fliegt jedes Teil erst ein, wenn sein Bild da ist.
 - **Lesen geht vor.** Text, Preise und Formulare stehen still. Schnee und Konfetti ziehen nur kurz darüber.
 - **Das ZAEVEN-Logo wird nie verdeckt.** Der Schnee fällt dahinter vorbei, Feuerwerk bleibt auf Abstand.
 - **Weihnachten** (`.is-xmas`, bis 26.12.): ausgeschnittene Papierflocken, die auf Buchstaben und Karten liegen bleiben, eine gezeichnete Lichterkette, die Krone wird zur Weihnachtsmütze (nie auf einem Foto), beim Gewinnspiel ein Geschenk, aus dem das Goldene Ticket kommt.

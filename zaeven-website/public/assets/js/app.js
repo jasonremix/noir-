@@ -4,7 +4,7 @@ import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, p
 import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./pricing.js";
 import { call } from "./api.js";
 import { perkList, sponsorHtml } from "./perks.js";
-import { initMotion, reveal, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive } from "./motion.js";
+import { initMotion, reveal, glue, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive } from "./motion.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -287,6 +287,7 @@ function season() {
 
 function initScenes() {
   initMotion();
+  glue($(".collage"));
   reveal(".section-title, .vip__perks li");
   depth($(".collage"));
   swing($("[data-pass]"));

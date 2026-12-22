@@ -1,6 +1,7 @@
 // Everything that moves: snow, fairy lights, fireworks, confetti, the poster, the VIP pass and the car.
 // All of it is decoration: every page reads and works the same without it.
-//   - Nothing moves if the device asks for less motion, or after "Animationen anhalten" (also on the next visit).
+//   - Nothing moves if the device asks for less motion, or after "Animationen anhalten". The choice made with that
+//     button counts more than the device, also on the next visit.
 //   - A scene only runs while it is on the screen, and never in a background tab.
 import { TOUR } from "./tour-data.js";
 
@@ -8,10 +9,10 @@ const KEY = "zaeven-animationen";
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const watchers = new Set();
-let paused = false;
-try { paused = localStorage.getItem(KEY) === "aus"; } catch { /* storage is blocked: then only for this page */ }
+let choice = null; // "an" or "aus" once the button was used
+try { choice = localStorage.getItem(KEY); } catch { /* storage is blocked: then only for this page */ }
 
-export const moving = () => !calm.matches && !paused;
+export const moving = () => (choice === "an" || choice === "aus" ? choice === "an" : !calm.matches);
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -23,16 +24,14 @@ function update() {
   watchers.forEach((fn) => fn(moving()));
 }
 
-// The button "Animationen anhalten". It stays hidden where the device already asks for less motion.
+// The button "Animationen anhalten". Where the device asks for less motion, it says "Animationen abspielen" from the start.
 export function initMotion() {
   document.querySelectorAll("[data-motion-switch]").forEach((btn) => {
-    watchers.add((on) => {
-      btn.hidden = calm.matches;
-      btn.textContent = on ? "Animationen anhalten" : "Animationen abspielen";
-    });
+    btn.hidden = false; // without this script it would do nothing
+    watchers.add((on) => (btn.textContent = on ? "Animationen anhalten" : "Animationen abspielen"));
     btn.addEventListener("click", () => {
-      paused = !paused;
-      try { localStorage.setItem(KEY, paused ? "aus" : "an"); } catch { /* see above */ }
+      choice = moving() ? "aus" : "an";
+      try { localStorage.setItem(KEY, choice); } catch { /* see above */ }
       update();
     });
   });
@@ -102,6 +101,18 @@ export function reveal(selector) {
   }), { threshold: 0.35 });
   document.querySelectorAll(selector).forEach((el) => io.observe(el));
   root.classList.add("has-reveal"); // only now anything may be hidden until its turn
+}
+
+// The poster is glued together as soon as the page shows (site.css). On a mobile connection its pictures arrive later
+// than that: then every piece waits for its picture and comes in with it.
+export function glue(poster) {
+  poster.querySelectorAll("img.piece").forEach((img) => {
+    if (img.complete) return;
+    const come = () => img.classList.remove("is-late");
+    img.classList.add("is-late");
+    img.addEventListener("load", come, { once: true });
+    img.addEventListener("error", come, { once: true });
+  });
 }
 
 // ------------------------------------------------------------------ Christmas
