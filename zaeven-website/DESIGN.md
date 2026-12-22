@@ -123,7 +123,7 @@ Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fli
 - **Weihnachten** (`.is-xmas`, bis 26.12.): ausgeschnittene Papierflocken, die auf Buchstaben und Karten liegen bleiben, eine gezeichnete Lichterkette, die Krone wird zur Weihnachtsmütze (nie auf einem Foto), beim Gewinnspiel ein Geschenk, aus dem das Goldene Ticket kommt.
 - **Silvester:** Feuerwerk aus Marker-Strichen. Auf Nacht in Weiß, Lavendel, Lila und Pink, auf Papier in Lila-Tönen und Pink. Schrift aus Funken nur dort, wo sie ganz zu sehen ist.
 - **Nie beides zugleich:** Der Schnee hört auf, bevor das Feuerwerk beginnt.
-- **Schnell bleiben:** Gezeichnet wird nur, was gerade zu sehen ist, und auf langsamen Handys fallen weniger Flocken. Kein Stroboskop: Der Lichtschein einer Rakete ist klein und blass. In der Mitternachts-Show blitzt höchstens ein Zehntel der Fläche, die die WCAG (2.3.1) erlaubt.
+- **Schnell bleiben:** Zuerst kommt die Seite: Schnee und Feuerwerk oben beginnen erst, wenn sie geladen ist. Gezeichnet wird nur, was gerade zu sehen ist. Kommt ein Handy nicht mit, fallen weniger Flocken und steigen weniger Raketen, zuletzt bleibt nur der Schnee, der schon liegt. 30 Bilder pro Sekunde reichen dafür aus, mehr zeigt ein iPhone im Stromsparmodus nie. Kein Stroboskop: Der Lichtschein einer Rakete ist klein und blass. In der Mitternachts-Show blitzt höchstens ein Zehntel der Fläche, die die WCAG (2.3.1) erlaubt.
 
 ## Bilder und Icons
 
