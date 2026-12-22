@@ -14,6 +14,7 @@ import { availability, presaleStart, ticketSecret } from "./shop.mjs";
 import { mailReady, sendMail, sendBatch } from "./mail.mjs";
 import { renderIssueMail, renderConfirmMail } from "./newsletter-mail.mjs";
 import { ISSUES, SCHEDULE, CONSENT_TEXT, fallbackIssue } from "./newsletter-content.mjs";
+import { bringBack } from "./carry-over.mjs";
 
 const SUB = "nl/sub/";
 const DAY = 24 * 60 * 60 * 1000;
@@ -239,6 +240,9 @@ export async function weeklyRun({ origin, budgetMs = 20_000, force = false } = {
     log("Newsletter: Adresse der Website unbekannt – kein Versand");
     return { status: "no-origin" };
   }
+  // sign-ups that ended up in the test storage come back first
+  await bringBack({ prefix: SUB, budgetMs: budgetMs / 2, keyOf: (doc) => SUB + subscriberId(doc.email) });
+
   const slot = force ? `test-${t0}` : currentSlot(t0);
   const runKey = `nl/run/${slot}`;
   const run = (await store().get(runKey, { type: "json" })) || { slot, startedAt: t0, after: "", sent: 0, waiting: 0, removed: 0, done: false };

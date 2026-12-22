@@ -153,7 +153,7 @@ Danach:
 
 Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in `tour-data.js`). Vor diesem Zeitpunkt steht auf der Website „Vorverkauf ab …“, und die Kasse ist zu. Die Uhrzeit kommt vom Server, an der Handy-Uhr lässt sich nichts drehen.
 
-**Testen, während der Verkauf schon läuft:** In Netlify für `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` bei „Deploy Previews“ eigene **Test**-Werte eintragen und einen Test-Webhook auf die Vorschau-Adresse (`https://deploy-preview-<Nr>--<projekt>.netlify.app/api/stripe-webhook`) anlegen. Mit einem Test-Schlüssel nutzt der Shop einen eigenen Speicher (`zaeven-tickets-test`): Testkäufe belegen keine echten Plätze, und Testtickets gelten nicht am echten Einlass. SEPA testen mit der Stripe-Test-IBAN `DE89370400440532013000` (klappt) oder `DE62370400440532013001` (scheitert).
+**Testen, während der Verkauf schon läuft:** In Netlify für `STRIPE_SECRET_KEY` und `STRIPE_WEBHOOK_SECRET` bei „Deploy Previews“ eigene **Test**-Werte eintragen und einen Test-Webhook auf die Vorschau-Adresse (`https://deploy-preview-<Nr>--<projekt>.netlify.app/api/stripe-webhook`) anlegen. Mit einem Test-Schlüssel nutzt der Shop auf der Vorschau-Adresse einen eigenen Speicher (`zaeven-tickets-test`): Testkäufe belegen keine echten Plätze, und Testtickets gelten nicht am echten Einlass. Deshalb eine Vorschau **nie live schalten** (siehe „Im Betrieb“). SEPA testen mit der Stripe-Test-IBAN `DE89370400440532013000` (klappt) oder `DE62370400440532013001` (scheitert).
 
 **Zahlungsart vorübergehend abschalten:** In `tour-data.js` unter `pausedPaymentMethods` die Stripe-Namen eintragen, z. B. `["sepa_debit"]` für Lastschrift. Die Kasse bietet sie dann nicht mehr an, auch wenn sie im Stripe-Dashboard eingeschaltet ist. Den Hinweis für die Besucher im Ticketshop steuert `shopNotice`. Wieder einschalten: `pausedPaymentMethods: []` und `shopNotice: ""`.
 
@@ -161,6 +161,13 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
 
 ## Im Betrieb
 
+- **Änderungen online bringen:** Pull Request mergen. Netlify baut dann `main` als „Production“ und schaltet es live.
+  - Jeder Live-Build kostet 15 Credits, Vorschauen kosten nichts. Der Free-Tarif hat 300 Credits im Monat, von denen auch die Besuche abgehen.
+  - Sind sie aufgebraucht, überspringt Netlify neue Live-Builds und kann die Website pausieren. Dann hilft ein größerer Tarif (Usage & billing → „Change plan“), danach Deploys → „Trigger deploy“.
+- **Eine „Deploy Preview“ nie mit „Publish deploy“ live schalten.** Sie behält die Test-Schlüssel der Vorschau, auch auf der echten Adresse. Passiert es doch:
+  - Die Kasse bleibt zu („Die Kasse ist gerade nicht erreichbar“). So bekommt niemand mit einer Testkarte ein ungültiges Ticket.
+  - Gewinnspiel, Newsletter, freie Plätze und Einlass laufen mit den echten Daten weiter.
+  - Zurück geht es unter Deploys: den neuesten fertigen Eintrag „Production“ öffnen → „Publish deploy“.
 - **Einlass:**
   - `https://<domain>/einlass.html` auf dem Handy öffnen, PIN eingeben, Stadt wählen, scannen.
   - Mehrere Handys gleichzeitig sind kein Problem, ein Ticket kommt trotzdem nur einmal rein.
@@ -248,6 +255,7 @@ Was du tun musst:
 - **Am 24.12.:** nichts. Die Funktion `gewinnspiel-auslosung` läuft im Dezember alle 5 Minuten. Ab 10:00 Uhr lost sie einmal aus und verschickt die Gewinne in Portionen, normalerweise in einer halben Stunde. Im Admin-Bereich gibt es einen Knopf, falls es hängt.
 - **„Kein Platz“** im Admin-Bereich heißt: In der Wunschstadt war kein Ticket mehr frei. Biete der Person ein anderes Konzert an. **„Fehlgeschlagen“** heißt: Die Mail kam nach 5 Versuchen nicht an. Schreib der Person direkt.
 - Nach dem Versand löscht die Website die Anmeldungen aller, die nicht gewonnen haben. Gespeichert bleiben nur die Gewinner.
+- **Anmeldungen seit dem 19.12.2026, 19:31 Uhr:** Seitdem war eine Vorschau live, deshalb liegen sie im Test-Speicher. `netlify/lib/carry-over.mjs` holt sie nach dem Update von selbst zurück, die vom Newsletter auch. Das klappt sogar noch nach der Auslosung: Wer schon gewonnen hat, behält seinen Gewinn, und wer gefehlt hat, bekommt eine Chance auf die übrigen Gewinne.
 - Wir schreiben niemals per DM. Das steht auf der Seite, in den Mails und in den Teilnahmebedingungen. Fake-Accounts unter deinen Posts melden und blockieren.
 
 ## Tour-Newsletter

@@ -13,11 +13,12 @@
 // After the draw the sign-ups of everyone who did not win (and all unconfirmed ones) are deleted.
 import crypto from "node:crypto";
 import { TOUR, showById, giveawayPhase } from "../../public/assets/js/tour-data.js";
-import { ShopError, env, store, now, log } from "./deps.mjs";
+import { ShopError, env, store, testStore, now, log } from "./deps.mjs";
 import { ticketSecret, issueGift } from "./shop.mjs";
 import { normalizeEmail } from "./newsletter.mjs";
 import { ticketMailReady, sendMail } from "./mail.mjs";
 import { layout } from "./newsletter-mail.mjs";
+import { bringBack } from "./carry-over.mjs";
 
 const ENTRY = "gw/entry/";
 const OK = "gw/ok/";
@@ -26,6 +27,7 @@ const DRAW = "gw/draw";
 const LOCK = "gw/lock";
 const RESEND_COOLDOWN = 10 * 60 * 1000; // a new confirmation mail at most every 10 minutes per address
 const MAX_ATTEMPTS = 5; // a prize mail that fails this often is marked "failed" for the admin page
+const STRAGGLERS = 60 * 60 * 1000; // so long the draw waits if the test storage (carry-over.mjs) cannot be read
 const PACE_MS = 150; // breathing room between prize mails (Resend allows 10 requests per second)
 const PARALLEL = 20;
 
@@ -174,24 +176,51 @@ async function listKeys(prefix) {
   return blobs.map((b) => b.key);
 }
 
-// Once: every confirmed sign-up has the same chance (Fisher-Yates with a cryptographic random source).
+// Every confirmed sign-up has the same chance (Fisher-Yates with a cryptographic random source).
 // The Golden Tickets are drawn first, then the tickets; nobody wins twice.
+//
+// Normally this draws once and changes nothing after that. It can only add winners if the sign-ups from the test storage
+// (carry-over.mjs) came back after the draw. They get what is left. Nobody who already lost gets a second chance that
+// way: there are only losers when no prize is left.
 async function drawWinners(t) {
-  const pool = (await listKeys(OK)).map((k) => k.slice(OK.length)).sort();
+  const draw = await store().get(DRAW, { type: "json" });
+  let before = draw?.winners ?? [];
+  const other = testStore();
+  if (!draw && other) {
+    // An old preview was still the live site at the draw time, drew among the sign-ups in the test storage and told the
+    // winners. They keep their prizes: award() issues the same ticket codes again, now valid at the door, without a second mail.
+    before = (await other.get(DRAW, { type: "json" }))?.winners ?? [];
+    await mapLimit(before, PARALLEL, async ({ id }) => {
+      const mailed = await other.get(`mail/gw-${id}`, { type: "json" });
+      if (mailed) await store().setJSON(`mail/gw-${id}`, mailed, { onlyIfNew: true });
+    });
+  }
+  const won = new Set(before.map((w) => w.id));
+  const pool = (await listKeys(OK)).map((k) => k.slice(OK.length)).filter((id) => !won.has(id)).sort();
   for (let i = pool.length - 1; i > 0; i--) {
     const j = crypto.randomInt(i + 1);
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   const g = G();
-  const winners = [
-    ...pool.slice(0, g.golden).map((id) => ({ id, prize: "golden" })),
-    ...pool.slice(g.golden, g.golden + g.tickets).map((id) => ({ id, prize: "ticket" })),
+  const left = (prize, all) => Math.max(0, all - before.filter((w) => w.prize === prize).length);
+  const golden = left("golden", g.golden);
+  const added = [
+    ...pool.slice(0, golden).map((id) => ({ id, prize: "golden" })),
+    ...pool.slice(golden, golden + left("ticket", g.tickets)).map((id) => ({ id, prize: "ticket" })),
   ];
-  const draw = { drawnAt: t, entries: pool.length, winners, sentAll: false, cleaned: false, done: false };
-  const res = await store().setJSON(DRAW, draw, { onlyIfNew: true });
+  if (draw && !added.length) return draw;
+  const next = {
+    drawnAt: draw?.drawnAt ?? t,
+    entries: (draw?.entries ?? before.length) + pool.length,
+    winners: [...before, ...added].sort((a, b) => a.prize.localeCompare(b.prize)), // golden, then ticket
+    sentAll: false,
+    cleaned: false,
+    done: false,
+  };
+  const res = await store().setJSON(DRAW, next, draw ? {} : { onlyIfNew: true });
   if (!res.modified) return store().get(DRAW, { type: "json" });
-  log(`Gewinnspiel ausgelost: ${pool.length} Teilnahmen, ${winners.length} Gewinner`);
-  return draw;
+  log(`Gewinnspiel ausgelost: ${pool.length} Teilnahmen, ${added.length} neue Gewinner, ${before.length} schon vorher`);
+  return next;
 }
 
 async function takeLock(t, ms) {
@@ -239,29 +268,44 @@ async function award(w, state, origin) {
 // Delete the sign-ups of everyone who did not win, and all confirmation markers. Returns true when done.
 async function cleanup(draw, t0, budgetMs) {
   const keep = new Set(draw.winners.map((w) => ENTRY + w.id));
-  const doomed = [...(await listKeys(ENTRY)).filter((k) => !keep.has(k)), ...(await listKeys(OK))];
+  const doomed = [...(await listKeys(ENTRY)).filter((k) => !keep.has(k)), ...(await listKeys(OK))].map((k) => [store(), k]);
+  const other = testStore(); // what does not belong to the draw must not stay there either
+  if (other) for (const p of [ENTRY, OK]) for (const { key } of (await other.list({ prefix: p })).blobs) doomed.push([other, key]);
   for (let i = 0; i < doomed.length; i += PARALLEL) {
     if (now() - t0 > budgetMs) return false;
-    await Promise.all(doomed.slice(i, i + PARALLEL).map((k) => store().delete(k)));
+    await Promise.all(doomed.slice(i, i + PARALLEL).map(([s, k]) => s.delete(k)));
   }
   return true;
 }
 
+// Sign-ups that ended up in the test storage come back before the draw (carry-over.mjs).
+const bringBackEntries = (budgetMs) => bringBack({
+  prefix: ENTRY,
+  budgetMs,
+  keyOf: (doc) => ENTRY + entryId(doc.email),
+  moved: async (doc, key, from, oldKey) => {
+    if (doc.status === "active") await store().set(OK + key.slice(ENTRY.length), "1");
+    await from.delete(OK + oldKey.slice(ENTRY.length));
+  },
+});
+
 // Called every few minutes by the scheduled function (and by the admin page). From the draw time on it
-// draws once, then sends the prizes (Golden Tickets first) until its time budget is used up, and goes
+// draws, then sends the prizes (Golden Tickets first) until its time budget is used up, and goes
 // on with the next call. force: ignore the draw time (local test server only).
 export async function runGiveaway({ origin, budgetMs = 20_000, force = false } = {}) {
   const t0 = now();
+  const back = await bringBackEntries(budgetMs / 2);
   if (!force && t0 < drawAt()) return { status: "waiting" };
   if (!origin) {
     log("Gewinnspiel: Adresse der Website unbekannt – keine Auslosung");
     return { status: "no-origin" };
   }
   let draw = await store().get(DRAW, { type: "json" });
-  if (draw?.done) return { status: "done", ...counts(draw.winners, await states(draw)) };
+  if (draw?.done && !back.moved && !(await listKeys(OK)).length) return { status: "done", ...counts(draw.winners, await states(draw)) };
+  if (!draw && !back.done && t0 < drawAt() + STRAGGLERS) return { status: "partial", ...counts([], {}) };
   if (!(await takeLock(t0, budgetMs + 30_000))) return { status: "busy" };
   try {
-    draw = draw || (await drawWinners(t0));
+    draw = await drawWinners(t0);
     const base = origin.replace(/\/+$/, "");
     const st = await states(draw);
     let outOfTime = false;
@@ -275,7 +319,8 @@ export async function runGiveaway({ origin, budgetMs = 20_000, force = false } =
       await sleep(PACE_MS);
     }
     draw.sentAll = !outOfTime && draw.winners.every((w) => FINAL.has(st[w.id]?.status));
-    if (draw.sentAll && !draw.cleaned) draw.cleaned = await cleanup(draw, t0, budgetMs);
+    // nothing is deleted while somebody in the test storage could still be missing
+    if (draw.sentAll) draw.cleaned = back.done && (await cleanup(draw, t0, budgetMs));
     draw.done = draw.sentAll && draw.cleaned;
     if (draw.done) {
       draw.finishedAt = now();

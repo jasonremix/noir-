@@ -2,9 +2,10 @@
 // /api/newsletter/abmelden   POST: one-click unsubscribe from the mail program (List-Unsubscribe-Post)
 //                            GET:  forwards to the unsubscribe page with its button
 import { subscribe, confirm, unsubscribe } from "../lib/newsletter.mjs";
+import { onSite } from "../lib/deps.mjs";
 import { json, fail, originOf } from "../lib/http.mjs";
 
-export default async (req) => {
+export default onSite(async (req) => {
   const url = new URL(req.url);
   try {
     if (url.pathname === "/api/newsletter/abmelden") {
@@ -33,6 +34,6 @@ export default async (req) => {
   } catch (err) {
     return fail(err);
   }
-};
+});
 
 export const config = { path: ["/api/newsletter", "/api/newsletter/abmelden"] };
