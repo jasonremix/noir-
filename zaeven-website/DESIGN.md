@@ -65,9 +65,10 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 1. **Poster und Ticketkarte:** links das Tourposter, daneben sofort Preise und Kaufknopf. Auf dem Handy steht die Karte direkt unter dem Poster.
 2. **Silvester-Special** (dunkel, nur solange es angekündigt ist oder läuft)
 3. **Tourdaten** (hell)
-4. **Ticketshop** (dunkel)
-5. Story, Setlist, Merch (sobald offen), Newsletter, FAQ (hell)
-6. **Footer** (dunkel)
+4. **VIP-Ticket** (hell): Pass, Leistungen, Knopf; die Limousine fährt auf der gerissenen Kante zum Ticketshop vor
+5. **Ticketshop** (dunkel)
+6. Story, Setlist, Merch (sobald offen), Newsletter, FAQ (hell)
+7. **Footer** (dunkel)
 
 Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 
@@ -77,7 +78,11 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
   - Der Pinselschriftzug `.brush-word` ist echter Text mit einer Maske (`drybrush.webp`). Ihre Lücken lassen die Buchstaben gemalt aussehen, wie auf dem gedruckten Poster.
 - **Ticketkarte** `.offer__card`: Papierkarte mit Ink-Rahmen und lila Schatten, beide Preise, ein Knopf, eine Zeile Text. Der pinke Schnipsel der Preisaktion „hält“ die Karte fest, ohne Aktion ist es ein Klebeband.
 - **Hinweisstreifen** `.strip` unter der Ticketkarte: `--night` für das Silvester-Special (mit Rakete), `--gold` für das Gewinnspiel. Höchstens diese zwei.
-- **Silvester-Special** `.special`: Nachthimmel mit gezeichnetem Feuerwerk (Linien wie mit dem Marker, Inline-SVG). Die Raketen stehen neben dem Text, nie dahinter, und zünden einmal, wenn der Abschnitt ins Bild kommt. Bei „weniger Bewegung“ stehen sie still da. Die Zahl „70 %“ in Pinselschrift ist das Größte im Abschnitt.
+- **Silvester-Special** `.special`: Nachthimmel mit gezeichnetem Feuerwerk (Linien wie mit dem Marker, Inline-SVG). Sie stehen neben dem Text, nie dahinter. Bewegt sich die Seite, steigen an denselben Stellen echte Raketen auf, und „Rakete starten“ oder ein Tipp in den Himmel schickt eine eigene los. Die Zahl „70 %“ in Pinselschrift ist das Größte im Abschnitt.
+- **VIP-Pass** `.pass`: ein Backstage-Pass am Band, lila Papier, Maskenfoto, „VIP“ in Ransom-Buchstaben, unten das Summer-Records-Logo. Seine Schriften sind ein Anteil der Passbreite (`cqi`).
+- **VIP-Leistungen** `.vip__perks`: drei Zeilen mit Marker-Symbol und Pinselstrich darunter, wie bei den Tourdaten.
+- **Limousine** `.limo`: gezeichnet, dunkles Lila mit Papierrand, das Summer-Records-Logo auf der Tür. Der Chauffeur zieht die Mütze.
+- **„Spendiert von“** `.sponsor`: kleiner Text, dahinter das Summer-Records-Logo in Zeilenhöhe statt des Namens. Nie größer als der Text der Leistungen, denn die sind die Hauptsache.
 - **Gutschein** `.coupon`: Papierticket mit Abrisslinie und zwei Kerben. Oben der Code in Ransom-Buchstaben, ein Wort pro Zeile, darunter „Code kopieren“. Unten die Preise mit Code, der normale Preis durchgestrichen und dazu „ohne Code 14,95 €“, damit niemand die Ersparnis falsch versteht. Der Gutschein liegt gerade, denn er trägt Preise.
 - **Button** `.btn`: Lila, Barlow Condensed in Versalien, mindestens 48 px hoch, harter Ink-Schatten.
   - Hover: dunkleres Lila, der Button hebt sich 1 px an.
@@ -87,7 +92,7 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
   - Varianten: `--ghost` (Umriss), `--paper` (hell auf dunklen Flächen), `--big`, `--small`, `--block`.
 - **Link**: Lila, 2 px Unterstrich; beim Hover `--purple-deep`.
 - **Eingabefeld** `.field__control`: paper-light, 2 px Ink-Rahmen, Fokusring wie beim Button.
-- **Ticketart** `.ticket-type`: Radio-Karte. Gewählt bekommt sie einen Lila-Rahmen, einen pinken Versatzschatten und ein Häkchen, und sie dreht sich leicht. Pfeiltasten wechseln die Auswahl.
+- **Ticketart** `.ticket-type`: Radio-Karte. Gewählt bekommt sie einen Lila-Rahmen, einen pinken Versatzschatten und ein Häkchen, und sie dreht sich leicht. Jede Karte ist so hoch wie ihr Inhalt, wie zwei verschieden große Zettel. Pfeiltasten wechseln die Auswahl.
 - **Tourdaten-Zeile**:
   - Nummer auf einem Lila-Pinselstrich, Wochentag und Datum, Stadt.
   - Rechts der Button „Tickets“ oder der Status („Bald“, „Ausverkauft“, „Vorbei“).
@@ -106,14 +111,26 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Paketkarte** `.package`: paper-light, Ink-Rahmen, Versatzschatten. Nummer lila und kursiv, Name in Versalien, Preis groß, Leistungen mit kurzem lila Strich, Button unten. „Unsere Empfehlung“ (04): lila Rahmen, Schatten und Etikett. „Premium“ (07): dunkle Karte über die ganze Breite, Etikett in Lavendel, heller Button.
 - **Footer**: dunkel, mit gerissener Oberkante, beiden Logos (ZAEVEN und Summer Records, `summer-records.webp`) und drei Spalten: Tour 2027, Summer Records, Rechtliches (mit „Vertrag widerrufen“). Auf der Startseite steht darüber die Publikum-Silhouette.
 
+## Bewegung
+
+Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fliegen ein und werden festgeklebt, Titel werden gemalt, der VIP-Pass pendelt am Band, Konfetti ist gerissenes Papier. Kein sanftes Einblenden, kein Zoom, kein Hüpfen ohne Grund.
+
+- **Der fertige Zustand ist der Normalfall.** Das CSS beschreibt das stehende Bild. Animationen hängen an der Klasse `.is-moving`. Ohne JavaScript, bei „Bewegung reduzieren“ und nach „Animationen anhalten“ fehlt also nichts, es steht nur still. Die Tests achten darauf.
+- **Lesen geht vor.** Text, Preise und Formulare stehen still. Schnee und Konfetti ziehen nur kurz darüber.
+- **Das ZAEVEN-Logo wird nie verdeckt.** Der Schnee fällt dahinter vorbei, Feuerwerk bleibt auf Abstand.
+- **Weihnachten** (`.is-xmas`, bis 26.12.): ausgeschnittene Papierflocken, die auf Buchstaben und Karten liegen bleiben, eine gezeichnete Lichterkette, die Krone wird zur Weihnachtsmütze (nie auf einem Foto), beim Gewinnspiel ein Geschenk, aus dem das Goldene Ticket kommt.
+- **Silvester:** Feuerwerk aus Marker-Strichen. Auf Nacht in Weiß, Lavendel, Lila und Pink, auf Papier in Lila-Tönen und Pink. Schrift aus Funken nur dort, wo sie ganz zu sehen ist.
+- **Nie beides zugleich:** Der Schnee hört auf, bevor das Feuerwerk beginnt.
+- **Schnell bleiben:** Gezeichnet wird nur, was gerade zu sehen ist, und auf langsamen Handys fallen weniger Flocken. Kein Stroboskop: Der Lichtschein einer Rakete ist klein und blass. In der Mitternachts-Show blitzt höchstens ein Zehntel der Fläche, die die WCAG (2.3.1) erlaubt.
+
 ## Bilder und Icons
 
 - Fotos sind schwarz-weiß, freigestellt und mit weißem Papierrand. Sie stammen im Moment aus dem Poster (`tools/make_assets.py`). Mit Originalfotos in hoher Auflösung werden sie schärfer.
 - Papierflächen, Schnipsel, Klebeband und Pinselstriche erzeugt `tools/make_assets.py`. Das Logo kommt als Vektor aus `assets-src/logo.json`.
 - Die Bilder sind so klein gerechnet, wie es ohne sichtbaren Unterschied geht (WebP, Startseite zusammen rund 1,1 MB). Neue Bilder bitte auch verkleinern, viele Fans kommen mit dem Handy.
-- Icons sind nur Linienzeichnungen im Marker-Stil (Krone, Stern, Feuerwerk) und wenige UI-Symbole als Inline-SVG. Es gibt keine Emoji und kein Icon-Paket.
+- Icons sind nur Linienzeichnungen im Marker-Stil (Krone, Stern, Feuerwerk, VIP-Leistungen) und wenige UI-Symbole als Inline-SVG. Es gibt keine Emoji und kein Icon-Paket.
 - Das Vorschaubild für geteilte Links (`og.jpg`, 1200×630) baut `tools/make-og.cjs` aus dem Poster der Startseite. Darauf stehen keine Preise und keine Aktionen, denn das Bild bleibt monatelang in alten Nachrichten stehen.
 
 ## Bewusst vermieden
 
-Farbverläufe, Glas-Effekte, drei gleiche Feature-Karten, erfundene Zahlen oder Zitate, Stockfotos. Wenn etwas schief steht, ist es Absicht und bleibt klein: höchstens etwa 4 Grad, nie bei Fließtext, Preisen oder Formularen.
+Farbverläufe (außer Goldfolie und Lichtschein), Glas-Effekte, drei gleiche Feature-Karten, erfundene Zahlen oder Zitate, Stockfotos. Wenn etwas schief steht, ist es Absicht und bleibt klein: höchstens etwa 4 Grad, nie bei Fließtext, Preisen oder Formularen.

@@ -1,6 +1,7 @@
 // Turns a newsletter issue (see newsletter-content.mjs) into an e-mail: HTML in the look of the ticket mail,
 // a plain-text version, and the unsubscribe headers that Gmail, Outlook & co. expect.
 import { TOUR } from "../../public/assets/js/tour-data.js";
+import { sponsorHtml } from "./mail.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const abs = (origin, href) => (/^https?:\/\//.test(href) ? href : origin + href);
@@ -19,6 +20,7 @@ function blockHtml(b, origin) {
 <tr><td style="padding:14px 16px">
 <div style="font-size:20px;font-weight:bold;text-transform:uppercase;color:${C.ink}">${esc(card.title)}</div>
 ${card.lines.map((l) => `<div style="font-size:14px;margin-top:4px;color:${C.soft}">${esc(l)}</div>`).join("")}
+${card.sponsored ? `<div style="font-size:14px;margin-top:6px;color:${C.soft}">${sponsorHtml(origin)}</div>` : ""}
 </td></tr></table>`
       )
       .join("");
@@ -31,7 +33,7 @@ function blockText(b, origin) {
   if (b.h) return b.h.toUpperCase();
   if (b.p) return b.p;
   if (b.list) return b.list.map((li) => `- ${li}`).join("\n");
-  if (b.cards) return b.cards.map((card) => [card.title.toUpperCase(), ...card.lines].join("\n")).join("\n\n");
+  if (b.cards) return b.cards.map((card) => [card.title.toUpperCase(), ...card.lines, ...(card.sponsored ? [`spendiert von ${TOUR.label}`] : [])].join("\n")).join("\n\n");
   if (b.button) return `${b.button.label}: ${abs(origin, b.button.href)}`;
   return "";
 }

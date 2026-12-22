@@ -5,10 +5,10 @@
 //         charge.dispute.created
 import { fulfill, releaseSession, handleRefund, handleDispute } from "../lib/shop.mjs";
 import { fulfillProduction } from "../lib/production.mjs";
-import { env, stripe, log } from "../lib/deps.mjs";
+import { onSite, env, stripe, log } from "../lib/deps.mjs";
 import { json } from "../lib/http.mjs";
 
-export default async (req) => {
+export default onSite(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   const secret = env("STRIPE_WEBHOOK_SECRET");
   if (!secret) return json({ error: "STRIPE_WEBHOOK_SECRET fehlt" }, 503);
@@ -53,6 +53,6 @@ export default async (req) => {
     log("webhook failed", event.type, event.id, err?.stack || err);
     return json({ error: "processing" }, 500);
   }
-};
+});
 
 export const config = { path: "/api/stripe-webhook" };

@@ -3,6 +3,8 @@
 //
 //  presaleStart  Start des Vorverkaufs (deutsche Zeit). Vorher steht auf der Seite "Vorverkauf ab …", die Kasse ist zu.
 //  categories    Ticketarten. price ist in Cent: 2990 = 29,90 €. Das ist der normale Preis.
+//                perks ist das, was zusätzlich zum Konzert im Ticket steckt.
+//  christmas     Weihnachts-Look: Schnee, Lichterkette und Geschenke auf der Startseite und beim Gewinnspiel.
 //  sale          Preisaktion: bis "until" kosten alle Tickets "percent" Prozent weniger. null = keine Aktion.
 //  special       Silvester-Special: ein Gutscheincode, den die Website selbst ankündigt. null = kein Special.
 //  shows         Die 12 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
@@ -87,9 +89,20 @@ export const TOUR = {
     url: "https://kzfwvp-a0.myshopify.com",
   },
 
+  // Weihnachts-Look: in diesem Zeitraum (deutsche Zeit) schneit es auf der Startseite und beim Gewinnspiel, dazu kommen
+  // Lichterkette und Geschenke. Danach verschwindet alles von selbst. null statt { … } = kein Weihnachts-Look.
+  christmas: { start: "2026-12-01T00:00:00+01:00", until: "2026-12-26T23:59:59+01:00" },
+
+  // Ticketarten
+  //  perks      was zusätzlich zum Konzert drin ist. Steht im Ticketshop, in der Kasse, auf dem Ticket, in der Ticket-Mail
+  //             und im Newsletter. Der VIP-Bereich und die Frage dazu stehen in public/index.html.
+  //  sponsored  true = darunter steht "spendiert von Summer Records", auf der Website mit dem kleinen Logo
   categories: [
-    { id: "stehplatz", name: "Stehplatz", price: 2990, note: "" },
-    { id: "vip", name: "VIP", price: 4500, note: "Details zum VIP-Ticket folgen." },
+    { id: "stehplatz", name: "Stehplatz", price: 2990, perks: [] },
+    {
+      id: "vip", name: "VIP", price: 4500, sponsored: true,
+      perks: ["Meet & Greet mit ZAEVEN", "kostenloses Essen", "kostenlose Anfahrt oder Abholung mit Chauffeur"],
+    },
   ],
 
   shows: [

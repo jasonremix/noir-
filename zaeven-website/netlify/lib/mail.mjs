@@ -2,6 +2,7 @@
 // the buyer still sees the tickets on the thank-you page, and Stripe sends its own receipt.
 import QRCode from "qrcode";
 import { TOUR, showById, categoryById, formatDate, formatPrice, discounted } from "../../public/assets/js/tour-data.js";
+import { perksText } from "../../public/assets/js/perks.js";
 import { env, http, log } from "./deps.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -76,6 +77,10 @@ function giftText(order) {
   };
 }
 
+// "spendiert von" with the small Summer Records logo. Mail programs that block pictures show the name instead.
+export const sponsorHtml = (base) =>
+  `spendiert von ${base ? `<img src="${esc(base)}/assets/img/summer-records-mail.png" alt="${esc(TOUR.label)}" width="75" height="32" style="vertical-align:middle;border:0">` : esc(TOUR.label)}`;
+
 export async function sendTicketMail({ order, origin }) {
   const key = env("RESEND_API_KEY");
   const from = ticketSender();
@@ -100,7 +105,8 @@ export async function sendTicketMail({ order, origin }) {
       const priceNote = order.giveaway
         ? giftText(order).note
         : !order.voucher ? formatPrice(order.sale ? discounted(cat.price, order.sale) : cat.price) : k >= item.qty - free ? `Freiticket (Gutschein ${order.voucher})` : `Gutschein ${order.voucher}`;
-      rows.push({ code, show, cat, d, priceNote });
+      // what a VIP ticket includes; a won Golden Ticket has its own text for that
+      rows.push({ code, show, cat, d, priceNote, perks: order.giveaway ? "" : perksText(cat) });
     }
   }
 
@@ -122,6 +128,7 @@ ${rows.map((r) => `<table role="presentation" width="100%" cellpadding="0" cells
 <div style="font-size:22px;font-weight:bold;text-transform:uppercase">${esc(r.show.city)}</div>
 <div style="font-size:14px;margin-top:4px;text-transform:uppercase;letter-spacing:1px">${r.d.weekday} ${r.d.short}${r.show.venue ? " · " + esc(r.show.venue) : ""}${r.show.doors ? " · Einlass " + esc(r.show.doors) : ""}</div>
 <div style="font-size:14px;margin-top:4px">${esc(r.cat.name)} · ${esc(r.priceNote)}</div>
+${r.perks ? `<div style="font-size:14px;line-height:1.5;margin-top:8px">Mit dabei: ${esc(r.perks)}${r.cat.sponsored ? `, ${sponsorHtml(base)}` : ""}</div>` : ""}
 <div style="font-size:18px;font-weight:bold;letter-spacing:3px;margin-top:10px;font-family:'Courier New',monospace">${r.code}</div>
 ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="display:inline-block;margin-top:12px;background:#7a2f8e;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;text-transform:uppercase;letter-spacing:1px;font-size:14px">Ticket mit QR-Code öffnen</a>` : ""}
 </td></tr></table>`).join("")}
@@ -133,7 +140,7 @@ ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="d
   const text = [
     ...(gift ? [gift.paras.join("\n\n")] : [`Hi${order.name ? " " + order.name : ""},`, "danke für deine Bestellung! Deine Tickets für die ZAEVEN Tour 2027:"]),
     "",
-    ...rows.map((r) => `${r.show.city} · ${r.d.weekday} ${r.d.short} · ${r.cat.name} · ${r.code}${base ? `\n${base}/ticket.html?c=${r.code}` : ""}`),
+    ...rows.map((r) => `${r.show.city} · ${r.d.weekday} ${r.d.short} · ${r.cat.name} · ${r.code}${r.perks ? `\nMit dabei: ${r.perks}${r.cat.sponsored ? `, spendiert von ${TOUR.label}` : ""}` : ""}${base ? `\n${base}/ticket.html?c=${r.code}` : ""}`),
     "",
     "Zeig den QR-Code am Einlass. Jeder Code gilt einmal.",
   ].join("\n");

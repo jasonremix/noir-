@@ -1,6 +1,9 @@
 // danke.html and ticket.html: show the issued tickets with their QR codes.
 import qrcode from "../vendor/qrcode.mjs";
 import { call } from "./api.js";
+import { TOUR } from "./tour-data.js";
+import { perksText, sponsorHtml } from "./perks.js";
+import { initMotion, confetti } from "./motion.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -24,6 +27,7 @@ function ticketCard(t) {
     ? `Eingecheckt ${new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" }).format(new Date(t.checkedInAt))}`
     : "";
   const status = STATUS[t.status] || checked;
+  const cat = TOUR.categories.find((c) => c.name === t.category);
   return `<article class="eticket${t.status === "void" ? " eticket--void" : ""}">
     <div>
       <svg class="eticket__logo" viewBox="0 0 12.4504 1" aria-hidden="true"><use href="#logo-path"/></svg>
@@ -31,6 +35,7 @@ function ticketCard(t) {
       <p class="eticket__line">${esc(t.weekday)} ${esc(t.date)} · ZAEVEN Tour 2027</p>
       ${meta ? `<p class="eticket__line">${esc(meta)}</p>` : ""}
       <p class="eticket__line">${esc(t.category)}${t.name ? ` · ${esc(t.name)}` : ""}</p>
+      ${perksText(cat) ? `<p class="eticket__perks">Mit dabei: ${esc(perksText(cat))}${cat.sponsored ? `, ${sponsorHtml(cat)}` : ""}</p>` : ""}
       <p class="eticket__code">${esc(t.code)}</p>
       ${status ? `<p class="eticket__status">${esc(status)}</p>` : ""}
       <p class="no-print"><a href="/ticket.html?c=${encodeURIComponent(t.code)}">Einzeln öffnen</a></p>
@@ -58,7 +63,10 @@ async function danke() {
       if (data.tickets?.length) {
         const n = data.tickets.length;
         if (data.status === "refunded") say("Diese Bestellung wurde erstattet. Die Tickets sind nicht mehr gültig.", "Bestellung erstattet", false);
-        else say(`Deine Zahlung ist da. Hier ${n === 1 ? "ist dein Ticket" : `sind deine ${n} Tickets`}${data.email ? `, und per E-Mail an ${data.email} ${n === 1 ? "ist es" : "sind sie"} auch unterwegs` : ""}.`);
+        else {
+          say(`Deine Zahlung ist da. Hier ${n === 1 ? "ist dein Ticket" : `sind deine ${n} Tickets`}${data.email ? `, und per E-Mail an ${data.email} ${n === 1 ? "ist es" : "sind sie"} auch unterwegs` : ""}.`);
+          confetti({ y: innerHeight * 0.45, n: 150 });
+        }
         $("[data-ticket-list]").innerHTML = data.tickets.map(ticketCard).join("");
         $("[data-order-actions]").hidden = false;
         return;
@@ -90,5 +98,6 @@ async function ticket() {
   }
 }
 
+initMotion();
 if ($("[data-order]")) danke();
 else if ($("[data-ticket-status]")) ticket();

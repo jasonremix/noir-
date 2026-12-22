@@ -11,6 +11,7 @@
 //   voucher/<CODE>          uses of a voucher with a limit ("max"), same shape as inv/
 import crypto from "node:crypto";
 import { TOUR, showById, categoryById, formatDate, saleAt } from "../../public/assets/js/tour-data.js";
+import { perksText } from "../../public/assets/js/perks.js";
 import { priceCart, MIN_TOTAL } from "../../public/assets/js/pricing.js";
 import { ShopError, env, store, stripe, now, log } from "./deps.mjs";
 import { sendTicketMail } from "./mail.mjs";
@@ -252,7 +253,7 @@ export async function createCheckout({ items, origin, voucher }) {
           unit_amount: i.unit,
           product_data: {
             name: `ZAEVEN Tour 2027 · ${show.city} · ${cat.name}${campaign}${off}`,
-            description: `${d.weekday} ${d.short}${show.venue ? " · " + show.venue : ""} · E-Ticket mit QR-Code`,
+            description: `${d.weekday} ${d.short}${show.venue ? " · " + show.venue : ""} · E-Ticket mit QR-Code${perksText(cat) ? ` · Mit dabei: ${perksText(cat)}` : ""}`,
           },
         },
       };

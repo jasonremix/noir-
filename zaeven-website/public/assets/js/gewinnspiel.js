@@ -2,6 +2,7 @@
 // The confirmation needs a click on a button, so link scanners in mail programs cannot do it by accident.
 import { TOUR, formatDate, giveawayPhase } from "./tour-data.js";
 import { call } from "./api.js";
+import { initMotion, isChristmas, christmas, gift, confetti } from "./motion.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -75,6 +76,10 @@ function initForm() {
   });
 }
 
+initMotion();
+if (phase !== "drawn") gift($("[data-gift]"));
+if (isChristmas(Date.now())) christmas($("[data-gw-sky]"), document.body);
+
 $$("[data-state] h2").forEach((h) => h.setAttribute("tabindex", "-1"));
 if (token) {
   show("confirm");
@@ -86,6 +91,7 @@ if (token) {
       const r = await call("/api/gewinnspiel", { action: "confirm", token });
       $("[data-gw-confirmed-text]").textContent = `Deine Teilnahme ist bestätigt${r.city ? `, Wunschstadt ${r.city}` : ""}. Am ${when(g.draw)} losen wir aus. Wenn du gewinnst, kommt dein Ticket per E-Mail.`;
       show("confirmed", true);
+      confetti();
     } catch (err) {
       if (err.status && err.status < 500) {
         $("[data-gw-error]").textContent = err.message;

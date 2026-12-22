@@ -3,9 +3,9 @@
 // in portions, until all winners have their e-mail. If the draw is moved to another month, change the
 // month in the schedule below (the 4th field, 12 = December).
 import { runGiveaway } from "../lib/giveaway.mjs";
-import { env, log } from "../lib/deps.mjs";
+import { onSchedule, env, log } from "../lib/deps.mjs";
 
-export default async (req, context) => {
+export default onSchedule(async (req, context) => {
   const origin = env("SITE_URL") || context?.site?.url || env("URL");
   try {
     const result = await runGiveaway({ origin });
@@ -14,6 +14,6 @@ export default async (req, context) => {
     log("Gewinnspiel-Auslosung fehlgeschlagen", err?.stack || err);
     return new Response("error", { status: 500 });
   }
-};
+});
 
 export const config = { schedule: "*/5 * * 12 *" };

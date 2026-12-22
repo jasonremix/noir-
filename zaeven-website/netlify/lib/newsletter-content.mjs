@@ -17,8 +17,10 @@
 // Bausteine für den Inhalt (blocks):
 //   { h: "Überschrift" }   { p: "Absatz" }   { list: ["Punkt", "Punkt"] }
 //   { cards: [{ title: "…", lines: ["…"] }] }   { button: { label: "…", href: "/#tickets" } }
+//   Eine Karte mit sponsored: true bekommt darunter "spendiert von Summer Records" mit dem kleinen Logo.
 // Links, die mit "/" anfangen, werden automatisch zur vollen Adresse der Website.
 import { TOUR, formatDate, formatPrice, priceAt, saleAt, saleHeadline } from "../../public/assets/js/tour-data.js";
+import { perkList } from "../../public/assets/js/perks.js";
 
 // Freitag (0 = Sonntag … 5 = Freitag), 17 Uhr deutscher Zeit. Die Tour-Konzerte sind auch freitags.
 export const SCHEDULE = { weekday: 5, hour: 17, label: "jeden Freitag" };
@@ -119,7 +121,7 @@ export const ISSUES = [
       preheader: saleAt(c.now) ? saleHeadline() : TOUR.categories.map((x) => `${x.name} ${formatPrice(x.price)}`).join(" · "),
       blocks: [
         { h: "Zwei Ticketarten für jede Stadt" },
-        { cards: TOUR.categories.map((cat) => ({ title: `${cat.name} · ${priceText(cat, c.now)}`, lines: cat.note ? [cat.note] : [] })) },
+        { cards: TOUR.categories.map((cat) => ({ title: `${cat.name} · ${priceText(cat, c.now)}`, lines: perkList(cat), sponsored: cat.sponsored })) },
         ...saleNote(c),
         { p: `Die Preise gelten für alle ${total} Konzerte.` },
         { button: { label: "Zum Ticketshop", href: "/#tickets" } },

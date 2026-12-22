@@ -1,12 +1,12 @@
 // /api/gewinnspiel-admin   POST JSON { pin, action: "login" | "status" | "run" }
 // For /gewinnspiel-admin.html. Protected by GIVEAWAY_PIN (Netlify environment variable).
 import { checkGiveawayPin, giveawayStatus, runGiveaway } from "../lib/giveaway.mjs";
-import { env } from "../lib/deps.mjs";
+import { onSite, env } from "../lib/deps.mjs";
 import { json, fail, originOf } from "../lib/http.mjs";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export default async (req) => {
+export default onSite(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405);
   try {
     const body = await req.json().catch(() => ({}));
@@ -24,6 +24,6 @@ export default async (req) => {
   } catch (err) {
     return fail(err);
   }
-};
+});
 
 export const config = { path: "/api/gewinnspiel-admin" };
