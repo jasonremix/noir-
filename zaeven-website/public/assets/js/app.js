@@ -288,7 +288,7 @@ function season() {
 function initScenes() {
   initMotion();
   glue($(".collage"));
-  reveal(".section-title, .vip__perks li");
+  reveal(".section-title, .vip__perks li, .partners__list li");
   depth($(".collage"));
   swing($("[data-pass]"));
   drive($("[data-limo]"));

@@ -688,6 +688,27 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 .faq details[open] summary::after { content: "–"; }
 .faq details p { margin: 0; padding: 0 var(--s5) var(--s5); max-width: 68ch; }
 
+/* ------------------------------------------------------------------ partners
+   The logos belong to other companies: always straight, in their own colours, without effects, on white paper and with
+   room around them (for NordVPN a quarter of the logo's width, like the empty edge in its own file). Only the paper and
+   the tape are crooked. */
+.partners .section-lead { margin-bottom: var(--s6); }
+@media (min-width: 1000px) { .partners { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: var(--s7); align-items: start; } }
+.partners__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--s5) clamp(12px, 3vw, 28px); }
+.partner { position: relative; isolation: isolate; display: grid; grid-template-rows: 100%; place-items: center; height: clamp(168px, 29vw, 228px); padding-top: var(--s2); filter: var(--shadow-cutout); transition: translate .15s; }
+.partner:hover { translate: 0 -3px; }
+.partner img { width: auto; height: auto; max-width: 62%; max-height: 56%; }
+.partner .partner__wide { max-width: 80%; max-height: 35%; }
+.partner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; rotate: -1.4deg;
+  background: linear-gradient(rgba(255, 255, 255, .7), rgba(255, 255, 255, .7)), url("../img/scrap-white.webp") center / 100% 100%;
+  -webkit-mask: url("../img/scrap-white.webp") center / 100% 100%; mask: url("../img/scrap-white.webp") center / 100% 100%;
+}
+.partner::after { content: ""; position: absolute; top: -13px; left: calc(50% - 46px); width: 92px; height: 26px; rotate: -4deg; background: url("../img/tape-1.webp") center / 100% 100%; }
+.partners__list li:nth-child(even) .partner::before { rotate: 1.2deg; scale: -1 1; }
+.partners__list li:nth-child(even) .partner::after { rotate: 3deg; background-image: url("../img/tape-2.webp"); }
+.partners__note { margin: var(--s5) 0 0; font-size: var(--t-xs); color: var(--ink-soft); }
+
 /* ------------------------------------------------------------------ footer (Inhalt: tools/seiten.mjs) */
 .site-footer { position: relative; }
 .site-footer--crowd { margin-top: var(--s8); }
@@ -896,6 +917,13 @@ html:not(.is-xmas) :is(.xmas-only, .snow, .lights), .is-xmas .doodle--crown { di
 .has-reveal.is-moving .vip__perks li:not(.is-in) { opacity: 0; }
 .is-moving .vip__perks li.is-in { animation: line-in .7s cubic-bezier(.2, .8, .3, 1); }
 .is-moving .vip__perks li.is-in svg { stroke-dasharray: 150; animation: draw 1.3s .1s ease-out backwards; }
+.has-reveal.is-moving .partners__list li:not(.is-in) { opacity: 0; }
+.is-moving .partners__list li.is-in { animation: put-down .5s cubic-bezier(.3, .8, .4, 1) backwards; }
+.is-moving .partners__list li.is-in .partner::after { animation: stick .28s .42s ease-in backwards; }
+.is-moving .partners__list li.is-in:nth-child(even) { animation-delay: .22s; }
+.is-moving .partners__list li.is-in:nth-child(even) .partner::after { animation-delay: .64s; }
+@keyframes put-down { from { opacity: 0; translate: 0 -44px; } }
+@keyframes stick { from { opacity: 0; scale: 1.8; } }
 @keyframes line-in { from { opacity: 0; translate: -28px 0; background-size: 0 10px; } }
 @keyframes draw { from { stroke-dashoffset: 150; } }
 

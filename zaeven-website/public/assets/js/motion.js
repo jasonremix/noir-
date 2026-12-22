@@ -91,13 +91,20 @@ function canvasIn(host, className, sharp, onSize = () => {}) {
   return c;
 }
 
-// Things that appear when they are scrolled into view (.is-in, see site.css). Each one happens once.
+// Runs fn as soon as the picture is there, or cannot be loaded.
+function arrived(img, fn) {
+  if (!img || img.complete) return fn();
+  for (const type of ["load", "error"]) img.addEventListener(type, fn, { once: true });
+}
+
+// Things that appear when they are scrolled into view (.is-in, see site.css). Each one happens once. The card of a
+// partner comes in together with its logo.
 export function reveal(selector) {
   if (!("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
-    e.target.classList.add("is-in");
     io.unobserve(e.target);
+    arrived(e.target.querySelector(".partner img"), () => e.target.classList.add("is-in"));
   }), { threshold: 0.35 });
   document.querySelectorAll(selector).forEach((el) => io.observe(el));
   root.classList.add("has-reveal"); // only now anything may be hidden until its turn
@@ -108,10 +115,8 @@ export function reveal(selector) {
 export function glue(poster) {
   poster.querySelectorAll("img.piece").forEach((img) => {
     if (img.complete) return;
-    const come = () => img.classList.remove("is-late");
     img.classList.add("is-late");
-    img.addEventListener("load", come, { once: true });
-    img.addEventListener("error", come, { once: true });
+    arrived(img, () => img.classList.remove("is-late"));
   });
 }
 
