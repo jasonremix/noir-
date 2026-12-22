@@ -1,6 +1,6 @@
 // The home page: prices, Silvester special, tour dates, ticket shop, cart, newsletter sign-up.
 // Menu, footer and merch are in site.js. All prices come from pricing.js, which the checkout uses too.
-import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialPeriodText, berlinParts, hourText } from "./tour-data.js";
+import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialTerms, berlinParts, hourText } from "./tour-data.js";
 import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./pricing.js";
 import { call } from "./api.js";
 import { local } from "./storage.js";
@@ -172,11 +172,7 @@ function renderSpecial() {
       when.append(" Nicht warten? ", link, ".");
     }
   }
-  const types = TOUR.categories.map((c) => c.name).join(" und ");
-  const normal = TOUR.categories.map((c) => `${c.name} ${formatPrice(c.price)}`).join(", ");
-  const terms = `Gilt vom ${specialPeriodText()} für ${types} in allen Städten, solange es Tickets gibt. `
-    + `Die ${special.percent} % gehen vom Normalpreis ab (${normal})${saleAt(Date.parse(special.start)) ? " und gelten statt der Halbpreis-Aktion, nicht zusätzlich" : ""}. `
-    + `Pro Bestellung ein Code und höchstens ${TOUR.maxPerOrder} Tickets. Nicht für Music Production.`;
+  const terms = specialTerms();
   setText("[data-special-terms]", terms);
   setText("[data-special-faq-text]", `Mit dem Code ${special.code} bekommst du ${special.percent} % Rabatt auf den Normalpreis: ${TOUR.categories.map((c) => `${c.name} ${formatPrice(specialPrice(c))}`).join(", ")}. Gib ihn im Warenkorb unter „Gutscheincode“ ein. Ob groß oder klein, mit oder ohne Leerzeichen, ist egal. ${terms}`);
   if (previewShift && !$("[data-special-status]").textContent) setText("[data-special-status]", `Vorschau: So sieht die Seite ab ${from.dm} aus. Einlösen klappt erst dann.`);

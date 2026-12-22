@@ -142,7 +142,72 @@ test("weekly: nothing before Friday 17:00, then one new issue per week, never th
     subjects.push(issueOf(sent.at(-1)));
   }
   assert.equal(new Set(subjects).size, subjects.length, "every week a different issue");
-  assert.deepEqual(subjects.slice(0, 5), ["Die erste Tournee", "So kommst du an deine Tickets", "Stehplatz oder VIP?", "Tour-Stopp 01/12: Berlin", "Tour-Stopp 02/12: München"]);
+  // Friday 25.12.2026 belongs to the Silvester special
+  assert.deepEqual(subjects.slice(0, 5), ["Die erste Tournee", "So kommst du an deine Tickets", "70 % auf alle Tickets: das Silvester-Special", "Stehplatz oder VIP?", "Tour-Stopp 01/12: Berlin"]);
+});
+
+const CHRISTMAS_FRIDAY = Date.parse("2026-12-25T17:05:00+01:00");
+
+test("special: on Friday 25.12.2026 it goes to everybody first, even before the stop in their own city", async () => {
+  await activeSubscriber("fan@example.com");
+  await activeSubscriber("koeln-fan@example.com", { city: "koeln" });
+  clock = CHRISTMAS_FRIDAY;
+  const r = await nl.weeklyRun({ origin: ORIGIN });
+  assert.equal(r.sent, 2);
+  for (const m of sent) {
+    assert.equal(m.subject, "70 % auf alle Tickets: das Silvester-Special");
+    assert.match(m.html, /Frohe Weihnachten!/);
+    assert.match(m.html, /NEW YEAR 2027/);
+    assert.match(m.html, /31\.12\.2026, 0 Uhr bis 01\.01\.2027, 23:59 Uhr/);
+    assert.match(m.html, /Stehplatz: 8,97\s€ statt 29,90\s€/);
+    assert.match(m.html, /VIP: 13,50\s€ statt 45,00\s€/);
+    assert.match(m.html, /statt der Halbpreis-Aktion, nicht zusätzlich/);
+    assert.match(m.html, /href="https:\/\/zaeven\.example\/#silvester"/);
+    assert.match(m.text, /Zum Silvester-Special: https:\/\/zaeven\.example\/#silvester/);
+  }
+
+  // a week later, Friday 01.01.2027: the next issue in line, with a reminder that it ends today
+  sent = [];
+  clock += WEEK;
+  await nl.weeklyRun({ origin: ORIGIN });
+  assert.deepEqual(sent.map((m) => m.subject).sort(), ["Die erste Tournee", "Tour-Stopp 08/12: Köln"]);
+  for (const m of sent) assert.match(m.html, /Nur noch heute bis 23:59 Uhr mit dem Code NEW YEAR 2027/);
+
+  // and after that nobody hears of it again
+  sent = [];
+  clock += WEEK;
+  await nl.weeklyRun({ origin: ORIGIN });
+  assert.equal(sent.length, 2);
+  for (const m of sent) assert.doesNotMatch(m.html, /NEW YEAR|Silvester/);
+});
+
+test("special: who signs up shortly before Christmas reads it in the welcome mail, and on 01.01. that it ends today", async () => {
+  clock = Date.parse("2026-12-23T20:00:00+01:00");
+  const { welcome } = await activeSubscriber("spaet@example.com");
+  assert.match(welcome.html, /Silvester-Special: 70 %/);
+  assert.match(welcome.html, /Mit dem Code NEW YEAR 2027 vom 31\.12\.2026, 0 Uhr bis 01\.01\.2027, 23:59 Uhr/);
+  clock = CHRISTMAS_FRIDAY;
+  assert.equal((await nl.weeklyRun({ origin: ORIGIN })).waiting, 1, "a mail two days ago: none on Friday");
+  clock += WEEK;
+  await nl.weeklyRun({ origin: ORIGIN });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].subject, "Nur noch heute: 70 % auf alle Tickets");
+  assert.doesNotMatch(sent[0].html, /Frohe Weihnachten|nicht so lange warten/);
+});
+
+test("special: not before its time, and without a special nothing of it is left", async () => {
+  const { welcome } = await activeSubscriber("frueh@example.com"); // 07.12.: more than three weeks before
+  assert.doesNotMatch(welcome.html, /NEW YEAR|Silvester/);
+  const special = TOUR.special;
+  TOUR.special = null;
+  try {
+    clock = CHRISTMAS_FRIDAY;
+    await nl.weeklyRun({ origin: ORIGIN });
+    assert.equal(sent[0].subject, "Die erste Tournee");
+    assert.doesNotMatch(sent[0].html, /NEW YEAR|Silvester/);
+  } finally {
+    TOUR.special = special;
+  }
 });
 
 test("weekly: the subscriber's own city comes first; unconfirmed sign-ups get nothing and expire", async () => {

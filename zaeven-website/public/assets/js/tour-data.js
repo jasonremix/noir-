@@ -179,6 +179,14 @@ export function specialPeriodText(s = TOUR.special) {
   return [s.start, s.until].map(berlinParts).map((p) => `${p.day}.${p.month}.${p.year}, ${hourText(p)}`).join(" bis ");
 }
 
+// The small print of the special, the same everywhere it is announced.
+export function specialTerms(s = TOUR.special) {
+  const normal = TOUR.categories.map((c) => `${c.name} ${formatPrice(c.price)}`).join(", ");
+  return `Gilt vom ${specialPeriodText(s)} für ${TOUR.categories.map((c) => c.name).join(" und ")} in allen Städten, solange es Tickets gibt. `
+    + `Die ${s.percent} % gehen vom Normalpreis ab (${normal})${saleAt(Date.parse(s.start)) ? " und gelten statt der Halbpreis-Aktion, nicht zusätzlich" : ""}. `
+    + `Pro Bestellung ein Code und höchstens ${TOUR.maxPerOrder} Tickets. Nicht für Music Production.`;
+}
+
 // The merch shop link while the shop is open, else null. Only https links count.
 export function merchUrl(merch = TOUR.merch) {
   if (!merch || merch.open !== true) return null;

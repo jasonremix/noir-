@@ -283,6 +283,8 @@ Die Ausgaben in dieser Reihenfolge, jede Person bekommt jede nur einmal:
 
 Wer bei der Anmeldung eine Stadt gewählt hat, bekommt deren Tour-Stopp als erste Freitagsausgabe.
 
+**Silvester-Special:** Am Freitag, 25.12.2026, ab 17 Uhr bekommen alle zuerst die Ausgabe „70 % auf alle Tickets: das Silvester-Special“, vor allen anderen. In den 10 Tagen vor dem Start und bis zum Ende am 01.01.2027 steht das Special auch kurz in jeder anderen Mail, zum Beispiel in der Willkommens-Mail. Wer am 25.12. noch keine Freitagsmail bekommt, weil die Anmeldung gerade erst war, bekommt die Ausgabe am 01.01.2027 mit „Nur noch heute“. Eine Ausgabe mit `first: true` geht immer vor.
+
 Die Ausgaben bauen sich aus `tour-data.js` zusammen. Sobald dort Locations, Einlasszeiten oder Kontingente stehen, stehen sie auch in den Mails, mit dem aktuellen Ticket-Status („Vorverkauf ab …“, „Nur noch wenige Tickets“, „Ausverkauft“). Texte ändern oder neue Ausgaben ergänzen: `netlify/lib/newsletter-content.mjs`.
 
 Gut zu wissen:
