@@ -1,17 +1,19 @@
 // Everything that moves: snow, fairy lights, fireworks, confetti, the poster, the VIP pass and the car.
 // All of it is decoration: every page reads and works the same without it.
-//   - Nothing moves if the device asks for less motion, or after "Animationen anhalten" (also on the next visit).
+//   - Nothing moves if the device asks for less motion, or after "Animationen anhalten". The choice made with that
+//     button counts more than the device, also on the next visit.
 //   - A scene only runs while it is on the screen, and never in a background tab.
+//   - What runs without end starts once the page has loaded, and does less where the device cannot keep up.
 import { TOUR } from "./tour-data.js";
 
 const KEY = "zaeven-animationen";
 const root = document.documentElement;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const watchers = new Set();
-let paused = false;
-try { paused = localStorage.getItem(KEY) === "aus"; } catch { /* storage is blocked: then only for this page */ }
+let choice = null; // "an" or "aus" once the button was used
+try { choice = localStorage.getItem(KEY); } catch { /* storage is blocked: then only for this page */ }
 
-export const moving = () => !calm.matches && !paused;
+export const moving = () => (choice === "an" || choice === "aus" ? choice === "an" : !calm.matches);
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -23,16 +25,14 @@ function update() {
   watchers.forEach((fn) => fn(moving()));
 }
 
-// The button "Animationen anhalten". It stays hidden where the device already asks for less motion.
+// The button "Animationen anhalten". Where the device asks for less motion, it says "Animationen abspielen" from the start.
 export function initMotion() {
   document.querySelectorAll("[data-motion-switch]").forEach((btn) => {
-    watchers.add((on) => {
-      btn.hidden = calm.matches;
-      btn.textContent = on ? "Animationen anhalten" : "Animationen abspielen";
-    });
+    btn.hidden = false; // without this script it would do nothing
+    watchers.add((on) => (btn.textContent = on ? "Animationen anhalten" : "Animationen abspielen"));
     btn.addEventListener("click", () => {
-      paused = !paused;
-      try { localStorage.setItem(KEY, paused ? "aus" : "an"); } catch { /* see above */ }
+      choice = moving() ? "aus" : "an";
+      try { localStorage.setItem(KEY, choice); } catch { /* see above */ }
       update();
     });
   });
@@ -46,17 +46,29 @@ function seen(el, fn, options) {
   new IntersectionObserver((entries) => fn(entries[entries.length - 1].isIntersecting), options).observe(el);
 }
 
+// Runs fn when the page has loaded and the browser has a quiet moment: on a slow phone the page itself comes first.
+export function later(fn) {
+  const soon = () => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+  if (document.readyState === "complete") soon(); else addEventListener("load", soon, { once: true });
+}
+
 // frame(dt) runs for every picture while el is on the screen. It returns false when there is nothing left to do;
-// the function that loop() returns wakes it up again.
-function loop(el, frame, stop = () => {}) {
+// the function that loop() returns wakes it up again. Where the pictures keep coming late, less(1), less(2), … asks for
+// less to draw. 30 a second are not late: an iPhone in low power mode never makes more.
+function loop(el, frame, stop = () => {}, less = () => {}) {
   let id = 0;
   let last = 0;
   let visible = false;
+  let late = 0;
+  let step = 0;
   const may = () => visible && moving() && !document.hidden;
   const run = (t) => {
     id = 0;
-    const dt = Math.min(0.05, Math.max(0.001, (t - last) / 1000));
+    const gap = (t - last) / 1000;
+    const dt = Math.min(0.05, Math.max(0.001, gap));
     last = t;
+    late = late * 0.97 + (gap > 0.037 ? 0.03 : 0);
+    if (late > 0.6) { late = 0; less(++step); }
     if (may() && frame(dt) !== false && !id) id = requestAnimationFrame(run);
   };
   const wake = () => {
@@ -92,16 +104,33 @@ function canvasIn(host, className, sharp, onSize = () => {}) {
   return c;
 }
 
-// Things that appear when they are scrolled into view (.is-in, see site.css). Each one happens once.
+// Runs fn as soon as the picture is there, or cannot be loaded.
+function arrived(img, fn) {
+  if (!img || img.complete) return fn();
+  for (const type of ["load", "error"]) img.addEventListener(type, fn, { once: true });
+}
+
+// Things that appear when they are scrolled into view (.is-in, see site.css). Each one happens once. The card of a
+// partner comes in together with its logo.
 export function reveal(selector) {
   if (!("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
-    e.target.classList.add("is-in");
     io.unobserve(e.target);
+    arrived(e.target.querySelector(".partner img"), () => e.target.classList.add("is-in"));
   }), { threshold: 0.35 });
   document.querySelectorAll(selector).forEach((el) => io.observe(el));
   root.classList.add("has-reveal"); // only now anything may be hidden until its turn
+}
+
+// The poster is glued together as soon as the page shows (site.css). On a mobile connection its pictures arrive later
+// than that: then every piece waits for its picture and comes in with it.
+export function glue(poster) {
+  poster.querySelectorAll("img.piece").forEach((img) => {
+    if (img.complete) return;
+    img.classList.add("is-late");
+    arrived(img, () => img.classList.remove("is-late"));
+  });
 }
 
 // ------------------------------------------------------------------ Christmas
@@ -113,7 +142,7 @@ export const isChristmas = (t) => new URLSearchParams(location.search).get("vors
 export function christmas(host, within = host) {
   root.classList.add("is-xmas");
   lights(host);
-  snow(host, within);
+  later(() => snow(host, within));
 }
 
 // ------------------------------------------------------------------ snow
@@ -170,8 +199,8 @@ function snow(host, within) {
   let covers = [];
   let wind = 0;
   let mouse = null;
-  let share = 1; // fewer flakes on slow phones
-  let slow = 0;
+  let share = 1; // fewer flakes on slow phones, and in the end only the snow that already lies there
+  let fade = 1;
   let settled = false; // the snow cover waits until the poster is glued together and the prices are there
   let c = null;
   const logo = host.querySelector(".poster__logo");
@@ -213,7 +242,7 @@ function snow(host, within) {
     }
   }
 
-  c = canvasIn(host, "snow", 1.5, () => c && layout());
+  c = canvasIn(host, "snow", 1.5, () => { if (c) { layout(); wake(); } });
 
   function settle(k, x, amount) {
     const at = ((x - k.x0) / (k.x1 - k.x0)) * k.count;
@@ -263,8 +292,6 @@ function snow(host, within) {
   function frame(dt) {
     if (!root.classList.contains("is-xmas")) return false; // Christmas is over
     const { ctx } = c;
-    slow = slow * 0.97 + (dt > 0.03 ? 0.03 : 0);
-    if (slow > 0.6 && share > 0.4) { share *= 0.6; slow = 0; layout(); }
     c.clear();
     wind += (Math.sin(performance.now() / 5200) * 22 - wind) * dt;
 
@@ -297,7 +324,7 @@ function snow(host, within) {
 
     covers.forEach(drawCover);
     for (const f of flakes) {
-      ctx.globalAlpha = 0.72 + f.z * 0.28;
+      ctx.globalAlpha = (0.72 + f.z * 0.28) * fade;
       ctx.translate(f.x, f.y);
       ctx.rotate(f.turn);
       ctx.drawImage(f.pic, -f.size / 2, -f.size / 2, f.size, f.size);
@@ -323,9 +350,17 @@ function snow(host, within) {
       ctx.fill(logoShape);
       ctx.restore();
     }
+    if (share) return true;
+    fade = Math.max(0, fade - dt);
+    if (!fade) flakes = [];
+    return fade > 0 || dust.length > 0;
   }
 
-  const wake = loop(host, frame, c.clear);
+  const wake = loop(host, frame, c.clear, (step) => {
+    if (step > 3) return;
+    share = step < 3 ? 0.6 ** step : 0;
+    if (share) layout();
+  });
   within.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     const b = host.getBoundingClientRect();
@@ -335,6 +370,7 @@ function snow(host, within) {
   within.addEventListener("pointerdown", (e) => {
     const hit = e.target.closest?.("[data-snow]");
     covers.filter((k) => hit && (hit.contains(k.el) || k.el.contains(e.target))).forEach(shake);
+    wake();
   });
   setTimeout(() => { settled = true; layout(); wake(); }, 1700);
   layout();
@@ -431,6 +467,7 @@ export function fireworks(host, { spots = () => [], tap, button, paper = false }
   const inks = paper ? PAPER_INKS : NIGHT_INKS;
   let shots = [];
   let next = 0.1;
+  let pause = 1; // longer between two rockets on slow phones, and in the end only those that someone starts
   let count = 0;
 
   function launch({ x, y, r, z, text, from, after = 0 }) {
@@ -499,16 +536,17 @@ export function fireworks(host, { spots = () => [], tap, button, paper = false }
 
   const wake = loop(host, (dt) => {
     next -= dt;
-    if (next <= 0) {
+    if (next <= 0 && pause < Infinity) {
       const places = spots();
       if (places.length) launch(pick(places));
-      next = rand(0.3, 0.8);
+      next = rand(0.3, 0.8) * pause;
     }
     c.clear();
     c.ctx.lineCap = "round";
     shots = shots.filter((s) => (s.t += dt) < s.rise + s.life);
     for (const s of shots) if (s.t > 0) drawShot(s);
-  }, () => { shots = []; c.clear(); });
+    return shots.length > 0 || pause < Infinity;
+  }, () => { shots = []; c.clear(); }, (step) => (pause = step < 3 ? 2 ** step : Infinity));
 
   tap?.addEventListener("pointerdown", (e) => {
     if (!moving() || e.target.closest("a, button, input")) return;

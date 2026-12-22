@@ -13,8 +13,8 @@
 // After the draw the sign-ups of everyone who did not win (and all unconfirmed ones) are deleted.
 import crypto from "node:crypto";
 import { TOUR, showById, giveawayPhase } from "../../public/assets/js/tour-data.js";
-import { ShopError, env, store, testStore, now, log } from "./deps.mjs";
-import { ticketSecret, issueGift } from "./shop.mjs";
+import { ShopError, store, testStore, now, log } from "./deps.mjs";
+import { ticketSecret, issueGift, pinFits } from "./shop.mjs";
 import { normalizeEmail } from "./newsletter.mjs";
 import { ticketMailReady, sendMail } from "./mail.mjs";
 import { layout } from "./newsletter-mail.mjs";
@@ -352,13 +352,7 @@ function counts(winners, st) {
 }
 
 // ------------------------------------------------------------------ admin page
-export function checkGiveawayPin(pin) {
-  const want = env("GIVEAWAY_PIN");
-  if (!want || want.length < 8) throw new ShopError("config", "Der Gewinnspiel-Bereich ist noch nicht eingerichtet (GIVEAWAY_PIN fehlt oder ist kürzer als 8 Zeichen).", 503);
-  const a = crypto.createHash("sha256").update(String(pin ?? "")).digest();
-  const b = crypto.createHash("sha256").update(want).digest();
-  return crypto.timingSafeEqual(a, b);
-}
+export const checkGiveawayPin = (pin) => pinFits("GIVEAWAY_PIN", 8, pin);
 
 export async function giveawayStatus() {
   const t = now();

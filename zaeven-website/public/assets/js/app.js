@@ -4,7 +4,7 @@ import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, p
 import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./pricing.js";
 import { call } from "./api.js";
 import { perkList, sponsorHtml } from "./perks.js";
-import { initMotion, reveal, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive } from "./motion.js";
+import { initMotion, later, reveal, glue, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive } from "./motion.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -267,7 +267,7 @@ const once = (name, start) => { if (!started.has(name)) { started.add(name); sta
 function season() {
   document.documentElement.classList.toggle("is-xmas", christmasNow());
   if (christmasNow()) once("christmas", () => christmas($(".hero")));
-  if (specialNow() === "active") once("fireworks", () => {
+  if (specialNow() === "active") once("fireworks", () => later(() => {
     const host = $("[data-hero-sky]");
     fireworks(host, {
       paper: true,
@@ -282,12 +282,13 @@ function season() {
         return [...corners($(".collage"), r, [[0, 0], [0.98, 0], [1.02, 0.6], [-0.02, 0.65]]), ...corners($(".offer"), r * 1.1, [[1, 0], [0.97, 1.06], [0.04, 1.04]])];
       },
     });
-  });
+  }));
 }
 
 function initScenes() {
   initMotion();
-  reveal(".section-title, .vip__perks li");
+  glue($(".collage"));
+  reveal(".section-title, .vip__perks li, .partners__list li");
   depth($(".collage"));
   swing($("[data-pass]"));
   drive($("[data-limo]"));

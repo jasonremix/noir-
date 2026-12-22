@@ -607,12 +607,16 @@ export async function ticketView(code) {
 }
 
 // ------------------------------------------------------------------ door / check-in
-export function checkPin(pin) {
-  const want = env("CHECKIN_PIN");
-  if (!want || want.length < 6) throw new ShopError("config", "Der Einlass ist noch nicht eingerichtet (CHECKIN_PIN fehlt oder ist kürzer als 6 Zeichen).", 503);
-  const a = crypto.createHash("sha256").update(String(pin ?? "")).digest();
-  const b = crypto.createHash("sha256").update(want).digest();
-  return crypto.timingSafeEqual(a, b);
+export const checkPin = (pin) => pinFits("CHECKIN_PIN", 6, pin);
+
+// Compares a typed PIN with the Netlify variable `name`. While that one is missing or too short nobody gets in, and the
+// message says which of the two it is. Spaces around a PIN do not count: phones like to add one.
+export function pinFits(name, min, pin) {
+  const want = env(name).trim();
+  if (!want) throw new ShopError("config", `${name} ist auf dieser Seite nicht angekommen. Prüfe in Netlify, ob der Name genau so geschrieben ist, und starte danach „Trigger deploy“.`, 503);
+  if (want.length < min) throw new ShopError("config", `${name} ist eingetragen, aber zu kurz: Die PIN braucht mindestens ${min} Zeichen. Ändere sie in Netlify und starte danach „Trigger deploy“.`, 503);
+  const hash = (s) => crypto.createHash("sha256").update(s).digest();
+  return crypto.timingSafeEqual(hash(String(pin ?? "").trim()), hash(want));
 }
 
 export async function checkIn({ code, showId }) {

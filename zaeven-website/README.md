@@ -106,7 +106,7 @@ Netlify → Site configuration → **Environment variables** → „Add a variab
 | `STRIPE_TERMS_CONSENT` | nein | `1` = Käufer müssen in der Stripe-Kasse die AGB bestätigen (dazu in Stripe unter Settings → Public details die AGB-URL eintragen) |
 | `STRIPE_INVOICES` | nein | `1` = Stripe erstellt zu jeder Bestellung eine Rechnung (kostet bei Stripe extra) |
 | `VOUCHERS` | nein | Gutscheincodes, siehe „Gutscheine“ unter „Im Betrieb“. Leer = keine Gutscheine. Der Code vom Silvester-Special gehört nicht hierhin, er steht in `tour-data.js`. |
-| `GIVEAWAY_PIN` | fürs Gewinnspiel | mindestens 8 Zeichen; damit öffnest du `/gewinnspiel-admin.html` (Gewinnerliste). Die Auslosung selbst läuft auch ohne. |
+| `GIVEAWAY_PIN` | fürs Gewinnspiel | mindestens 8 Zeichen; damit öffnest du `/gewinnspiel-admin.html` (Gewinnerliste). Fehlt sie oder ist sie zu kurz, sagt dir die Seite beim Anmelden, was von beidem es ist. Die Auslosung selbst läuft auch ohne. |
 
 Nach dem Ändern von Variablen: Deploys → „Trigger deploy“, damit sie wirken.
 
@@ -196,7 +196,7 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - `sponsored: true` zeigt „spendiert von“ mit dem kleinen Summer-Records-Logo. In E-Mails ist es ein PNG (`summer-records-mail.png`), weil viele Mailprogramme kein WebP anzeigen.
   - **Wie viele VIP-Tickets es gibt, steht pro Stadt unter `capacity.vip`.** Jedes davon verspricht Meet & Greet, Essen und Fahrt. Gib also nur so viele frei, wie ihr wirklich treffen, verköstigen und abholen könnt.
 - **Weihnachts-Look:** Unter `christmas` in `tour-data.js` steht der Zeitraum, im Moment 01.12. bis 26.12.2026. Dann schneit es auf der Startseite und beim Gewinnspiel, unter dem Menü hängt eine Lichterkette, und die Limousine bringt ein Geschenk mit. Danach verschwindet alles von selbst. `christmas: null` schaltet ihn ab. Außerhalb der Zeit ansehen: `https://<domain>/?vorschau=weihnachten`.
-- **Animationen:** Unter dem Poster und beim Gewinnspiel steht „Animationen anhalten“. Der Browser merkt sich die Wahl. Wer am Gerät „Bewegung reduzieren“ eingestellt hat, sieht von Anfang an ein ruhiges Bild.
+- **Animationen:** Unter dem Poster und beim Gewinnspiel steht „Animationen anhalten“. Der Browser merkt sich die Wahl. Wer am Gerät „Bewegung reduzieren“ eingestellt hat, sieht erst ein ruhiges Bild. Der Knopf heißt dort „Animationen abspielen“ und schaltet sie ein. Bewegt sich bei dir nichts, liegt es also meistens an dieser Einstellung.
   - Am 31.12. und am 01.01. um 0:00 Uhr wird die Startseite für alle, die sie gerade offen haben, kurz zur Nacht, und das Feuerwerk schreibt „70 %“ und „2027“ an den Himmel. Ein Tipp beendet die Show. Wer gerade etwas ausfüllt oder den Warenkorb offen hat, wird nicht gestört.
   - Die Show vorher ansehen: `https://<domain>/?vorschau=feuerwerk`.
 - **„Bald kommen neue Tickets dazu“:** Den Satz oben im Ticketshop steuert `ticketNews` in `tour-data.js`. Leer (`""`) blendet ihn aus.
@@ -206,6 +206,9 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Zum Shop-Start in Shopify das Passwort entfernen und hier `open: true` setzen. Dann erscheinen beide, und „Zum Merch-Shop“ führt zur `url`.
   - Ist die Adresse shop.zaeven.eu mit Shopify verbunden, trägst du sie als `url` ein (mit `https://`).
   - Bezahlt wird Merch im Shopify-Shop, getrennt von den Tickets. Impressum, Datenschutz, AGB und Widerrufsbelehrung für den Merch richtest du in Shopify ein (Einstellungen → Richtlinien).
+- **Partner:** Die Logos stehen direkt in `public/index.html` im Abschnitt `PARTNER`, ein `<li>` pro Partner, dazu der Satz mit den Namen. Die Bilder liegen als `partner-….webp` in `public/assets/img/`, ohne leeren Rand und rund 450 px breit.
+  - Zeig nur Logos, für die du die Erlaubnis des Unternehmens hast. NordVPN verlangt sie schriftlich und erlaubt kein Drehen, Umfärben und keine Effekte ([Regeln](https://nordsecurity.com/trademark-policy)). Deshalb liegen alle Logos gerade, und ein Test achtet darauf.
+  - Bekommst du Geld für Klicks oder Käufe (Partner-Link, Rabattcode), muss an der Stelle gut sichtbar „Werbung“ stehen.
 - **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records. Jedes Paket kann man direkt buchen (Stripe, wie die Tickets) oder erst unverbindlich anfragen. Beide Formulare liegen auf einer Karte, der Schalter darüber wechselt zwischen „Buchen“ (`#buchen`) und „Anfragen“ (`#anfrage`).
   - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`netlify/lib/production.mjs`, `PACKAGES`); Gutscheine und Preisaktion gelten nicht. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
   - Pakete, Preise und Leistungen stehen direkt in `public/music-production.html`. `tests/production.test.mjs` prüft sie gegen die Liste dort, also beides zusammen ändern.

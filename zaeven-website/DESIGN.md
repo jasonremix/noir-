@@ -67,7 +67,7 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 3. **Tourdaten** (hell)
 4. **VIP-Ticket** (hell): Pass, Leistungen, Knopf; die Limousine fährt auf der gerissenen Kante zum Ticketshop vor
 5. **Ticketshop** (dunkel)
-6. Story, Setlist, Merch (sobald offen), Newsletter, FAQ (hell)
+6. Story, Setlist, Merch (sobald offen), Newsletter, FAQ, Partner (hell)
 7. **Footer** (dunkel)
 
 Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
@@ -104,6 +104,7 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Preisaktion** `.sale-sticker`: pinker Papierschnipsel, leicht schief, Text in ink und Versalien („Alle Preise bis … halbiert“). Auf der Ticketkarte und oben im Ticketshop. Preise zeigen den Aktionspreis zuerst und den normalen Preis kleiner und durchgestrichen dahinter (`.price-was`).
 - **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in fester Reihenfolge: links die Nummer (01, 02 …) in Lila, daneben der Titel in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
 - **Merch** `.merch__board`: Papierkarte wie beim Newsletter (Ink-Rahmen, lila Versatzschatten, oben Klebeband). Links Titel, ein Satz, der Button „Zum Merch-Shop“ und der Hinweis, dass Merch bei Shopify bezahlt wird. Rechts die Produktarten als schief aufgeklebte Papierschnipsel (Lavendel, Lila mit weißer Schrift, Weiß, Kraftpapier), Pinselschrift in Versalien. Kein Pink, das bleibt der Preisaktion. Erscheint erst, wenn der Shop offen ist.
+- **Partner** `.partner`: jedes Logo auf einem eigenen weißen Papierschnipsel mit Klebeband, der ganze Schnipsel ist der Link. Fremde Logos bleiben genau so, wie sie sind: gerade, in ihren Farben, ohne Schatten oder andere Effekte und nie mit dem ZAEVEN-Logo zusammen auf einer Karte (Regeln von NordVPN). Schief sind nur Papier und Klebeband. Rund um das NordVPN-Logo bleibt mindestens ein Viertel seiner Breite frei, so viel Rand hat auch die Originaldatei. Breite Logos wie pick’em bekommen `.partner__wide`, damit alle etwa gleich groß wirken.
 - **Music Production** (`music-production.html`): dunkler Einstieg wie der Ticketshop. Titel in Barlow Condensed (Versalien, „Production“ in Lavendel), Untertitel in Pinselschrift, rechts das Summer-Records-Logo. Danach Paketkarten, Ablauf in vier nummerierten Schritten und eine Papierkarte mit den beiden Formularen.
 - **Schalter** `.switch`: zwei Felder nebeneinander, „Buchen“ und „Anfragen“. Das gewählte ist lila mit weißer Schrift, darunter steht nur dieses eine Formular. Beide Felder sind Links (`#buchen`, `#anfrage`), man kann also direkt auf ein Formular verlinken.
 - **Hinweis** `.notice`: lavendelfarbene Fläche mit lila Balken links, für einen wichtigen Satz über einem Formular.
@@ -115,13 +116,14 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 
 Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fliegen ein und werden festgeklebt, Titel werden gemalt, der VIP-Pass pendelt am Band, Konfetti ist gerissenes Papier. Kein sanftes Einblenden, kein Zoom, kein Hüpfen ohne Grund.
 
-- **Der fertige Zustand ist der Normalfall.** Das CSS beschreibt das stehende Bild. Animationen hängen an der Klasse `.is-moving`. Ohne JavaScript, bei „Bewegung reduzieren“ und nach „Animationen anhalten“ fehlt also nichts, es steht nur still. Die Tests achten darauf.
+- **Der fertige Zustand ist der Normalfall.** Das CSS beschreibt das stehende Bild. Animationen hängen an der Klasse `.is-moving`. Ohne JavaScript, bei „Bewegung reduzieren“ und nach „Animationen anhalten“ fehlt also nichts, es steht nur still. Die Tests achten darauf. Der Knopf zählt mehr als das Gerät: Auch bei „Bewegung reduzieren“ kann man die Animationen einschalten.
+- **Das Poster wartet auf seine Bilder.** Mit langsamem Internet fliegt jedes Teil erst ein, wenn sein Bild da ist.
 - **Lesen geht vor.** Text, Preise und Formulare stehen still. Schnee und Konfetti ziehen nur kurz darüber.
 - **Das ZAEVEN-Logo wird nie verdeckt.** Der Schnee fällt dahinter vorbei, Feuerwerk bleibt auf Abstand.
 - **Weihnachten** (`.is-xmas`, bis 26.12.): ausgeschnittene Papierflocken, die auf Buchstaben und Karten liegen bleiben, eine gezeichnete Lichterkette, die Krone wird zur Weihnachtsmütze (nie auf einem Foto), beim Gewinnspiel ein Geschenk, aus dem das Goldene Ticket kommt.
 - **Silvester:** Feuerwerk aus Marker-Strichen. Auf Nacht in Weiß, Lavendel, Lila und Pink, auf Papier in Lila-Tönen und Pink. Schrift aus Funken nur dort, wo sie ganz zu sehen ist.
 - **Nie beides zugleich:** Der Schnee hört auf, bevor das Feuerwerk beginnt.
-- **Schnell bleiben:** Gezeichnet wird nur, was gerade zu sehen ist, und auf langsamen Handys fallen weniger Flocken. Kein Stroboskop: Der Lichtschein einer Rakete ist klein und blass. In der Mitternachts-Show blitzt höchstens ein Zehntel der Fläche, die die WCAG (2.3.1) erlaubt.
+- **Schnell bleiben:** Zuerst kommt die Seite: Schnee und Feuerwerk oben beginnen erst, wenn sie geladen ist. Gezeichnet wird nur, was gerade zu sehen ist. Kommt ein Handy nicht mit, fallen weniger Flocken und steigen weniger Raketen, zuletzt bleibt nur der Schnee, der schon liegt. 30 Bilder pro Sekunde reichen dafür aus, mehr zeigt ein iPhone im Stromsparmodus nie. Kein Stroboskop: Der Lichtschein einer Rakete ist klein und blass. In der Mitternachts-Show blitzt höchstens ein Zehntel der Fläche, die die WCAG (2.3.1) erlaubt.
 
 ## Bilder und Icons
 

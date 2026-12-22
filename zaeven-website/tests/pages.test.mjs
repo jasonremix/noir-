@@ -59,6 +59,13 @@ test("pages: the basics on every page", () => {
   }
 });
 
+test("pages: the menu button has a name on every phone, also where only its three bars are left", () => {
+  const rules = [...css.matchAll(/([^{}]*\.nav-toggle__label[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(rules.length, "small phones: the word is hidden from sight");
+  for (const [, selector, body] of rules) assert.doesNotMatch(body, /display:\s*none|visibility:\s*hidden/, `${selector.trim()}: screen readers would only say "button"`);
+  for (const f of SEITEN) assert.match(pages[f], /<button class="nav-toggle"[^>]*>[\s\S]*?<span class="nav-toggle__label">Menü<\/span>/, f);
+});
+
 test("pages: Google finds the right ones, each under its own address", () => {
   for (const [f, html] of Object.entries(pages)) {
     const hidden = /<meta name="robots" content="noindex/.test(html);

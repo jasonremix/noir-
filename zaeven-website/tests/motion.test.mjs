@@ -41,6 +41,40 @@ test("Christmas: from its first to its last second, German time, and over before
   assert.ok(Date.parse(TOUR.christmas.until) < Date.parse(TOUR.special.start), "snow and fireworks never at the same time");
 });
 
+test("animations: the choice made with the switch counts, and without one the setting of the device", async () => {
+  const moves = async ({ calm, chosen }) => {
+    globalThis.matchMedia = () => ({ matches: calm });
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => chosen } });
+    return (await import(`../public/assets/js/motion.js?calm=${calm}&chosen=${chosen}`)).moving();
+  };
+  assert.equal(await moves({ calm: false, chosen: null }), true);
+  assert.equal(await moves({ calm: true, chosen: null }), false, "the device asks for less motion");
+  assert.equal(await moves({ calm: true, chosen: "an" }), true, "but this person tapped on \"Animationen abspielen\"");
+  assert.equal(await moves({ calm: false, chosen: "aus" }), false);
+  assert.equal(await moves({ calm: true, chosen: "aus" }), false);
+});
+
+test("animations: snow and fireworks at the top of the page wait until it has loaded", async () => {
+  const { later } = await import("../public/assets/js/motion.js");
+  const pause = () => new Promise((r) => setTimeout(r, 260));
+  let loaded;
+  let ran = 0;
+  Object.assign(globalThis, { window: {}, addEventListener: (type, fn) => type === "load" && (loaded = fn) });
+  document.readyState = "interactive";
+  later(() => ran++);
+  await pause();
+  assert.equal(ran, 0);
+  loaded();
+  await pause();
+  assert.equal(ran, 1);
+  document.readyState = "complete";
+  later(() => ran++);
+  await pause();
+  assert.equal(ran, 2, "already loaded: nothing to wait for");
+  assert.match(motion, /later\(\(\) => snow\(/);
+  assert.match(await read("assets/js/app.js"), /once\("fireworks", \(\) => later\(/);
+});
+
 test("animations: whatever runs without end stops with the switch and with reduced motion", () => {
   const endless = RULES.filter(([, body]) => /animation[^;]*\binfinite\b/.test(body));
   assert.ok(endless.length > 4);
