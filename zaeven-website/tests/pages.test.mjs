@@ -66,6 +66,54 @@ test("pages: the menu button has a name on every phone, also where only its thre
   for (const f of SEITEN) assert.match(pages[f], /<button class="nav-toggle"[^>]*>[\s\S]*?<span class="nav-toggle__label">Menü<\/span>/, f);
 });
 
+test("pages: whoever comes back from Stripe with the back button can pay again", async () => {
+  // The browser then shows the page exactly as it was left, with the button still off ("Kasse wird geöffnet …").
+  const dir = new URL("assets/js/", PUBLIC);
+  let found = 0;
+  for (const f of (await readdir(dir)).filter((f) => f.endsWith(".js"))) {
+    const js = await readFile(new URL(f, dir), "utf8");
+    if (!/location\.(href = url|assign\(url\))/.test(js)) continue;
+    found++;
+    assert.match(js, /addEventListener\("pageshow", (async )?\(e\) => \{\s*if \(!?e\.persisted/, f);
+  }
+  assert.equal(found, 2, "ticket shop and music packages");
+});
+
+test("pages: shop, thank-you page and booking also work where the browser stores nothing (all cookies blocked)", async () => {
+  const forbidden = { get() { throw new DOMException("The operation is insecure.", "SecurityError"); }, configurable: true };
+  Object.defineProperty(globalThis, "localStorage", forbidden);
+  Object.defineProperty(globalThis, "sessionStorage", forbidden);
+  const { local, session } = await import("../public/assets/js/storage.js?blocked");
+  for (const box of [local, session]) {
+    assert.equal(box.get("cart"), null);
+    box.set("cart", "[1]");
+    assert.equal(box.get("cart"), "[1]", "kept as long as the page is open");
+    box.remove("cart");
+    assert.equal(box.get("cart"), null);
+  }
+  const real = new Map();
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k) => real.get(k) ?? null, setItem: (k, v) => real.set(k, v), removeItem: (k) => real.delete(k) } });
+  const works = (await import("../public/assets/js/storage.js?works")).local;
+  works.set("cart", "[2]");
+  assert.equal(real.get("cart"), "[2]");
+  real.delete("cart"); // bought in another tab
+  assert.equal(works.get("cart"), null, "the real storage counts, not a copy");
+  for (const f of ["app.js", "pages.js", "production.js"]) {
+    assert.doesNotMatch(await readFile(new URL(`assets/js/${f}`, PUBLIC), "utf8"), /\b(local|session)Storage\b/, `${f}: only through storage.js`);
+  }
+});
+
+test("pages: every short link leads somewhere", () => {
+  const links = [...toml.matchAll(/^\s*from = "([^"]+)"\s*\n\s*to = "([^"]+)"/gm)];
+  assert.ok(links.some(([, from]) => from === "/tickets"), "people type zaeven.eu/tickets");
+  for (const [, from, to] of links) {
+    const { pathname, hash } = new URL(to, "https://zaeven.example/");
+    const page = pages[pathname === "/" ? "index.html" : pathname.slice(1)];
+    assert.ok(page, `${from} -> ${to}`);
+    if (hash) assert.ok(ids(page).includes(hash.slice(1)), `${from} -> ${to}: no such anchor`);
+  }
+});
+
 test("pages: Google finds the right ones, each under its own address", () => {
   for (const [f, html] of Object.entries(pages)) {
     const hidden = /<meta name="robots" content="noindex/.test(html);

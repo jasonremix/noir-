@@ -1,6 +1,7 @@
 // danke.html and ticket.html: show the issued tickets with their QR codes.
 import qrcode from "../vendor/qrcode.mjs";
 import { call } from "./api.js";
+import { local } from "./storage.js";
 import { TOUR } from "./tour-data.js";
 import { perksText, sponsorHtml } from "./perks.js";
 import { initMotion, confetti } from "./motion.js";
@@ -56,7 +57,7 @@ async function danke() {
     $("[data-order-shop]").hidden = !shop;
   };
   if (!id) return say("Zu diesem Link gehört keine Bestellung. Deine Tickets findest du in der E-Mail, die nach der Bezahlung bei dir ankommt.", "Keine Bestellung gefunden");
-  localStorage.removeItem("zaeven-cart-v1");
+  local.remove("zaeven-cart-v1");
   for (let attempt = 0; attempt < 40; attempt++) {
     try {
       const data = await call(`/api/order?session_id=${encodeURIComponent(id)}`, null, "Deine Bestellung lässt sich gerade nicht laden.");

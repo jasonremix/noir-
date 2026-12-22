@@ -5,6 +5,7 @@
 // - Booking: the form goes to /api/produktion-checkout, which answers with the Stripe Checkout link.
 // - Inquiry: the fields for the legal guardians are shown, and required, only for people under 18.
 import { call } from "./api.js";
+import { session } from "./storage.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const book = $("[data-book-form]");
@@ -65,10 +66,10 @@ button.disabled = false; // off in the HTML until this script takes over
 const query = new URLSearchParams(location.search);
 if (query.has("abgebrochen")) {
   $("[data-book-cancelled]").hidden = false;
-  try { fill(book, JSON.parse(sessionStorage.getItem(DRAFT))); } catch { /* no draft */ }
+  try { fill(book, JSON.parse(session.get(DRAFT))); } catch { /* no draft */ }
   history.replaceState(null, "", location.pathname + location.hash);
 }
-sessionStorage.removeItem(DRAFT);
+session.remove(DRAFT);
 
 book.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -80,7 +81,7 @@ book.addEventListener("submit", async (e) => {
   try {
     const { url } = await call("/api/produktion-checkout", { ...draft, volljaehrig: f.volljaehrig.checked, agb: f.agb.checked, start: f.start.checked, datenschutz: f.datenschutz.checked }, down);
     if (!url) throw new Error(down);
-    sessionStorage.setItem(DRAFT, JSON.stringify(draft));
+    session.set(DRAFT, JSON.stringify(draft));
     location.assign(url);
   } catch (err) {
     show(err.message, true);

@@ -166,7 +166,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.endsWith("/")) file = path.join(file, "index.html");
     try {
       const data = await fs.readFile(file);
-      res.writeHead(200, { "content-type": MIME[path.extname(file)] || "application/octet-stream", "cache-control": "no-store" });
+      res.writeHead(200, { "content-type": MIME[path.extname(file)] || "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate" }); // as on Netlify, so the back button behaves the same
       return res.end(data);
     } catch {
       res.writeHead(404, { "content-type": "text/html; charset=utf-8" });
