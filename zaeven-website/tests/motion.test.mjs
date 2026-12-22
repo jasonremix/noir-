@@ -58,6 +58,12 @@ test("animations: nothing starts by itself for people who asked their device for
   }
 });
 
+test("animations: what flies past the edge of the window is cut off there and never widens the page", () => {
+  for (const box of [".hero", ".vip", ".special__sky", ".gw", ".gw-sky"]) {
+    assert.ok(RULES.some(([selector, body]) => selector === box && /overflow(-x)?: (clip|hidden)/.test(body)), box);
+  }
+});
+
 test("animations: every one that is used exists, and no selector the browser throws away", () => {
   const known = new Set([...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]));
   for (const [selector, body] of RULES) {
