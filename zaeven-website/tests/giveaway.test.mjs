@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { TOUR } from "../public/assets/js/tour-data.js";
 import { setDeps } from "../netlify/lib/deps.mjs";
 import * as gw from "../netlify/lib/giveaway.mjs";
-import { checkIn } from "../netlify/lib/shop.mjs";
+import { checkIn, checkPin } from "../netlify/lib/shop.mjs";
 import giveawayFn from "../netlify/functions/gewinnspiel.mjs";
 import adminFn from "../netlify/functions/gewinnspiel-admin.mjs";
 import { memoryStore, fakeStripe } from "../tools/fakes.mjs";
@@ -291,4 +291,30 @@ test("HTTP: sign-up, confirm and the admin area", async () => {
   delete envVars.GIVEAWAY_PIN;
   r = await post(adminFn, "/api/gewinnspiel-admin", { pin: PIN, action: "status" });
   assert.equal(r.status, 503);
+});
+
+test("PINs: as long as one is missing or too short nobody gets in, and the message says which of the two it is", async () => {
+  const login = async (pin) => {
+    const r = await adminFn(new Request(`${ORIGIN}/api/gewinnspiel-admin`, { method: "POST", body: JSON.stringify({ pin, action: "login" }) }));
+    return [r.status, (await r.json()).message];
+  };
+  envVars.GIVEAWAY_PIN = "";
+  let [status, message] = await login("");
+  assert.equal(status, 503);
+  assert.match(message, /^GIVEAWAY_PIN ist .*nicht angekommen/);
+  envVars.GIVEAWAY_PIN = "1234567";
+  [status, message] = await login("1234567");
+  assert.equal(status, 503, "a short PIN could be guessed");
+  assert.match(message, /^GIVEAWAY_PIN ist eingetragen, aber zu kurz.*mindestens 8 Zeichen/);
+  assert.doesNotMatch(message, /1234567/);
+  envVars.GIVEAWAY_PIN = `${PIN} `; // phones like to add a space when something is pasted
+  assert.equal((await login(PIN))[0], 200);
+  assert.equal((await login(` ${PIN}`))[0], 200);
+  assert.equal((await login(PIN.toUpperCase()))[0], 401);
+
+  envVars.CHECKIN_PIN = "12345";
+  assert.throws(() => checkPin("12345"), /CHECKIN_PIN ist eingetragen, aber zu kurz.*mindestens 6 Zeichen/);
+  delete envVars.CHECKIN_PIN;
+  delete process.env.CHECKIN_PIN;
+  assert.throws(() => checkPin(""), /CHECKIN_PIN ist .*nicht angekommen/);
 });
