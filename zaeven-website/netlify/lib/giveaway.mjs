@@ -13,7 +13,7 @@
 // After the draw the sign-ups of everyone who did not win (and all unconfirmed ones) are deleted.
 import crypto from "node:crypto";
 import { TOUR, showById, giveawayPhase } from "../../public/assets/js/tour-data.js";
-import { ShopError, env, store, testStore, now, log } from "./deps.mjs";
+import { ShopError, store, testStore, now, log } from "./deps.mjs";
 import { ticketSecret, issueGift, pinFits } from "./shop.mjs";
 import { normalizeEmail } from "./newsletter.mjs";
 import { ticketMailReady, sendMail } from "./mail.mjs";
