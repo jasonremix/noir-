@@ -474,15 +474,15 @@ html:not(.is-moving) .special__rocket { display: none; }
     var(--purple-night);
   margin: var(--s6) 0;
 }
-.shop::before, .shop::after, .special::before, .special::after, .prod-hero::after { /* torn paper edge, above and below the dark sections */
+.shop::before, .shop::after, .special::before, .special::after, .collabs::before, .collabs::after, .prod-hero::after { /* torn paper edge, above and below the dark sections */
   content: ""; position: absolute; z-index: 1; left: 0; right: 0; height: 66px; pointer-events: none;
   background: url("../img/edge-a.webp") center top / 2000px 90px repeat-x;
 }
 /* The tear in the picture starts 17px from the top, so with 16px outside the section it always lies on the dark side.
    The first 15px fade into the paper of the page. */
-.shop::before, .shop::after, .special::before, .special::after, .prod-hero::after, .site-footer::before { -webkit-mask: linear-gradient(#0000, #000 15px); mask: linear-gradient(#0000, #000 15px); }
-.shop::before, .special::before { top: -16px; }
-.shop::after, .special::after, .prod-hero::after { bottom: -16px; background-image: url("../img/edge-b.webp"); transform: scaleY(-1); }
+.shop::before, .shop::after, .special::before, .special::after, .collabs::before, .collabs::after, .prod-hero::after, .site-footer::before { -webkit-mask: linear-gradient(#0000, #000 15px); mask: linear-gradient(#0000, #000 15px); }
+.shop::before, .special::before, .collabs::before { top: -16px; }
+.shop::after, .special::after, .collabs::after, .prod-hero::after { bottom: -16px; background-image: url("../img/edge-b.webp"); transform: scaleY(-1); }
 .shop__grid { display: grid; gap: var(--s6) var(--s8); align-items: start; }
 @media (min-width: 900px) { .shop__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); } }
 @media (min-width: 900px) and (max-width: 1099px) { .shop__grid { column-gap: var(--s6); } }
@@ -617,6 +617,36 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 .setlist__title { font: 400 clamp(1.45rem, 4.4vw, 2rem)/1.05 var(--f-brush); text-transform: uppercase; color: var(--ink); overflow-wrap: anywhere; }
 .setlist__list li:nth-child(3n + 2) .setlist__title { color: var(--purple); }
 .setlist__meta { font: 600 var(--t-sm)/1.3 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* ------------------------------------------------------------------ Kollabos: who ZAEVEN has already worked with (clips.js)
+   Dark like a cinema. The name is the artist's own wordmark, traced from the video: the three L drop, and the foot of the
+   last one runs on as a line under the whole block. */
+.collabs { margin: var(--s6) 0; padding-block: calc(var(--section-y) + var(--s5)); overflow-x: clip; color: #f3e9f7; background: radial-gradient(110% 80% at 78% 0, #2b1436, var(--night) 65%); }
+.collabs .section-lead { margin-bottom: var(--s7); text-wrap: balance; }
+.collab { --name: clamp(190px, 24vw, 264px); color-scheme: dark; }
+.collab__head { position: relative; display: grid; gap: var(--s4) var(--s7); margin-bottom: var(--s6); }
+.collab__name svg { width: var(--name); height: auto; overflow: visible; fill: none; stroke: #fff; stroke-width: 12; filter: drop-shadow(0 0 7px rgba(255, 255, 255, .55)); }
+.collab__name .collab__fill { fill: #fff; stroke: none; }
+.collab__head::after { content: ""; position: absolute; left: calc(var(--name) * .79); right: 0; top: calc(var(--name) * .3258); height: calc(var(--name) * .0182); transform-origin: 0 0; background: linear-gradient(90deg, #fff 8%, var(--pink) 62%, transparent); filter: drop-shadow(0 0 6px rgba(255, 255, 255, .45)); }
+.collab__text { margin: 0; color: var(--lavender); }
+@media (min-width: 640px) { .collab__head { grid-template-columns: auto minmax(0, 1fr); } .collab__text { align-self: start; padding-top: calc(var(--name) * .1); justify-self: end; text-align: right; } }
+.clips { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s6) var(--s5); }
+@media (min-width: 640px) { .clips { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 640px) and (max-width: 899px) { .clip:first-child:nth-last-child(odd) { grid-column: 1 / -1; } } /* an odd number: the first one big, no gap at the end */
+@media (min-width: 900px) { .clips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.clip { display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: baseline; gap: var(--s3); }
+.clip__screen { position: relative; grid-column: 1 / -1; aspect-ratio: 16 / 9; background: #08080a; box-shadow: 0 0 0 2px rgba(207, 176, 226, .4); }
+.clip__screen video { display: block; width: 100%; height: 100%; }
+.clip__play { position: absolute; inset: 0; border: 0; background: none; cursor: pointer; }
+.clip__play::before { content: ""; position: absolute; left: var(--s4); bottom: var(--s4); width: 56px; height: 56px; border-radius: var(--r); box-shadow: 3px 3px 0 #000; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56'%3E%3Cpath d='M20 15v26l22-13z' fill='%23fff'/%3E%3C/svg%3E") var(--purple); transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease; }
+.clip__play:hover::before { background-color: #9a43b1; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000; }
+.clip__play:active::before { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+.clip__title { margin: 0; font: 700 1.4rem/1.1 var(--f-cond); letter-spacing: .04em; text-transform: uppercase; color: #fff; }
+.clip__meta { margin: 0; font: 600 var(--t-sm)/1.2 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; color: var(--lavender); }
+.collab__note { max-width: 74ch; margin: var(--s6) 0 0; font-size: var(--t-sm); color: var(--lavender); }
+.collab__note a { color: #fff; white-space: nowrap; }
+.collabs__cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4) var(--s6); margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid rgba(207, 176, 226, .35); }
+.collabs__cta p { flex: 1 1 320px; max-width: 46ch; margin: 0; font-weight: 500; color: #fff; }
 
 /* ------------------------------------------------------------------ merch (only while TOUR.merch.open is true) */
 .merch__board {
@@ -933,6 +963,14 @@ html:not(.is-xmas) :is(.xmas-only, .snow, .lights), .is-xmas .doodle--crown { di
 .is-moving .partners__list li.is-in .partner::after { animation: stick .28s .42s ease-in backwards; }
 .is-moving .partners__list li.is-in:nth-child(even) { animation-delay: .22s; }
 .is-moving .partners__list li.is-in:nth-child(even) .partner::after { animation-delay: .64s; }
+/* WELLLO: the three L drop one after the other, then the line runs out of the last one (as in the lyric video) */
+.collab__l:nth-child(1) { --drop: -14px; --at: .25s; } .collab__l:nth-child(2) { --drop: -38px; --at: .5s; } .collab__l:nth-child(3) { --drop: -60px; --at: .75s; }
+.has-reveal.is-moving .collab__head:not(.is-in) .collab__l { transform: translateY(var(--drop)); }
+.has-reveal.is-moving .collab__head:not(.is-in)::after { scale: 0 1; }
+.is-moving .collab__head.is-in .collab__l { animation: drop .55s var(--at) cubic-bezier(.5, 0, .3, 1.5) backwards; }
+.is-moving .collab__head.is-in::after { animation: run-out 1.1s 1.25s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes drop { from { transform: translateY(var(--drop)); } }
+@keyframes run-out { from { scale: 0 1; } }
 @keyframes put-down { from { opacity: 0; translate: 0 -44px; } }
 @keyframes stick { from { opacity: 0; scale: 1.8; } }
 @keyframes line-in { from { opacity: 0; translate: -28px 0; background-size: 0 10px; } }
@@ -1027,6 +1065,8 @@ html:not(.is-xmas) :is(.xmas-only, .snow, .lights), .is-xmas .doodle--crown { di
 .prod-title span { display: block; color: var(--lavender); }
 .prod-sub { margin: var(--s4) 0; font: 400 clamp(1.35rem, 3.6vw, 2rem)/1.15 var(--f-brush); text-transform: uppercase; color: #fff; }
 .prod-intro { max-width: 52ch; font-size: var(--t-md); line-height: 1.45; color: #e6d8ee; }
+.prod-ref { margin: var(--s5) 0 0; }
+.prod-ref a { color: #fff; }
 .prod-cta { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
 .prod-label { display: grid; justify-items: center; gap: var(--s4); padding: var(--s6) var(--s5); border: 2px solid rgba(207, 176, 226, .4); }
 .prod-label p { margin: 0; font: 600 var(--t-sm)/1 var(--f-cond); letter-spacing: .3em; text-transform: uppercase; color: var(--lavender); }

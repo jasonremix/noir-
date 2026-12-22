@@ -103,6 +103,28 @@ test("pages: shop, thank-you page and booking also work where the browser stores
   }
 });
 
+// The seconds a video lasts, from its header ("mvhd": time scale and length).
+function seconds(mp4) {
+  const at = mp4.indexOf("mvhd") + 4;
+  assert.ok(at > 4, "is an MP4 file");
+  return mp4[at] === 1 ? Number(mp4.readBigUInt64BE(at + 24)) / mp4.readUInt32BE(at + 20) : mp4.readUInt32BE(at + 16) / mp4.readUInt32BE(at + 12);
+}
+
+test("Kollabos: every video is a short excerpt (the repository is public), with picture, button and the right length", async () => {
+  const clips = pages["index.html"].match(/<li class="clip"[\s\S]*?<\/li>/g);
+  assert.ok(clips.length >= 3);
+  for (const clip of clips) {
+    const title = clip.match(/class="clip__title">([^<]+)</)[1];
+    const length = seconds(await readFile(new URL(`.${clip.match(/<video src="([^"]+)"/)[1]}`, PUBLIC)));
+    assert.ok(length <= 60, `${title}: ${length} s is too long for an excerpt`);
+    const [, min, sec] = clip.match(/(\d):(\d\d)<\/p>/);
+    assert.equal(Number(min) * 60 + Number(sec), Math.floor(length), `${title}: the length on the page`);
+    assert.ok(existsSync(new URL(`.${clip.match(/ poster="([^"]+)"/)[1]}`, PUBLIC)), `${title}: picture`);
+    assert.match(clip, /<video[^>]+ controls playsinline preload="none">/, `${title}: nothing loads before the tap, and it plays without JavaScript`);
+    assert.ok(clip.includes(`<span class="sr-only">${title} abspielen</span>`), `${title}: name of the button`);
+  }
+});
+
 test("pages: every short link leads somewhere", () => {
   const links = [...toml.matchAll(/^\s*from = "([^"]+)"\s*\n\s*to = "([^"]+)"/gm)];
   assert.ok(links.some(([, from]) => from === "/tickets"), "people type zaeven.eu/tickets");

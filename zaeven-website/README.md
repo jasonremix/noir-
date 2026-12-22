@@ -293,6 +293,22 @@ Gut zu wissen:
 - Die Abonnenten liegen im Netlify-Blobs-Speicher (mit Zeitpunkt und Text der Einwilligung als Nachweis). Unbestätigte Anmeldungen werden nach 14 Tagen gelöscht.
 - Der kostenlose Resend-Tarif hat ein Tages- und ein Monatslimit (zuletzt 100 Mails pro Tag und 3.000 pro Monat; aktuell bei Resend nachsehen). Jede Newsletter-Mail zählt einzeln. Wird das Limit erreicht, macht der Versand beim nächsten stündlichen Lauf weiter. Bei mehr als etwa 100 Abonnenten lohnt sich der bezahlte Tarif, damit alle am Freitag ihre Mail bekommen.
 
+## Kollabos
+
+Der Bereich „Kollabos“ auf der Startseite (`#kollabos`) zeigt, mit wem ZAEVEN schon zusammengearbeitet hat. Bisher ist das WELLLO mit „Leerlauf“, „Alles fällt“ und „Einsam wach“.
+
+- **Nur Ausschnitte:** Dieses Repository ist öffentlich. Ganze Songs und Videos kommen nicht hinein, sonst kann sie jeder herunterladen. `npm test` lässt höchstens 60 Sekunden durch.
+- **Neues Video:** Ausschnitt als `public/assets/media/<name>.mp4` ablegen, das Startbild als `public/assets/img/<name>.webp` (960 × 540). In `public/index.html` ein `<li class="clip">` kopieren und Titel, Dateien und Länge anpassen. Ein neuer Künstler bekommt einen eigenen `<article class="collab">`.
+- **Schneiden** (hier 30 Sekunden ab 1:05), mit sauberem Anfang und Ende und so, dass es auf jedem iPhone läuft:
+
+  ```bash
+  ffmpeg -ss 65 -t 30 -i original.mp4 -map_metadata -1 -vf "fade=t=in:d=0.2,fade=t=out:st=29.4:d=0.6" \
+    -af "afade=t=in:d=0.15,afade=t=out:st=29.4:d=0.6" -c:v libx264 -preset slow -crf 26 -profile:v high -pix_fmt yuv420p \
+    -c:a aac -b:a 128k -movflags +faststart public/assets/media/name.mp4
+  ```
+
+- Wird ein Video ausgetauscht, bekommt die Datei einen neuen Namen. Browser merken sich die alte einen Tag lang.
+
 ## Lokal ausprobieren
 
 Voraussetzung: Node.js 20 oder neuer.

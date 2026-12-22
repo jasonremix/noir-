@@ -67,8 +67,10 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 3. **Tourdaten** (hell)
 4. **VIP-Ticket** (hell): Pass, Leistungen, Knopf; die Limousine fährt auf der gerissenen Kante zum Ticketshop vor
 5. **Ticketshop** (dunkel)
-6. Story, Setlist, Merch (sobald offen), Newsletter, FAQ, Partner (hell)
-7. **Footer** (dunkel)
+6. Story, Setlist (hell)
+7. **Kollabos** (dunkel): Künstler, mit denen ZAEVEN gearbeitet hat, mit Videos
+8. Merch (sobald offen), Newsletter, FAQ, Partner (hell)
+9. **Footer** (dunkel)
 
 Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 
@@ -104,6 +106,8 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Preisaktion** `.sale-sticker`: pinker Papierschnipsel, leicht schief, Text in ink und Versalien („Alle Preise bis … halbiert“). Auf der Ticketkarte und oben im Ticketshop. Preise zeigen den Aktionspreis zuerst und den normalen Preis kleiner und durchgestrichen dahinter (`.price-was`).
 - **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in fester Reihenfolge: links die Nummer (01, 02 …) in Lila, daneben der Titel in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
 - **Merch** `.merch__board`: Papierkarte wie beim Newsletter (Ink-Rahmen, lila Versatzschatten, oben Klebeband). Links Titel, ein Satz, der Button „Zum Merch-Shop“ und der Hinweis, dass Merch bei Shopify bezahlt wird. Rechts die Produktarten als schief aufgeklebte Papierschnipsel (Lavendel, Lila mit weißer Schrift, Weiß, Kraftpapier), Pinselschrift in Versalien. Kein Pink, das bleibt der Preisaktion. Erscheint erst, wenn der Shop offen ist.
+- **Kollabo** `.collab`: dunkel wie im Kino, denn die Videos sind schwarz. Der Name ist der Schriftzug des Künstlers, nicht unsere Pinselschrift. Bei WELLLO ist er aus dem Video nachgezeichnet: Die drei L fallen herunter, und der Fuß des letzten läuft als Linie über die ganze Breite, von Weiß nach Pink.
+- **Video** `.clip`: Startbild mit Titel, unten links ein lila Abspielknopf wie unsere Buttons (56 px, harter Schatten). Die ganze Fläche ist der Knopf. Danach übernimmt die Leiste des Browsers. Nichts spielt von allein.
 - **Partner** `.partner`: jedes Logo auf einem eigenen weißen Papierschnipsel mit Klebeband, der ganze Schnipsel ist der Link. Fremde Logos bleiben genau so, wie sie sind: gerade, in ihren Farben, ohne Schatten oder andere Effekte und nie mit dem ZAEVEN-Logo zusammen auf einer Karte (Regeln von NordVPN). Schief sind nur Papier und Klebeband. Rund um das NordVPN-Logo bleibt mindestens ein Viertel seiner Breite frei, so viel Rand hat auch die Originaldatei. Breite Logos wie pick’em bekommen `.partner__wide`, damit alle etwa gleich groß wirken.
 - **Music Production** (`music-production.html`): dunkler Einstieg wie der Ticketshop. Titel in Barlow Condensed (Versalien, „Production“ in Lavendel), Untertitel in Pinselschrift, rechts das Summer-Records-Logo. Danach Paketkarten, Ablauf in vier nummerierten Schritten und eine Papierkarte mit den beiden Formularen.
 - **Schalter** `.switch`: zwei Felder nebeneinander, „Buchen“ und „Anfragen“. Das gewählte ist lila mit weißer Schrift, darunter steht nur dieses eine Formular. Beide Felder sind Links (`#buchen`, `#anfrage`), man kann also direkt auf ein Formular verlinken.

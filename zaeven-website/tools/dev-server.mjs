@@ -78,7 +78,7 @@ const { runGiveaway } = await import("../netlify/lib/giveaway.mjs");
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
   ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
-  ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon",
+  ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8", ".ico": "image/x-icon", ".mp4": "video/mp4", ".mp3": "audio/mpeg",
 };
 
 // the short links from netlify.toml
@@ -166,7 +166,14 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.endsWith("/")) file = path.join(file, "index.html");
     try {
       const data = await fs.readFile(file);
-      res.writeHead(200, { "content-type": MIME[path.extname(file)] || "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate" }); // as on Netlify, so the back button behaves the same
+      const head = { "content-type": MIME[path.extname(file)] || "application/octet-stream", "cache-control": "public, max-age=0, must-revalidate", "accept-ranges": "bytes" }; // as on Netlify, so the back button behaves the same
+      const part = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ""); // Safari asks for songs and videos piece by piece
+      if (part && Number(part[1]) < data.length) {
+        const [from, to] = [Number(part[1]), Math.min(Number(part[2] || data.length - 1), data.length - 1)];
+        res.writeHead(206, { ...head, "content-range": `bytes ${from}-${to}/${data.length}`, "content-length": to - from + 1 });
+        return res.end(data.subarray(from, to + 1));
+      }
+      res.writeHead(200, { ...head, "content-length": data.length });
       return res.end(data);
     } catch {
       res.writeHead(404, { "content-type": "text/html; charset=utf-8" });
