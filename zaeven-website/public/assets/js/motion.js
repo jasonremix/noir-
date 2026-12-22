@@ -424,7 +424,7 @@ function writing(text, a, b) {
 }
 
 // Fireworks in marker strokes. spots() gives the places for them: [{ x, y, r }], next to the text, not behind it.
-// A tap on `tap` sends a rocket exactly there, `button` sends one up from the button. `paper`: for a light background.
+// A tap on `tap` sends a rocket exactly there, `button` one to such a place. `paper`: for a light background.
 // `spots` returns places { x, y, r, z }. Where `z` is true there is room for a Z for ZAEVEN, now and then.
 export function fireworks(host, { spots = () => [], tap, button, paper = false } = {}) {
   const c = canvasIn(host, "sky", 2);
@@ -519,8 +519,10 @@ export function fireworks(host, { spots = () => [], tap, button, paper = false }
   button?.addEventListener("click", () => {
     const [h, b] = [host.getBoundingClientRect(), button.getBoundingClientRect()];
     const from = { x: b.left - h.left + 13, y: b.top - h.top };
-    const above = spots().filter((s) => Math.abs(s.x - from.x) < (from.y - s.y) * 1.15); // a rocket flies up, not sideways
-    launch({ ...(above.length ? pick(above) : { x: from.x + 200, y: from.y - 230, r: 90 }), z: false, from });
+    const places = spots();
+    const above = places.filter((s) => Math.abs(s.x - from.x) < (from.y - s.y) * 1.4); // a rocket flies up, not sideways
+    if (above.length) launch({ ...pick(above), z: false, from });
+    else if (places.length) launch({ ...pick(places), z: false }); // none of them is above the button: it rises right below its place
     wake();
   });
   return { launch, wake };

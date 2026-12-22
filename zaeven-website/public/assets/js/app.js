@@ -291,7 +291,7 @@ function initScenes() {
   depth($(".collage"));
   swing($("[data-pass]"));
   drive($("[data-limo]"));
-  // they burst where the drawn ones are: next to the text, never behind it
+  // they burst where the drawn ones are, as long as no text and no paper is in front of that place at this width
   const night = $("[data-special]");
   const host = $(".special__sky", night);
   fireworks(host, {
@@ -299,9 +299,12 @@ function initScenes() {
     button: $("[data-rocket]"),
     spots: () => {
       const o = host.getBoundingClientRect();
-      const others = $$(".section-title span, .special__percent, .special__on, .special__clock, .coupon", night).map((el) => el.getBoundingClientRect());
-      const free = (b) => b.left > o.left && b.right < o.right && !others.some((k) => b.right > k.left && b.left < k.right && b.bottom > k.top && b.top < k.bottom);
-      return $$(".fw", host).map((el) => el.getBoundingClientRect()).filter((b) => b.width).map((b) => ({ x: b.left - o.left + b.width / 2, y: b.top - o.top + b.height / 2, r: b.width * 0.58, z: free(b) }));
+      const taken = $$(".section-title span, .special__percent, .special__on, .countdown__cell, .special__terms, .coupon", night).map((el) => el.getBoundingClientRect());
+      const free = (left, top, right, bottom) => !taken.some((k) => right > k.left && left < k.right && bottom > k.top && top < k.bottom);
+      return $$(".fw", host).map((el) => el.getBoundingClientRect()).filter((b) => b.width).map((b) => {
+        const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
+        return free(x, y, x, y) && { x: x - o.left, y: y - o.top, r: b.width * 0.58, z: b.left > o.left && b.right < o.right && free(b.left, b.top, b.right, b.bottom) };
+      }).filter(Boolean);
     },
   });
   season();

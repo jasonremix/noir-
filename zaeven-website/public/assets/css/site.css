@@ -309,6 +309,7 @@ button, input, select { font: inherit; color: inherit; }
   .fw--3 { right: -9%; top: 196px; width: 130px; }
   .fw--4, .fw--5 { display: none; }
 }
+@media (min-width: 900px) and (max-width: 1023px) { .fw--4 { display: none; } } /* the terms are there */
 .is-moving .fw { visibility: hidden; } /* the moving ones (motion.js) burst in the same places */
 
 .special__grid { position: relative; display: grid; gap: var(--s6) var(--s8); }
