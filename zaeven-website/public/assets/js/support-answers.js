@@ -339,7 +339,7 @@ export const TOPICS = [
     } },
   { id: "collabs", strong: "kollab*, collab*, zusammengearbeitet, zusammenarbeit*, welllo*, wello*, *feature*, feat, leerlauf*, spieluhr*, *lyric*",
     when: (q) => (says(q, /\bmit wem\b|\bwell?lo\b/) || says(q, SONG) ? 8 : 0) + (says(q, /\b(wer|wem)\b.*\b(beats?|\w*videos?)\b|\b(beats?|\w*videos?)\b.*\b(wem|selbst|selber)\b/) && !says(q, FOR_ME) ? 12 : 0),
-    answer: () => ({ text: ["ZAEVEN hat zum Beispiel mit WELLLO gearbeitet: Die Beats zu „Leerlauf“, „Alles fällt“, „Einsam wach“ und „Spieluhr“ sind von ZAEVEN, bei den ersten drei auch die Lyric Videos. Ausschnitte siehst du auf der Startseite."], links: [["Zu den Kollabos", "/#kollabos"]], chips: ["Ich will einen eigenen Song machen"] }) },
+    answer: () => ({ text: ["ZAEVEN hat zum Beispiel mit WELLLO gearbeitet: Die Beats und die Lyric Videos zu „Leerlauf“, „Alles fällt“, „Einsam wach“ und „Spieluhr“ sind von ZAEVEN. Ausschnitte siehst du auf der Startseite."], links: [["Zu den Kollabos", "/#kollabos"]], chips: ["Ich will einen eigenen Song machen"] }) },
   { id: "production", strong: PRODUCT, some: "song, musik, label, release*, aufnahme*, rapper*, saenger*",
     when: (q) => (says(q, /\b(song|songs|lied|musik|track|stimme)\b.*\b(mach\w*|aufnehm\w*|aufnimmt|\w*misch\w*|mix\w*|master\w*|produzier\w*|veroeffentlich\w*)\b/) ? 9 : 0) + (q.has(`${PRODUCT}, song, songs, lied, track`) && q.has(PRICE) ? 9 : 0) + (q.has("*musikpaket*, *produktion*, *package*") && (q.minor || says(q, /\b(wie lange|raten\w*|rechte)\b/)) ? 9 : 0) + (says(q, /\brechte?\b.*\b(song|songs|musik|beat|track)\b/) ? 12 : 0) + (videoWish(q) ? 14 : 0),
     answer: (q) => {
