@@ -85,10 +85,13 @@ const QUESTIONS = {
 };
 
 test("the bot knows every song shown in the Kollabos", async () => {
-  const songs = [...(await readFile(new URL("index.html", PUBLIC), "utf8")).matchAll(/class="clip__title">([^<]+)</g)].map((m) => m[1]);
+  const page = await readFile(new URL("index.html", PUBLIC), "utf8");
+  const songs = [...page.matchAll(/class="clip__title">([^<]+)</g)].map((m) => m[1]);
+  const made = page.match(/class="collab__credit"><span>(.+?) von</)[1].split(" und "); // "Beats und Videos von ZAEVEN"
   assert.ok(songs.length >= 4);
   for (const song of songs) {
-    assert.ok(ask(`Wer hat ${song} gemacht?`).text.join(" ").includes(`„${song}“`), `${song}: who made it`);
+    const who = ask(`Wer hat ${song} gemacht?`).text.join(" ");
+    for (const part of [`„${song}“`, ...made]) assert.ok(who.includes(part), `${song}: the bot names „${part}“ like the page`);
     assert.match(ask(`Wo kann ich ${song} hören?`).text[0], /^Links zu den Songs gibt es hier noch nicht/, `${song}: where to hear it`);
   }
 });

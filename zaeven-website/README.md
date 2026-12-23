@@ -300,11 +300,11 @@ Gut zu wissen:
 
 ## Kollabos
 
-Der Bereich „Kollabos“ auf der Startseite (`#kollabos`) zeigt, mit wem ZAEVEN schon zusammengearbeitet hat. Bisher ist das WELLLO mit „Leerlauf“, „Alles fällt“, „Einsam wach“ und „Spieluhr“. Die Beats hat ZAEVEN gemacht, bei den ersten drei auch die Lyric Videos.
+Der Bereich „Kollabos“ auf der Startseite (`#kollabos`) zeigt, mit wem ZAEVEN schon zusammengearbeitet hat. Bisher ist das WELLLO mit „Leerlauf“, „Alles fällt“, „Einsam wach“ und „Spieluhr“. Die Beats und die Lyric Videos hat ZAEVEN gemacht.
 
 - **Vorher klären:** Ist der Künstler mit dem Ausschnitt einverstanden, und was genau hat ZAEVEN gemacht? Nur das kommt auf die Seite.
 - **Nur Ausschnitte:** Dieses Repository ist öffentlich. Ganze Songs und Videos kommen nicht hinein, sonst kann sie jeder herunterladen. `npm test` lässt höchstens 60 Sekunden durch.
-- **Neues Video:** Ausschnitt als `public/assets/media/<name>.mp4` ablegen, das Startbild als `public/assets/img/<name>.webp` (960 × 540). In `public/index.html` ein `<li class="clip">` kopieren und Titel, Dateien und Länge anpassen. Ein neuer Künstler bekommt einen eigenen `<article class="collab">`. In die Zeile `collab__credit` kommt, was ZAEVEN bei allen gezeigten Songs gemacht hat, zum Beispiel „Beats von“. Gilt etwas nur für einzelne Songs, steht es darunter als Satz (`collab__note`). Dasselbe gehört in die Antwort des Support-Bots (`support-answers.js`, Thema `collabs`) und der Titel dort in `SONG`. Vergisst man das, meldet es `npm test`.
+- **Neues Video:** Ausschnitt als `public/assets/media/<name>.mp4` ablegen, das Startbild als `public/assets/img/<name>.webp` (960 × 540). In `public/index.html` ein `<li class="clip">` kopieren und Titel, Dateien und Länge anpassen. Ein neuer Künstler bekommt einen eigenen `<article class="collab">`. In die Zeile `collab__credit` kommt, was ZAEVEN bei allen gezeigten Songs gemacht hat, zum Beispiel „Beats und Videos von“. Gilt etwas nur für einzelne Songs, steht es darunter als Satz (`collab__note`). Dasselbe gehört in die Antwort des Support-Bots (`support-answers.js`, Thema `collabs`) und der Titel dort in `SONG`. Vergisst man das, meldet es `npm test`.
 - **Schneiden** (hier 30 Sekunden ab 1:05), mit sauberem Anfang und Ende und so, dass es auf jedem iPhone läuft:
 
   ```bash
