@@ -121,6 +121,11 @@ const MISSING = new RegExp([
   "\\b(fehlt|fehlen|verloren|geloescht|verschwunden|weg|warte)\\b",
 ].join("|"));
 const SEVERAL = /\b(mehrere|zwei|drei|\d|verschiedene) (staedte|konzerte|termine)\b.*\b(kauf\w*|bestell\w*|buch\w*|warenkorb)\b|\b(kauf\w*|bestell\w*|buch\w*)\b.*\b(mehrere|zwei|drei|\d|verschiedene) (staedte|konzerte|termine)\b/;
+const FOR_ME = /\b(mir|mich|uns|mein\w*|unser\w*|kaufen|bestellen|buchen|brauche\w*)\b/;
+// "Könnt ihr mir ein Video machen?", "Was kostet ein Lyric Video?", but not "Das Video geht nicht" or "Wer macht die Videos?"
+const videoWish = (q) => q.has("*video*") && says(q, /\b(mach\w*|dreh\w*|produzier\w*|schneid\w*|erstell\w*|brauche\w*|bestellen|buchen|kaufen|kost\w*|preis\w*|biete\w*)\b/) && (says(q, FOR_ME) || says(q, /\b(ihr|euch|man|kost\w*|preis\w*)\b/)) && !says(q, /\b(wer|wem|selbst|selber|darf|duerfen|erlaubt|konzert\w*)\b/);
+// "Wo gibt es den ganzen Song?", "Warum ist das Video so kurz?": the page shows excerpts
+const WHOLE = /\b(ganz\w*|komplett\w*|voll\w*) (\w+ )?(songs?|lied\w*|\w*videos?|tracks?)\b|\b(songs?|lied\w*|\w*videos?|tracks?)\b.*\b(kurz|laenger|in voller laenge)\b/;
 const PRICE = "*preis*, kosten, kostet, koste, teuer*, wie viel, gebuehr*, versandkosten";
 const PRODUCT = "*produktion*, *produzier*, produzent*, beat, beats, mixing*, mastering*, abmischen, songwriting*, songtext*, *paket*, package*, tonstudio*, studio, instrumental*, demo, demos, music production, cover*, artwork*";
 const MOVING = "*animation*, ruckel*, langsam*, schnee*, schneit, *flocken, konfetti*, blinkt, blinken";
@@ -290,6 +295,7 @@ export const TOPICS = [
   { id: "program", strong: "vorband*, vorprogramm*, opener, gastauftritt*, dauer*, aftershow*, playback*, livestream*, aufgezeichnet, aufzeichnung*, singt, singst, liveband*", when: (q) => (says(q, /\bsupport ?act\w*|\bvor ?act\w*|\blive oder\b|\bspecial guests?\b|\bwie lange (geht|dauert|spielt|spielst|ist)\b|\bzu ende\b|\bwann\b.*\b(ende|endet)\b|\bwer (spielt|tritt|ist)\b.*\b(noch|sonst)\b/) && !q.has(`aktion*, rabatt*, *gewinn*, vorverkauf*, *antwort*, *angebot*, ${PRODUCT}`) ? 12 : 0) + (says(q, /\bwell?lo\b.*\b(tour|konzert|live|dabei|auftritt)\b/) ? 25 : 0),
     answer: () => ({ text: [`Dazu ist noch nichts veröffentlicht. ${NOT_YET}`], links: [NEWS], chips: ["Welche Songs spielt ZAEVEN?"] }) },
   { id: "extras", strong: "rucksack*, tasche*, kamera*, garderobe*, park*, hotel*, uebernacht*, *getraenk*, trinken, *alkohol*, bier, mitbringen, mitnehmen, hund*, rauchen, vape*, vapen, filmen, fotografieren, anreise*, auto, bahnhof*, bus, busse, shuttle*, zug, bahn, schliessfach*, powerbank*, hausordnung*", some: "essen, foto*",
+    when: (q) => (says(q, /\b(darf|duerfen)\b.*\bvideos?\b|\bvideos?\b.*\berlaubt\b|\bkonzert\w*\b.*\bvideos?\b.*\b(mach\w*|dreh\w*|aufnehm\w*)\b/) ? 12 : 0),
     answer: () => ({ text: [`Das hängt von der Location ab, und die steht noch nicht fest. ${NOT_YET}`], links: [NEWS], form: form("Frage zum Konzertabend", "In welche Stadt gehst du?") }) },
   { id: "age", strong: "mindestalter*, alter, *altersgrenze*, *altersbeschraenkung*, minderjaehrig*, muttizettel*, jugendschutz*, erziehungs*, kind, kinder, tochter, sohn, u16, u18, fsk, *ausweis*", some: RELATIVES,
     when: (q) => (q.has(`${PRODUCT}, song, songs, lied, track`) ? -9 : says(q, /\bab (wie viel|wann|welchem alter|\d+)\b.*\b(jahr\w*|darf|rein)\b|\bwie alt (muss|darf|sollte|muessen)\b/) ? 9 : q.minor ? 8 : q.has("*ausweis*") ? 3 : 0),
@@ -328,13 +334,15 @@ export const TOPICS = [
       if (says(q, MISSING)) return { text: ["Die Bestätigungsmail kommt sofort nach der Anmeldung. Schau bitte im Spam-Ordner nach und prüf, ob deine Adresse richtig geschrieben war. Sonst melde dich einfach noch einmal an."], links: [NEWS], form: form("Newsletter", "Mit welcher E-Mail-Adresse hast du dich angemeldet?") };
       return { text: ["Im Tour-Newsletter bekommst du jeden Freitag eine neue Info zur Tour. Nach der Anmeldung kommt eine Mail: einmal bestätigen, dann bist du dabei."], links: [NEWS] };
     } },
-  { id: "collabs", strong: "kollab*, collab*, zusammengearbeitet, zusammenarbeit*, welllo*, wello*, *feature*, feat, leerlauf*, *lyric*", when: (q) => (says(q, /\bmit wem\b|\balles faellt\b|\beinsam wach\b|\bwell?lo\b|\bleerlauf\b/) ? 8 : 0),
-    answer: () => ({ text: ["Zum Beispiel mit WELLLO. Auf der Startseite siehst du Ausschnitte aus den Lyric Videos zu „Leerlauf“, „Alles fällt“ und „Einsam wach“."], links: [["Zu den Kollabos", "/#kollabos"]], chips: ["Ich will einen eigenen Song machen"] }) },
+  { id: "collabs", strong: "kollab*, collab*, zusammengearbeitet, zusammenarbeit*, welllo*, wello*, *feature*, feat, leerlauf*, *lyric*",
+    when: (q) => (says(q, /\bmit wem\b|\balles faellt\b|\beinsam wach\b|\bwell?lo\b|\bleerlauf\b/) ? 8 : 0) + (says(q, /\b(wer|wem)\b.*\b(beats?|\w*videos?)\b|\b(beats?|\w*videos?)\b.*\b(wem|selbst|selber)\b/) && !says(q, FOR_ME) ? 12 : 0),
+    answer: () => ({ text: ["ZAEVEN hat zum Beispiel mit WELLLO gearbeitet: Die Beats und die Lyric Videos zu „Leerlauf“, „Alles fällt“ und „Einsam wach“ sind von ZAEVEN. Ausschnitte siehst du auf der Startseite."], links: [["Zu den Kollabos", "/#kollabos"]], chips: ["Ich will einen eigenen Song machen"] }) },
   { id: "production", strong: PRODUCT, some: "song, musik, label, release*, aufnahme*, rapper*, saenger*",
-    when: (q) => (says(q, /\b(song|songs|lied|musik|track|stimme)\b.*\b(mach\w*|aufnehm\w*|aufnimmt|\w*misch\w*|mix\w*|master\w*|produzier\w*|veroeffentlich\w*)\b/) ? 9 : 0) + (q.has(`${PRODUCT}, song, songs, lied, track`) && q.has(PRICE) ? 9 : 0) + (q.has("*musikpaket*, *produktion*, *package*") && (q.minor || says(q, /\b(wie lange|raten\w*|rechte)\b/)) ? 9 : 0) + (says(q, /\brechte?\b.*\b(song|songs|musik|beat|track)\b/) ? 12 : 0),
+    when: (q) => (says(q, /\b(song|songs|lied|musik|track|stimme)\b.*\b(mach\w*|aufnehm\w*|aufnimmt|\w*misch\w*|mix\w*|master\w*|produzier\w*|veroeffentlich\w*)\b/) ? 9 : 0) + (q.has(`${PRODUCT}, song, songs, lied, track`) && q.has(PRICE) ? 9 : 0) + (q.has("*musikpaket*, *produktion*, *package*") && (q.minor || says(q, /\b(wie lange|raten\w*|rechte)\b/)) ? 9 : 0) + (says(q, /\brechte?\b.*\b(song|songs|musik|beat|track)\b/) ? 12 : 0) + (videoWish(q) ? 14 : 0),
     answer: (q) => {
       const page = "/music-production.html";
       const links = [["Pakete ansehen", `${page}#pakete`], ["Anfrage stellen", `${page}#anfrage`]];
+      if (videoWish(q)) return { text: ["Videos gehören zu keinem unserer Pakete. Schreib dem Team, was du vorhast, dann bekommst du eine Antwort per E-Mail."], links: [["Beispiele ansehen", "/#kollabos"], links[0]], form: form("Video", "Zu welchem Song, und wo soll das Video laufen?") };
       if (q.minor || says(q, /\b(minderjaehrig|unter 18)\b/)) return { text: ["Unter 18 kannst du nicht direkt buchen, aber kostenlos anfragen. Deine Eltern stimmen zu und unterschreiben den Vertrag mit."], links: [links[1]] };
       if (q.has("demo, demos")) return { text: [`Demos nimmt ${TOUR.label} über die Anfrage an. Schreib kurz, was du vorhast, und setz einen Link zum Song dazu.`], links: [links[1]] };
       if (says(q, /\brechte?\b/)) return { text: ["Wer welche Rechte am Song bekommt, steht im Produktionsvertrag. Den bekommst du, bevor die Produktion losgeht."], links: [["AGB Musikproduktion", "/agb-produktion.html"], links[1]] };
@@ -368,11 +376,12 @@ export const TOPICS = [
   { id: "organizer", when: (q) => (says(q, /\bwer (steckt|veranstaltet|organisiert|betreibt|macht) |\bsummer records\b|\bveranstalter\b|\banschrift\b/) ? 7 : says(q, /\bvorbeikommen\b|\b(adresse|anschrift)\b.*\b(buero|firma|label|veranstalter|euch|summer)\b/) ? 12 : 0),
     answer: () => ({ text: [`${TOUR.label} ist das Label von ZAEVEN und veranstaltet die Tour. Alle Angaben stehen im Impressum.`], links: [["Impressum", "/impressum.html"], ["Music Production", "/music-production.html"]] }) },
   { id: "partners", strong: "nordvpn*, pick em, pickem*, partner, partnern", answer: () => ({ text: ["NordVPN und pick’em sind Partner von ZAEVEN."], links: [["Zu den Partnern", "/#partner"]] }) },
-  { id: "social", when: (q) => (q.has("insta*, tiktok*, youtube*, spotify*, facebook*, social*, kanal*, soundcloud*, discord*, twitch*, snapchat*") ? 6 : says(q, /\b(hoeren|anhoeren|streamen|download\w*|herunterladen|runterladen)\b/) ? 7 : 0),
+  { id: "social", when: (q) => (says(q, WHOLE) ? 12 : 0) + (q.has("insta*, tiktok*, youtube*, spotify*, facebook*, social*, kanal*, soundcloud*, discord*, twitch*, snapchat*") ? 6 : says(q, /\b(hoeren|anhoeren|streamen|download\w*|herunterladen|runterladen)\b/) ? 7 : 0),
     answer: (q) => {
       const names = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", spotify: "Spotify" };
       const links = Object.entries(TOUR.social).filter(([, url]) => url).map(([k, url]) => [names[k] ?? k, url]);
       if (links.length) return { text: ["Hier geht es zu den offiziellen Kanälen."], links };
+      if (says(q, WHOLE)) return { text: ["Songs und Videos gibt es hier nur als Ausschnitt. Links zu den ganzen Songs haben wir noch nicht."], links: [["Zu den Kollabos", "/#kollabos"]] };
       if (says(q, /\b(hoeren|anhoeren|streamen|download\w*|herunterladen|runterladen|spotify|soundcloud)\b/)) return { text: ["Links zu den Songs gibt es hier noch nicht. Ausschnitte kannst du dir auf der Startseite bei den Kollabos ansehen."], links: [["Zu den Kollabos", "/#kollabos"], ["Zur Setlist", "/#setlist"]] };
       return { text: ["Die offiziellen Kanäle sind hier noch nicht verlinkt. Achtung: Tickets gibt es dort nirgends, nur auf zaeven.eu."], chips: ["Ist das hier die echte Seite?"] };
     } },
