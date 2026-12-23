@@ -106,11 +106,14 @@ export async function issueContext(origin) {
   return { now: t, origin: origin.replace(/\/+$/, ""), presaleOpen: t >= start, presaleText, daysUntil, status };
 }
 
-// The next issue this subscriber has not had yet (their own city's tour stop first), or the weekly update.
+// The next issue this subscriber has not had yet, or the weekly update. What cannot wait (first: true) goes before
+// the tour stop of their own city, and that goes before the rest.
 export function nextIssue(doc, ctx, slot) {
   const sent = new Set(doc.sent || []);
   const open = ISSUES.filter((i) => !sent.has(i.id) && (!i.when || i.when(ctx)));
   if (open[0]?.welcome) return open[0];
+  const urgent = open.find((i) => i.first);
+  if (urgent) return urgent;
   const own = doc.city && open.find((i) => i.showId === doc.city);
   if (own) return own;
   return open[0] || fallbackIssue(ctx, slot);

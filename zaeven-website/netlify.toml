@@ -50,6 +50,18 @@
   to = "/gewinnspiel.html"
   status = 301
 
+# Der Ticketshop: zaeven.eu/tickets
+[[redirects]]
+  from = "/tickets"
+  to = "/#tickets"
+  status = 302
+
+# Der Support-Chat, schon geöffnet: zaeven.eu/support
+[[redirects]]
+  from = "/support"
+  to = "/#support"
+  status = 302
+
 # Silvester-Special: zaeven.eu/silvester (302, weil die Adresse nächstes Jahr woanders hinführen kann)
 [[redirects]]
   from = "/silvester"

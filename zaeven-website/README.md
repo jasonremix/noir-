@@ -98,7 +98,7 @@ Netlify → Site configuration → **Environment variables** → „Add a variab
 | `RESEND_API_KEY` | für E-Mails | Schlüssel aus Schritt 4 |
 | `MAIL_FROM` | für E-Mails | Absender, z. B. `ZAEVEN Tickets <tickets@deine-domain.de>` (Domain muss bei Resend bestätigt sein). Typische Tippfehler vom Handy wie `‹ ›` statt `< >` oder ein Leerzeichen in der Adresse korrigiert die Seite selbst; ist der Wert gar keine Adresse, steht das im Funktions-Log. |
 | `MAIL_REPLY_TO` | nein | Adresse, an die Antworten auf Ticket- und Newsletter-Mails gehen |
-| `ANFRAGE_AN` | nein | Adresse, an die Anfragen, Buchungen und Widerrufe für Musikpakete gehen. Ohne sie gehen sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. |
+| `ANFRAGE_AN` | nein | Adresse, an die Nachrichten aus dem Support-Chat gehen, außerdem Anfragen, Buchungen und Widerrufe für Musikpakete. Ohne sie gehen sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. |
 | `NEWSLETTER_FROM` | nein | eigener Absender für den Newsletter, z. B. `ZAEVEN Tour <news@deine-domain.de>`. Ohne ihn kommt der Newsletter von `MAIL_FROM`. |
 | `SITE_URL` | nein | nur falls die Links in den Newsletter-Mails auf eine andere Adresse zeigen sollen als die Hauptdomain der Netlify-Seite |
 | `PRESALE_START` | nein | nur zum Testen: z. B. `2026-12-01T10:00:00+01:00`, öffnet den Shop sofort. **Vor dem echten Start wieder löschen.** |
@@ -173,8 +173,9 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Mehrere Handys gleichzeitig sind kein Problem, ein Ticket kommt trotzdem nur einmal rein.
   - Ohne Kamera kann man den Code auch abtippen.
   - Unten steht die Liste: verkauft und eingecheckt, pro Stadt.
+- **Kurze Links für Posts und Stories:** `/tickets`, `/silvester`, `/gewinnspiel` und `/support`. Sie stehen in `netlify.toml`.
 - **Erstattung:** in Stripe unter Zahlungen → „Erstatten“. Die Tickets der Bestellung werden ungültig, die Plätze gehen zurück in den Verkauf.
-- **Kunde findet sein Ticket nicht:** In Stripe die Zahlung suchen. Die Checkout-Session-ID (`cs_…`) ergibt den Link `https://<domain>/danke.html?session_id=cs_…`. Dort stehen die Tickets wieder.
+- **Kunde findet sein Ticket nicht** (die häufigste Nachricht aus dem Support-Chat): In Stripe die Zahlung suchen. Die Checkout-Session-ID (`cs_…`) ergibt den Link `https://<domain>/danke.html?session_id=cs_…`. Dort stehen die Tickets wieder.
 - **Verkauf anhalten:** `SHOP_PAUSED=1` setzen und neu deployen.
 - **Ausverkauft:** Das passiert automatisch. Ab 20 verbleibenden Tickets zeigt die Seite „Nur noch X Tickets“.
 - **Preisaktion:** In `tour-data.js` steht unter `sale`, um wie viel Prozent alle Tickets bis wann günstiger sind. Im Moment gilt `{ percent: 50, until: "2027-01-31T23:59:59+01:00" }`, also alle Preise bis 31.01.2027 halbiert.
@@ -210,7 +211,7 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Zeig nur Logos, für die du die Erlaubnis des Unternehmens hast. NordVPN verlangt sie schriftlich und erlaubt kein Drehen, Umfärben und keine Effekte ([Regeln](https://nordsecurity.com/trademark-policy)). Deshalb liegen alle Logos gerade, und ein Test achtet darauf.
   - Bekommst du Geld für Klicks oder Käufe (Partner-Link, Rabattcode), muss an der Stelle gut sichtbar „Werbung“ stehen.
 - **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records. Jedes Paket kann man direkt buchen (Stripe, wie die Tickets) oder erst unverbindlich anfragen. Beide Formulare liegen auf einer Karte, der Schalter darüber wechselt zwischen „Buchen“ (`#buchen`) und „Anfragen“ (`#anfrage`).
-  - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`netlify/lib/production.mjs`, `PACKAGES`); Gutscheine und Preisaktion gelten nicht. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
+  - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`public/assets/js/packages.js`); Gutscheine und Preisaktion gelten nicht. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
   - Pakete, Preise und Leistungen stehen direkt in `public/music-production.html`. `tests/production.test.mjs` prüft sie gegen die Liste dort, also beides zusammen ändern.
   - Jede Anfrage kommt sofort per E-Mail (Resend, Absender `MAIL_FROM`) an die Adresse in der Netlify-Variable `ANFRAGE_AN`. Ohne sie geht sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. Mit „Antworten“ schreibst du direkt der Person, die angefragt hat. Das erledigt `netlify/functions/submission-created.mjs`, das Netlify bei jeder Formular-Einsendung selbst startet.
   - Zusätzlich liegt jede Anfrage in Netlify unter **Forms** im Formular „musikproduktion“. Eine Netlify-E-Mail-Benachrichtigung brauchst du nicht.
@@ -283,6 +284,8 @@ Die Ausgaben in dieser Reihenfolge, jede Person bekommt jede nur einmal:
 
 Wer bei der Anmeldung eine Stadt gewählt hat, bekommt deren Tour-Stopp als erste Freitagsausgabe.
 
+**Silvester-Special:** Am Freitag, 25.12.2026, ab 17 Uhr bekommen alle zuerst die Ausgabe „70 % auf alle Tickets: das Silvester-Special“, vor allen anderen. In den 10 Tagen vor dem Start und bis zum Ende am 01.01.2027 steht das Special auch kurz in jeder anderen Mail, zum Beispiel in der Willkommens-Mail. Wer am 25.12. noch keine Freitagsmail bekommt, weil die Anmeldung gerade erst war, bekommt die Ausgabe am 01.01.2027 mit „Nur noch heute“. Eine Ausgabe mit `first: true` geht immer vor.
+
 Die Ausgaben bauen sich aus `tour-data.js` zusammen. Sobald dort Locations, Einlasszeiten oder Kontingente stehen, stehen sie auch in den Mails, mit dem aktuellen Ticket-Status („Vorverkauf ab …“, „Nur noch wenige Tickets“, „Ausverkauft“). Texte ändern oder neue Ausgaben ergänzen: `netlify/lib/newsletter-content.mjs`.
 
 Gut zu wissen:
@@ -290,6 +293,31 @@ Gut zu wissen:
 - Der Versand läuft über eine geplante Netlify-Funktion (`newsletter-weekly`, stündlich; sie verschickt nur freitags ab 17 Uhr). Geplante Funktionen laufen **nur auf der veröffentlichten Seite**, nicht in Deploy-Vorschauen. In Netlify unter Logs → Functions → `newsletter-weekly` sieht man jeden Lauf.
 - Die Abonnenten liegen im Netlify-Blobs-Speicher (mit Zeitpunkt und Text der Einwilligung als Nachweis). Unbestätigte Anmeldungen werden nach 14 Tagen gelöscht.
 - Der kostenlose Resend-Tarif hat ein Tages- und ein Monatslimit (zuletzt 100 Mails pro Tag und 3.000 pro Monat; aktuell bei Resend nachsehen). Jede Newsletter-Mail zählt einzeln. Wird das Limit erreicht, macht der Versand beim nächsten stündlichen Lauf weiter. Bei mehr als etwa 100 Abonnenten lohnt sich der bezahlte Tarif, damit alle am Freitag ihre Mail bekommen.
+
+## Kollabos
+
+Der Bereich „Kollabos“ auf der Startseite (`#kollabos`) zeigt, mit wem ZAEVEN schon zusammengearbeitet hat. Bisher ist das WELLLO mit „Leerlauf“, „Alles fällt“ und „Einsam wach“.
+
+- **Nur Ausschnitte:** Dieses Repository ist öffentlich. Ganze Songs und Videos kommen nicht hinein, sonst kann sie jeder herunterladen. `npm test` lässt höchstens 60 Sekunden durch.
+- **Neues Video:** Ausschnitt als `public/assets/media/<name>.mp4` ablegen, das Startbild als `public/assets/img/<name>.webp` (960 × 540). In `public/index.html` ein `<li class="clip">` kopieren und Titel, Dateien und Länge anpassen. Ein neuer Künstler bekommt einen eigenen `<article class="collab">`.
+- **Schneiden** (hier 30 Sekunden ab 1:05), mit sauberem Anfang und Ende und so, dass es auf jedem iPhone läuft:
+
+  ```bash
+  ffmpeg -ss 65 -t 30 -i original.mp4 -map_metadata -1 -vf "fade=t=in:d=0.2,fade=t=out:st=29.4:d=0.6" \
+    -af "afade=t=in:d=0.15,afade=t=out:st=29.4:d=0.6" -c:v libx264 -preset slow -crf 26 -profile:v high -pix_fmt yuv420p \
+    -c:a aac -b:a 128k -movflags +faststart public/assets/media/name.mp4
+  ```
+
+- Wird ein Video ausgetauscht, bekommt die Datei einen neuen Namen. Browser merken sich die alte einen Tag lang.
+
+## Support-Chat
+
+Unten rechts liegt auf jeder Seite eine Sprechblase, nur nicht auf der Ticket-Seite (dort könnte sie auf dem QR-Code liegen). Dahinter antwortet ein Bot. Wer nicht weiterkommt, schreibt von dort aus ans Team. Kurzer Link für Posts: `https://<domain>/support` öffnet den Chat sofort.
+
+- **Nachrichten ans Team** kommen per E-Mail an `ANFRAGE_AN` (sonst `MAIL_REPLY_TO`, sonst info@zaeven.eu), der Betreff beginnt mit „Support:“. Mit „Antworten“ schreibst du direkt der Person. Der Chat verspricht eine Antwort per E-Mail, also bitte regelmäßig ins Postfach schauen. Spätestens 6 Monate nach der letzten Antwort löschen, so steht es in der Datenschutzerklärung (Abschnitt 10).
+- **Der Bot** ist ein Programm mit festen Antworten, keine KI. Er läuft im Browser der Besucher, kostet nichts und gibt keine Fragen weiter. Preise, Termine, Aktionen, Gewinnspiel und Setlist liest er aus `tour-data.js`, die freien Plätze aus dem Ticketshop. Änderst du dort etwas, antwortet er sofort richtig.
+- **Antworten ändern oder ergänzen:** in `public/assets/js/support-answers.js`. Oben in der Datei steht, wie ein Thema aufgebaut ist. Preise und Termine nie in einen Text schreiben, sonst stimmen sie irgendwann nicht mehr. `npm test` stellt dem Bot viele Fragen und meldet, wenn eine davon woanders landet als vorher.
+- **Schutz vor Spam:** höchstens 4 Nachrichten pro Tag von einer E-Mail-Adresse, 8 von einem Internetanschluss und 25 insgesamt (`netlify/lib/support.mjs`). So bleibt vom Tageslimit bei Resend genug für die Tickets. Ist die Grenze erreicht, nennt der Chat die E-Mail-Adresse.
 
 ## Lokal ausprobieren
 

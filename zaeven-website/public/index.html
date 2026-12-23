@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="/assets/css/site.css">
   <script type="module" src="/assets/js/site.js"></script>
   <script type="module" src="/assets/js/app.js"></script>
+  <script type="module" src="/assets/js/clips.js"></script>
   <link rel="modulepreload" href="/assets/js/tour-data.js">
   <link rel="modulepreload" href="/assets/js/pricing.js">
   <link rel="modulepreload" href="/assets/js/api.js">
@@ -377,6 +378,62 @@
       </div>
     </section>
 
+    <!-- ============================================================ KOLLABOS: mit wem ZAEVEN schon zusammengearbeitet hat
+         Neue Künstler: ein weiteres <article class="collab">. Songs und Videos liegen als Ausschnitt in assets/media (README). -->
+    <section class="section collabs" id="kollabos" aria-labelledby="collabs-title">
+      <div class="section__inner">
+        <h2 class="section-title" id="collabs-title"><span>Kollabos</span></h2>
+        <p class="section-lead section-lead--light">Mit wem ZAEVEN schon zusammengearbeitet hat, mit Beispielen zum Ansehen und Anhören.</p>
+
+        <article class="collab" aria-labelledby="collab-welllo">
+          <div class="collab__head">
+            <h3 class="collab__name" id="collab-welllo">
+              <svg viewBox="0 0 660 228" role="img" aria-label="WELLLO" focusable="false">
+                <clipPath id="welllo-top"><path d="M0 6h660v222H0z"/></clipPath>
+                <path class="collab__fill" d="M4 6h12.5L35 118 57 33l22 85L98 6h12.5L87 161H74L57 76 41 161H28z"/>
+                <path d="M215 12h-55v143h55M160 83.5h46"/>
+                <g clip-path="url(#welllo-top)"><path class="collab__l" d="M267-60v235h54"/><path class="collab__l" d="M371-60v259h54"/><path class="collab__l" d="M475-60v281h54"/></g>
+                <rect x="580" y="12" width="66" height="143" rx="33"/>
+              </svg>
+            </h3>
+            <p class="collab__text">Drei Songs mit Lyric Video. Hier siehst du je einen Ausschnitt.</p>
+          </div>
+          <ul class="clips">
+            <li class="clip" data-clip>
+              <div class="clip__screen">
+                <video src="/assets/media/welllo-leerlauf.mp4" poster="/assets/img/welllo-leerlauf.webp" width="1280" height="720" controls playsinline preload="none"></video>
+                <button class="clip__play" type="button" hidden><span class="sr-only">Leerlauf abspielen</span></button>
+              </div>
+              <h4 class="clip__title">Leerlauf</h4>
+              <p class="clip__meta">Lyric Video · 0:26</p>
+            </li>
+            <li class="clip" data-clip>
+              <div class="clip__screen">
+                <video src="/assets/media/welllo-alles-faellt.mp4" poster="/assets/img/welllo-alles-faellt.webp" width="960" height="540" controls playsinline preload="none"></video>
+                <button class="clip__play" type="button" hidden><span class="sr-only">Alles fällt abspielen</span></button>
+              </div>
+              <h4 class="clip__title">Alles fällt</h4>
+              <p class="clip__meta">Lyric Video · 0:30</p>
+            </li>
+            <li class="clip" data-clip>
+              <div class="clip__screen">
+                <video src="/assets/media/welllo-einsam-wach.mp4" poster="/assets/img/welllo-einsam-wach.webp" width="960" height="540" controls playsinline preload="none"></video>
+                <button class="clip__play" type="button" hidden><span class="sr-only">Einsam wach abspielen</span></button>
+              </div>
+              <h4 class="clip__title">Einsam wach</h4>
+              <p class="clip__meta">Lyric Video · 0:34</p>
+            </li>
+          </ul>
+          <p class="collab__note">Die Songs erzählen von Erschöpfung und Einsamkeit. Wenn es dir selbst nicht gut geht: Die TelefonSeelsorge ist rund um die Uhr da, kostenlos unter <a href="tel:08001110111">0800 1110111</a>.</p>
+        </article>
+
+        <div class="collabs__cta">
+          <p>Du willst selbst einen Song machen? Summer Records, das Label von ZAEVEN, produziert ihn mit dir.</p>
+          <a class="btn btn--paper" href="/music-production.html">Zur Music Production</a>
+        </div>
+      </div>
+    </section>
+
     <!-- ============================================================ MERCH (erscheint erst mit merch.open: true in tour-data.js) -->
     <section class="section merch" id="merch" aria-labelledby="merch-title" data-merch hidden>
       <div class="section__inner">
@@ -473,6 +530,12 @@
             <p>Bei Konzerttickets gibt es kein gesetzliches Widerrufsrecht (§&nbsp;312g Abs.&nbsp;2 Nr.&nbsp;9 BGB). Fällt ein Konzert aus, bekommst du dein Geld zurück. Alles Weitere steht in den <a href="/agb.html">Ticket-AGB</a>.</p>
           </details>
         </div>
+        <!-- "#support": öffnet den Chat (site.js). Ohne JavaScript steht hier die E-Mail-Adresse. -->
+        <div class="faq__more" id="support">
+          <p class="faq__ask">Deine Frage ist nicht dabei?</p>
+          <p>Frag unseren Support: Der Bot antwortet sofort, das Team per E-Mail an <a href="mailto:info@zaeven.eu">info@zaeven.eu</a>.</p>
+          <a class="btn" href="mailto:info@zaeven.eu" data-support>Support-Chat öffnen</a>
+        </div>
       </div>
     </section>
 
@@ -513,9 +576,11 @@
               <li><a href="#tour">Tourdaten</a></li>
               <li><a href="#tickets">Tickets</a></li>
               <li><a href="#setlist">Setlist</a></li>
+              <li><a href="#kollabos">Kollabos</a></li>
               <li data-merch hidden><a href="#merch">Merch</a></li>
               <li><a href="#newsletter">Newsletter</a></li>
               <li><a href="#faq">Fragen &amp; Antworten</a></li>
+              <li><a href="#support">Support-Chat</a></li>
               <li><a href="#partner">Partner</a></li>
             </ul>
           </div>

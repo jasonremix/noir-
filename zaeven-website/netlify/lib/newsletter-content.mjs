@@ -7,6 +7,8 @@
 //     nicht hatte – jede Woche also eine andere Info. Wer eine Stadt angegeben hat, bekommt den Tour-Stopp
 //     seiner Stadt zuerst.
 //   * Ausgaben mit `when` gehen nur raus, solange `when` true ergibt (z. B. kein Tour-Stopp nach dem Konzert).
+//   * Eine Ausgabe mit first: true geht vor allen anderen raus (z. B. das Silvester-Special am 25.12.2026).
+//     In den anderen Ausgaben dieser Tage steht das Special kurz mit drin (renderIssue).
 //   * Sind alle Ausgaben verschickt, kommt jede Woche ein kurzes Tour-Update mit den nächsten Terminen
 //     (fallbackIssue), bis die Tour vorbei ist.
 //
@@ -19,7 +21,8 @@
 //   { cards: [{ title: "…", lines: ["…"] }] }   { button: { label: "…", href: "/#tickets" } }
 //   Eine Karte mit sponsored: true bekommt darunter "spendiert von Summer Records" mit dem kleinen Logo.
 // Links, die mit "/" anfangen, werden automatisch zur vollen Adresse der Website.
-import { TOUR, formatDate, formatPrice, priceAt, saleAt, saleHeadline } from "../../public/assets/js/tour-data.js";
+import { TOUR, formatDate, formatPrice, priceAt, saleAt, saleHeadline, specialPhase, specialPeriodText, specialTerms, berlinParts, hourText } from "../../public/assets/js/tour-data.js";
+import { specialPrice } from "../../public/assets/js/pricing.js";
 import { perkList } from "../../public/assets/js/perks.js";
 
 // Freitag (0 = Sonntag … 5 = Freitag), 17 Uhr deutscher Zeit. Die Tour-Konzerte sind auch freitags.
@@ -67,6 +70,20 @@ const priceText = (cat, t) => {
 const prices = (c) => TOUR.categories.map((cat) => `${cat.name}: ${priceText(cat, c.now)}`).join(" · ");
 const saleNote = (c) => (saleAt(c.now) ? [{ p: `${saleHeadline()}!` }] : []);
 
+// ---- Silvester-Special (TOUR.special): ab 10 Tage vor dem Start eine Nachricht wert, danach bis zur letzten Minute
+const specialNews = (c) => {
+  const phase = specialPhase(c.now);
+  return phase === "active" || (phase === "before" && Date.parse(TOUR.special.start) - c.now <= 10 * 864e5);
+};
+const specialPrices = () => TOUR.categories.map((cat) => `${cat.name}: ${formatPrice(specialPrice(cat))} statt ${formatPrice(cat.price)}`);
+// "Nur noch heute bis 23:59 Uhr" am letzten Tag, vorher der ganze Zeitraum
+const lastDay = (c) => {
+  const [end, today] = [TOUR.special.until, c.now].map(berlinParts);
+  return `${end.day}.${end.month}.${end.year}` === `${today.day}.${today.month}.${today.year}` ? end : null;
+};
+const specialTime = (c) => (lastDay(c) ? `Nur noch heute bis ${hourText(lastDay(c))} mit dem Code ${TOUR.special.code}` : `Mit dem Code ${TOUR.special.code} vom ${specialPeriodText()}`);
+const isChristmas = (c) => Boolean(TOUR.christmas) && c.now >= Date.parse(TOUR.christmas.start) && c.now <= Date.parse(TOUR.christmas.until);
+
 export const ISSUES = [
   {
     id: "willkommen",
@@ -84,6 +101,29 @@ export const ISSUES = [
         { button: { label: "Zur Tour-Website", href: "/#tour" } },
       ],
     }),
+  },
+  {
+    id: "silvester-special-2026",
+    first: true,
+    when: specialNews,
+    render: (c) => {
+      const s = TOUR.special;
+      const offer = `${s.percent} % auf alle Tickets`;
+      return {
+        subject: lastDay(c) ? `Nur noch heute: ${offer}` : `${offer}: das ${s.name}`,
+        preheader: `${specialTime(c)}.`,
+        blocks: [
+          { h: offer },
+          { p: `${isChristmas(c) ? "Frohe Weihnachten! " : ""}Zum Jahreswechsel bekommst du mit unserem Code ${s.percent} % Rabatt auf den Normalpreis, in allen ${total} Städten.` },
+          { cards: [{ title: `Code: ${s.code}`, lines: [lastDay(c) ? `Nur noch heute bis ${hourText(lastDay(c))}` : `Gültig vom ${specialPeriodText()}`] }] },
+          { list: specialPrices() },
+          { button: { label: `Zum ${s.name}`, href: "/#silvester" } },
+          { p: "So geht es: Leg deine Tickets in den Warenkorb, gib den Code unter „Gutscheincode“ ein und tippe auf „Einlösen“. Ob groß oder klein geschrieben, ist egal." },
+          ...(specialPhase(c.now) === "before" && saleAt(c.now) ? [{ p: `Du willst nicht so lange warten? Ohne Code gilt schon jetzt: ${saleHeadline()}.` }] : []),
+          { p: specialTerms() },
+        ],
+      };
+    },
   },
   {
     id: "die-erste-tournee",
@@ -170,6 +210,19 @@ export const ISSUES = [
     }),
   },
 ];
+
+// Eine Ausgabe für den Versand. Solange das Silvester-Special ansteht oder läuft, steht es vor dem Knopf am Ende kurz
+// mit drin, auch in der Willkommens-Mail: Wer sich kurz vor Weihnachten anmeldet, bekommt die eigene Ausgabe erst später.
+export function renderIssue(issue, c) {
+  const r = issue.render(c);
+  if (issue.first || !specialNews(c)) return r;
+  const s = TOUR.special;
+  const note = [
+    { cards: [{ title: `${s.name}: ${s.percent} %`, lines: [specialTime(c), ...specialPrices()] }] },
+    { button: { label: `Zum ${s.name}`, href: "/#silvester" } },
+  ];
+  return { ...r, blocks: [...r.blocks.slice(0, -1), ...note, r.blocks.at(-1)] };
+}
 
 // Wenn alle Ausgaben verschickt sind: jede Woche die nächsten (bis zu 3) Termine mit aktuellem Ticket-Stand.
 // Gibt null zurück, wenn kein Konzert mehr bevorsteht – dann geht keine Mail raus.

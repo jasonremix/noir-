@@ -2,6 +2,7 @@
 // a plain-text version, and the unsubscribe headers that Gmail, Outlook & co. expect.
 import { TOUR } from "../../public/assets/js/tour-data.js";
 import { sponsorHtml } from "./mail.mjs";
+import { renderIssue } from "./newsletter-content.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const abs = (origin, href) => (/^https?:\/\//.test(href) ? href : origin + href);
@@ -61,7 +62,7 @@ ${footerHtml}
 
 // A weekly issue (or the welcome issue) for one subscriber.
 export function renderIssueMail(issue, ctx, { unsubPage, unsubOneClick }) {
-  const r = issue.render(ctx);
+  const r = renderIssue(issue, ctx);
   const host = ctx.origin.replace(/^https?:\/\//, "");
   const footerHtml = `Du bekommst diese Mail, weil du dich auf ${esc(host)} für den ${esc(TOUR.artist)} Tour-Newsletter angemeldet hast. <a href="${esc(unsubPage)}" style="color:${C.purple};font-weight:bold">Newsletter abmelden</a>`;
   const html = layout({ origin: ctx.origin, preheader: r.preheader, kicker: "Tour-Newsletter", blocks: r.blocks, footerHtml });

@@ -8,7 +8,7 @@
 // Storage (Netlify Blobs):
 //   widerruf/<id>          time of receipt only. A second click on the same form sends exactly the same mails, which
 //                          Resend then drops as duplicates. <id> is a hash, nobody can read names from it.
-//   widerruf-tag/<date>    how many declarations came in that day, in total and per (hashed) address, against abuse
+//   widerruf-tag/<date>    how many declarations came in that day, against abuse (limit.mjs)
 import crypto from "node:crypto";
 import { ShopError, store, now, log } from "./deps.mjs";
 import { ticketMailReady, sendMail } from "./mail.mjs";
@@ -16,6 +16,7 @@ import { normalizeEmail } from "./newsletter.mjs";
 import { inquiryRecipient, esc } from "./inquiry.mjs";
 import { SITE, mailTable, mailWrap } from "./production.mjs";
 import { ticketSecret } from "./shop.mjs";
+import { countToday } from "./limit.mjs";
 
 const MAX_PER_ADDRESS = 5; // per day
 const MAX_PER_DAY = 100;
@@ -31,20 +32,6 @@ function clean(value, max, message) {
   // The acknowledgment repeats what was typed in, so nobody can use it to mail links to strangers.
   if (/https?:|www\.|\/\//i.test(s)) throw new ShopError("invalid", "Bitte schreib keine Links in das Formular.");
   return s.slice(0, max);
-}
-
-async function countToday(address, t) {
-  const key = `widerruf-tag/${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date(t))}`;
-  const who = hash(address);
-  for (let i = 0; i < 8; i++) {
-    const cur = await store().getWithMetadata(key, { type: "json" });
-    const doc = cur?.data ?? { total: 0, by: {} };
-    if (doc.total >= MAX_PER_DAY || (doc.by[who] ?? 0) >= MAX_PER_ADDRESS) throw new ShopError("limit", `Hier sind heute schon zu viele Widerrufe eingegangen. ${ELSEWHERE}`, 429);
-    const next = { total: doc.total + 1, by: { ...doc.by, [who]: (doc.by[who] ?? 0) + 1 } };
-    const res = await store().setJSON(key, next, cur ? { onlyIfMatch: cur.etag } : { onlyIfNew: true });
-    if (res.modified) return;
-  }
-  throw new ShopError("busy", `Gerade ist sehr viel los. ${ELSEWHERE}`, 503);
 }
 
 const rows = (d) => [
@@ -95,7 +82,9 @@ export async function withdraw({ id, name, email, contract, honeypot }) {
   d.at = (await store().get(`widerruf/${form}`, { type: "json" }))?.at;
   if (!d.at) {
     d.at = now();
-    await countToday(d.email, d.at);
+    const count = await countToday("widerruf", { total: MAX_PER_DAY, senders: [[d.email, MAX_PER_ADDRESS]] });
+    if (count === "limit") throw new ShopError("limit", `Hier sind heute schon zu viele Widerrufe eingegangen. ${ELSEWHERE}`, 429);
+    if (count !== "ok") throw new ShopError("busy", `Gerade ist sehr viel los. ${ELSEWHERE}`, 503);
     await store().setJSON(`widerruf/${form}`, { at: d.at });
   }
   const arrived = await sendMail({ ...noticeMail(d), to: inquiryRecipient(), replyTo: d.email }, { sender: "tickets", idempotencyKey: `widerruf-${form}` });

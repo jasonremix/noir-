@@ -1,8 +1,9 @@
 // The home page: prices, Silvester special, tour dates, ticket shop, cart, newsletter sign-up.
 // Menu, footer and merch are in site.js. All prices come from pricing.js, which the checkout uses too.
-import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialPeriodText, berlinParts, hourText } from "./tour-data.js";
+import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialTerms, berlinParts, hourText } from "./tour-data.js";
 import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./pricing.js";
 import { call } from "./api.js";
+import { local } from "./storage.js";
 import { perkList, sponsorHtml } from "./perks.js";
 import { initMotion, later, reveal, glue, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive } from "./motion.js";
 
@@ -171,11 +172,7 @@ function renderSpecial() {
       when.append(" Nicht warten? ", link, ".");
     }
   }
-  const types = TOUR.categories.map((c) => c.name).join(" und ");
-  const normal = TOUR.categories.map((c) => `${c.name} ${formatPrice(c.price)}`).join(", ");
-  const terms = `Gilt vom ${specialPeriodText()} für ${types} in allen Städten, solange es Tickets gibt. `
-    + `Die ${special.percent} % gehen vom Normalpreis ab (${normal})${saleAt(Date.parse(special.start)) ? " und gelten statt der Halbpreis-Aktion, nicht zusätzlich" : ""}. `
-    + `Pro Bestellung ein Code und höchstens ${TOUR.maxPerOrder} Tickets. Nicht für Music Production.`;
+  const terms = specialTerms();
   setText("[data-special-terms]", terms);
   setText("[data-special-faq-text]", `Mit dem Code ${special.code} bekommst du ${special.percent} % Rabatt auf den Normalpreis: ${TOUR.categories.map((c) => `${c.name} ${formatPrice(specialPrice(c))}`).join(", ")}. Gib ihn im Warenkorb unter „Gutscheincode“ ein. Ob groß oder klein, mit oder ohne Leerzeichen, ist egal. ${terms}`);
   if (previewShift && !$("[data-special-status]").textContent) setText("[data-special-status]", `Vorschau: So sieht die Seite ab ${from.dm} aus. Einlösen klappt erst dann.`);
@@ -206,6 +203,7 @@ async function redeem(code) {
 function say(el, text, kind) {
   el.textContent = text;
   el.className = `${el.classList.contains("shop-status") ? "shop-status" : "form-status"}${kind ? ` form-status--${kind}` : ""}`;
+  if (text && el.closest("dialog[open]")) el.scrollIntoView({ block: "nearest" }); // the cart scrolls, and on phones the message could lie outside
 }
 
 function goToShop() {
@@ -288,7 +286,7 @@ function season() {
 function initScenes() {
   initMotion();
   glue($(".collage"));
-  reveal(".section-title, .vip__perks li, .partners__list li");
+  reveal(".section-title, .vip__perks li, .collab__head, .partners__list li");
   depth($(".collage"));
   swing($("[data-pass]"));
   drive($("[data-limo]"));
@@ -507,12 +505,12 @@ function initShopForm() {
 // ------------------------------------------------------------------ cart
 function getCart() {
   try {
-    const raw = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+    const raw = JSON.parse(local.get(CART_KEY) || "[]");
     return raw.filter((i) => showById(i.showId) && categoryById(i.catId) && i.qty > 0);
   } catch { return []; }
 }
 function setCart(items) {
-  localStorage.setItem(CART_KEY, JSON.stringify(items));
+  local.set(CART_KEY, JSON.stringify(items));
   renderCart();
   updateCartButton();
   renderShopState();
@@ -520,14 +518,14 @@ function setCart(items) {
 // The voucher the buyer entered (as the server described it). The checkout checks it again.
 function getVoucher() {
   try {
-    const v = JSON.parse(localStorage.getItem(VOUCHER_KEY) || "null");
+    const v = JSON.parse(local.get(VOUCHER_KEY) || "null");
     if (!v || typeof v.code !== "string") return null;
-    if (v.until && Date.parse(v.until) < now()) { localStorage.removeItem(VOUCHER_KEY); return null; }
+    if (v.until && Date.parse(v.until) < now()) { local.remove(VOUCHER_KEY); return null; }
     return v;
   } catch { return null; }
 }
 function setVoucher(v) {
-  if (v) localStorage.setItem(VOUCHER_KEY, JSON.stringify(v)); else localStorage.removeItem(VOUCHER_KEY);
+  if (v) local.set(VOUCHER_KEY, JSON.stringify(v)); else local.remove(VOUCHER_KEY);
   renderCart();
   renderShopState();
   renderSpecial();
@@ -694,6 +692,27 @@ function initCart() {
   dlg.addEventListener("close", () => { if (document.activeElement === document.body) $("[data-ticket-link]:not([hidden])")?.focus(); });
   const form = $("[data-checkout-form]");
   const status = $("[data-checkout-status]");
+  const btn = $("[data-checkout]");
+  let leaving = false; // on the way to Stripe
+  const ready = () => {
+    leaving = false;
+    btn.disabled = false;
+    btn.textContent = "Zur Kasse";
+  };
+  const refresh = async () => {
+    await loadAvailability();
+    renderAll();
+  };
+  // Back from Stripe with the browser's back button or a swipe: the page comes out of the browser's memory exactly as
+  // it was left, with the button still off. Without this nobody could try to pay again.
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    if (leaving) {
+      ready();
+      say(status, "Noch nicht bezahlt. Deine Tickets liegen noch im Warenkorb.");
+    }
+    refresh(); // prices, seats and the cart may have changed in the meantime, also in another tab
+  });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!form.agb.checked) {
@@ -703,7 +722,6 @@ function initCart() {
     }
     const items = getCart();
     if (!items.length) return;
-    const btn = $("[data-checkout]");
     btn.disabled = true;
     btn.textContent = "Kasse wird geöffnet …";
     say(status, "");
@@ -711,16 +729,14 @@ function initCart() {
     try {
       const { url } = await call("/api/checkout", { items: items.map((i) => ({ showId: i.showId, categoryId: i.catId, qty: i.qty })), voucher: getVoucher()?.code || "" }, down);
       if (!url) throw new Error(down);
+      leaving = true;
       location.href = url;
     } catch (err) {
       // the code ran out or expired in the meantime: take it out, so the cart shows the real price again
       if (["voucher_invalid", "voucher_expired", "voucher_not_yet", "voucher_used_up"].includes(err.code)) setVoucher(null);
       say(status, err.message, "error");
-      btn.disabled = false;
-      btn.textContent = "Zur Kasse";
-      await loadAvailability();
-      renderShop();
-      renderDates();
+      ready();
+      await refresh();
     }
   });
 }
@@ -869,6 +885,7 @@ async function init() {
   if (p.get("abgebrochen")) {
     say($("[data-shop-status]"), "Zahlung abgebrochen. Deine Tickets liegen noch im Warenkorb.");
     $("#tickets").scrollIntoView();
+    history.replaceState(null, "", location.pathname + location.hash); // not again after a reload
   }
 }
 

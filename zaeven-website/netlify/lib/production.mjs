@@ -1,34 +1,25 @@
 // Music Production bookings, paid via Stripe like the tickets.
 // "Weiter zur Kasse" on music-production.html posts the booking form to /api/produktion-checkout.
-// The price always comes from PACKAGES here, never from the browser. Stripe Checkout takes the payment;
+// The price always comes from PACKAGES (public/assets/js/packages.js), never from the browser. Stripe Checkout takes the payment;
 // stripe-webhook.mjs hands paid sessions with metadata.kind "produktion" to fulfillProduction(), which
 // e-mails the confirmation with the Widerrufsbelehrung to the buyer and the booking to ANFRAGE_AN.
 // Netlify Blobs only gets a marker (produktion/<session>) once both mails went out.
 // No vouchers, no price campaign: those are for tickets only.
 import crypto from "node:crypto";
 import { TOUR } from "../../public/assets/js/tour-data.js";
+import { PACKAGES, euro } from "../../public/assets/js/packages.js";
 import { ShopError, store, stripe, now, log } from "./deps.mjs";
 import { cleanAddress, sendMail } from "./mail.mjs";
 import { inquiryRecipient, esc } from "./inquiry.mjs";
 
 export const SITE = "https://zaeven.eu";
 
-// Change packages or prices here AND on music-production.html (the tests compare both).
-export const PACKAGES = [
-  { id: "01", name: "Songwriting", price: 19900 },
-  { id: "02", name: "Beat Production", price: 24900 },
-  { id: "03", name: "Mixing & Mastering", price: 14900 },
-  { id: "04", name: "Full Song Production", price: 39900 },
-  { id: "05", name: "Artist Production", price: 79900 },
-  { id: "06", name: "Release Package", price: 99900 },
-  { id: "07", name: "Complete Artist Package", price: 149900 },
-];
+export { PACKAGES };
 export const CONTRACT_OPTIONS = [
   "Digital",
   "Per Post (Zusatzleistung)",
   "Per Post mit Rückversand des unterschriebenen Originals (Zusatzleistung)",
 ];
-export const euro = (cents) => `${String(Math.round(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ".")} €`;
 export const packageLabel = (p) => `${p.id} ${p.name} · ${euro(p.price)}`;
 
 // Statutory model (Anlage 1 zu Art. 246a § 1 Abs. 2 Satz 2 EGBGB) for services. agb-produktion.html shows the same text.

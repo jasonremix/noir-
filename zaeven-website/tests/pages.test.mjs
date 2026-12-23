@@ -59,11 +59,96 @@ test("pages: the basics on every page", () => {
   }
 });
 
+test("stylesheet: no rule inside another one (iPhones before iOS 16.5 drop parts of such a block)", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/"[^"]*"/g, '""');
+  const open = [];
+  let from = 0;
+  for (const { 0: sign, index } of plain.matchAll(/[{};]/g)) {
+    const head = plain.slice(from, index).trim();
+    from = index + 1;
+    if (sign === "}") open.pop();
+    if (sign !== "{") continue;
+    assert.ok(open.every((outer) => outer.startsWith("@")), `${head} is inside ${open.at(-1)}`);
+    open.push(head);
+  }
+  assert.deepEqual(open, [], "every block is closed");
+});
+
 test("pages: the menu button has a name on every phone, also where only its three bars are left", () => {
   const rules = [...css.matchAll(/([^{}]*\.nav-toggle__label[^{}]*)\{([^}]*)\}/g)];
   assert.ok(rules.length, "small phones: the word is hidden from sight");
   for (const [, selector, body] of rules) assert.doesNotMatch(body, /display:\s*none|visibility:\s*hidden/, `${selector.trim()}: screen readers would only say "button"`);
   for (const f of SEITEN) assert.match(pages[f], /<button class="nav-toggle"[^>]*>[\s\S]*?<span class="nav-toggle__label">Menü<\/span>/, f);
+});
+
+test("pages: whoever comes back from Stripe with the back button can pay again", async () => {
+  // The browser then shows the page exactly as it was left, with the button still off ("Kasse wird geöffnet …").
+  const dir = new URL("assets/js/", PUBLIC);
+  let found = 0;
+  for (const f of (await readdir(dir)).filter((f) => f.endsWith(".js"))) {
+    const js = await readFile(new URL(f, dir), "utf8");
+    if (!/location\.(href = url|assign\(url\))/.test(js)) continue;
+    found++;
+    assert.match(js, /addEventListener\("pageshow", (async )?\(e\) => \{\s*if \(!?e\.persisted/, f);
+  }
+  assert.equal(found, 2, "ticket shop and music packages");
+});
+
+test("pages: shop, thank-you page and booking also work where the browser stores nothing (all cookies blocked)", async () => {
+  const forbidden = { get() { throw new DOMException("The operation is insecure.", "SecurityError"); }, configurable: true };
+  Object.defineProperty(globalThis, "localStorage", forbidden);
+  Object.defineProperty(globalThis, "sessionStorage", forbidden);
+  const { local, session } = await import("../public/assets/js/storage.js?blocked");
+  for (const box of [local, session]) {
+    assert.equal(box.get("cart"), null);
+    box.set("cart", "[1]");
+    assert.equal(box.get("cart"), "[1]", "kept as long as the page is open");
+    box.remove("cart");
+    assert.equal(box.get("cart"), null);
+  }
+  const real = new Map();
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k) => real.get(k) ?? null, setItem: (k, v) => real.set(k, v), removeItem: (k) => real.delete(k) } });
+  const works = (await import("../public/assets/js/storage.js?works")).local;
+  works.set("cart", "[2]");
+  assert.equal(real.get("cart"), "[2]");
+  real.delete("cart"); // bought in another tab
+  assert.equal(works.get("cart"), null, "the real storage counts, not a copy");
+  for (const f of ["app.js", "pages.js", "production.js"]) {
+    assert.doesNotMatch(await readFile(new URL(`assets/js/${f}`, PUBLIC), "utf8"), /\b(local|session)Storage\b/, `${f}: only through storage.js`);
+  }
+});
+
+// The seconds a video lasts, from its header ("mvhd": time scale and length).
+function seconds(mp4) {
+  const at = mp4.indexOf("mvhd") + 4;
+  assert.ok(at > 4, "is an MP4 file");
+  return mp4[at] === 1 ? Number(mp4.readBigUInt64BE(at + 24)) / mp4.readUInt32BE(at + 20) : mp4.readUInt32BE(at + 16) / mp4.readUInt32BE(at + 12);
+}
+
+test("Kollabos: every video is a short excerpt (the repository is public), with picture, button and the right length", async () => {
+  const clips = pages["index.html"].match(/<li class="clip"[\s\S]*?<\/li>/g);
+  assert.ok(clips.length >= 3);
+  for (const clip of clips) {
+    const title = clip.match(/class="clip__title">([^<]+)</)[1];
+    const length = seconds(await readFile(new URL(`.${clip.match(/<video src="([^"]+)"/)[1]}`, PUBLIC)));
+    assert.ok(length <= 60, `${title}: ${length} s is too long for an excerpt`);
+    const [, min, sec] = clip.match(/(\d):(\d\d)<\/p>/);
+    assert.equal(Number(min) * 60 + Number(sec), Math.floor(length), `${title}: the length on the page`);
+    assert.ok(existsSync(new URL(`.${clip.match(/ poster="([^"]+)"/)[1]}`, PUBLIC)), `${title}: picture`);
+    assert.match(clip, /<video[^>]+ controls playsinline preload="none">/, `${title}: nothing loads before the tap, and it plays without JavaScript`);
+    assert.ok(clip.includes(`<span class="sr-only">${title} abspielen</span>`), `${title}: name of the button`);
+  }
+});
+
+test("pages: every short link leads somewhere", () => {
+  const links = [...toml.matchAll(/^\s*from = "([^"]+)"\s*\n\s*to = "([^"]+)"/gm)];
+  assert.ok(links.some(([, from]) => from === "/tickets"), "people type zaeven.eu/tickets");
+  for (const [, from, to] of links) {
+    const { pathname, hash } = new URL(to, "https://zaeven.example/");
+    const page = pages[pathname === "/" ? "index.html" : pathname.slice(1)];
+    assert.ok(page, `${from} -> ${to}`);
+    if (hash) assert.ok(ids(page).includes(hash.slice(1)), `${from} -> ${to}: no such anchor`);
+  }
 });
 
 test("pages: Google finds the right ones, each under its own address", () => {
