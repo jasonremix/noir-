@@ -10,6 +10,7 @@
 //  shows         Die 12 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
 //  capacity      Wie viele Tickets pro Ticketart in dieser Stadt verkauft werden dürfen.
 //                null = noch nicht festgelegt -> in dieser Stadt wird NICHT verkauft ("Bald verfügbar").
+//  fanbox        Ankündigung der Fanbox auf der Startseite, im Support-Bot und im Newsletter. "" = keine Ankündigung.
 //  merch         Merch-Shop bei Shopify: Menüpunkt "Merch" und Merch-Bereich erscheinen erst mit open: true.
 
 export const TOUR = {
@@ -79,6 +80,11 @@ export const TOUR = {
 
   // Hinweis im Ticketshop auf neue Tickets. "" = kein Hinweis.
   ticketNews: "Bald kommen neue Tickets dazu.",
+
+  // Fanbox: Hier steht ihr Name. Solange er da steht, kündigen Startseite, Support-Bot und Newsletter sie als "vielleicht
+  // bald" an, limitiert auf der Tour. "" = keine Ankündigung. Steht mehr fest (Inhalt, Preis, Termin), müssen die Texte
+  // dazu neu geschrieben werden: public/index.html, support-answers.js und netlify/lib/newsletter-content.mjs.
+  fanbox: "ZAEVEN Fanbox 2027",
 
   // Merch-Shop (Shirts, Hoodies, Handyhüllen …) bei Shopify. Bezahlt wird dort, getrennt von den Tickets.
   //  open  false = Menüpunkt "Merch" und Merch-Bereich bleiben ausgeblendet (solange der Shop noch ein Passwort hat).

@@ -173,7 +173,7 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Mehrere Handys gleichzeitig sind kein Problem, ein Ticket kommt trotzdem nur einmal rein.
   - Ohne Kamera kann man den Code auch abtippen.
   - Unten steht die Liste: verkauft und eingecheckt, pro Stadt.
-- **Kurze Links für Posts und Stories:** `/tickets`, `/silvester`, `/gewinnspiel` und `/support`. Sie stehen in `netlify.toml`.
+- **Kurze Links für Posts und Stories:** `/tickets`, `/silvester`, `/gewinnspiel`, `/fanbox` und `/support`. Sie stehen in `netlify.toml`.
 - **Erstattung:** in Stripe unter Zahlungen → „Erstatten“. Die Tickets der Bestellung werden ungültig, die Plätze gehen zurück in den Verkauf.
 - **Kunde findet sein Ticket nicht** (die häufigste Nachricht aus dem Support-Chat): In Stripe die Zahlung suchen. Die Checkout-Session-ID (`cs_…`) ergibt den Link `https://<domain>/danke.html?session_id=cs_…`. Dort stehen die Tickets wieder.
 - **Verkauf anhalten:** `SHOP_PAUSED=1` setzen und neu deployen.
@@ -207,6 +207,10 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Zum Shop-Start in Shopify das Passwort entfernen und hier `open: true` setzen. Dann erscheinen beide, und „Zum Merch-Shop“ führt zur `url`.
   - Ist die Adresse shop.zaeven.eu mit Shopify verbunden, trägst du sie als `url` ein (mit `https://`).
   - Bezahlt wird Merch im Shopify-Shop, getrennt von den Tickets. Impressum, Datenschutz, AGB und Widerrufsbelehrung für den Merch richtest du in Shopify ein (Einstellungen → Richtlinien).
+- **Fanbox:** Die „ZAEVEN Fanbox 2027“ ist als „vielleicht bald, limitiert auf der Tour“ angekündigt: mit einem Bereich vor dem Newsletter (`/fanbox`), im Support-Bot und mit einem Satz in der Willkommens-Mail und im Silvester-Newsletter.
+  - Ein Schalter steuert alles: `fanbox` in `tour-data.js`. Leer (`""`) blendet die Ankündigung überall aus.
+  - Inhalt, Preis und Termin stehen nirgends, denn sie sind noch offen. Ein Test achtet darauf, dass Website, Bot und Newsletter dasselbe sagen.
+  - Steht die Fanbox fest, die Texte in `public/index.html`, `support-answers.js` und `newsletter-content.mjs` neu schreiben und den Test (`tests/fanbox.test.mjs`) anpassen.
 - **Partner:** Die Logos stehen direkt in `public/index.html` im Abschnitt `PARTNER`, ein `<li>` pro Partner, dazu der Satz mit den Namen. Die Bilder liegen als `partner-….webp` in `public/assets/img/`, ohne leeren Rand und rund 450 px breit.
   - Zeig nur Logos, für die du die Erlaubnis des Unternehmens hast. NordVPN verlangt sie schriftlich und erlaubt kein Drehen, Umfärben und keine Effekte ([Regeln](https://nordsecurity.com/trademark-policy)). Deshalb liegen alle Logos gerade, und ein Test achtet darauf.
   - Bekommst du Geld für Klicks oder Käufe (Partner-Link, Rabattcode), muss an der Stelle gut sichtbar „Werbung“ stehen.
@@ -359,3 +363,4 @@ Alle Seiten sprechen über `public/assets/js/api.js` mit dem Server. So bekommen
 - [ ] Alte Ticket-Alarm-Anmeldungen in Netlify löschen, falls noch welche da sind
 - [ ] Social-Links eintragen
 - [ ] Shopify-Shop öffnen, dann `merch.open: true`
+- [ ] Fanbox: Kommt sie, und wenn ja, was ist drin, was kostet sie, und wo gibt es sie?

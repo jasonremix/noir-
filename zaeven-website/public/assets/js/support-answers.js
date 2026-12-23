@@ -359,8 +359,12 @@ export const TOPICS = [
     answer: () => {
       const url = merchUrl();
       return url ? { text: ["Shirts, Hoodies, Handyhüllen und mehr gibt es im Merch-Shop. Er läuft über Shopify, du bezahlst dort getrennt von deinen Tickets."], links: [["Zum Merch-Shop", url]] }
-        : { text: ["Merch gibt es hier im Moment noch nicht. Sobald der Merch-Shop offen ist, findest du ihn oben im Menü."], links: [NEWS] };
+        : { text: ["Merch gibt es hier im Moment noch nicht. Sobald der Merch-Shop offen ist, findest du ihn oben im Menü."], links: [NEWS], chips: TOUR.fanbox ? ["Was ist die Fanbox?"] : [] };
     } },
+  { id: "fanbox", solo: true, strong: "fanbox*", when: (q) => (says(q, /\bfan ?box\w*|\bbox\b/) ? 20 : 0),
+    answer: () => (TOUR.fanbox
+      ? { text: [`Vielleicht gibt es bald die ${TOUR.fanbox}, limitiert auf der Tour. Kaufen kannst du sie noch nicht. Inhalt, Preis und Termin kenne ich auch noch nicht.`, "Sobald es Neues gibt, steht es auf der Startseite und im Tour-Newsletter."], links: [["Zur Fanbox", "/#fanbox"], NEWS] }
+      : { text: ["Eine Fanbox ist im Moment nicht angekündigt."], links: [NEWS] }) },
   { id: "booking", strong: "booking*, promo, presse*, interview*, *akkredit*, *sponsor*, gaesteliste*, promo pool, bemuster*, kooperation*, *management*, radio*, zeitung*, magazin*, journalist*, reporter*, redaktion*, podcast*, berichten", some: "auftritt*, auflegen",
     when: (q) => (says(q, /\bzaeven\b.*\b(buchen|auftreten|auflegen|engagieren|einladen)\b|\b(auf|bei|fuer) (mein\w*|unser\w*|eine\w*) (party|feier|event|hochzeit|geburtstag|club|festival|veranstaltung|abiball)\b|\bdjs?\b|\bpartner (werden|sein)\b|\b(wir sind|bin) (ein\w* )?(club|agentur|festival|verein|schule|label|radio|band|dj|veranstalter)\b|\b(feature|collab\w*|kollab\w*|zusammenarbeiten)\b.*\b(haben|machen|mit (dir|euch|ihm|zaeven))\b/) ? 10 : 0),
     answer: () => ({ text: ["Booking, Presse, DJ-Promo und Kooperationen klärt das Team direkt. Schreib kurz, wer du bist und worum es geht."], form: form("Booking, Presse oder Kooperation", "Wer bist du, worum geht es, und gibt es schon einen Termin?", true) }) },

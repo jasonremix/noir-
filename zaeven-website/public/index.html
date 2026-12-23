@@ -435,6 +435,45 @@
       </div>
     </section>
 
+    <!-- ============================================================ FANBOX (Ankündigung, solange fanbox in tour-data.js einen Namen hat) -->
+    <section class="section fanbox" id="fanbox" aria-labelledby="fanbox-title" data-fanbox>
+      <div class="section__inner fanbox__inner">
+        <div class="fanbox__text">
+          <h2 class="section-title" id="fanbox-title"><span>ZAEVEN <br>Fanbox 2027</span></h2>
+          <p class="fanbox__big">Vielleicht gibt es bald eine Fanbox, limitiert auf der Tour.</p>
+          <p>Sobald es Neues gibt, liest du es hier und im <a href="#newsletter">Tour-Newsletter</a>.</p>
+        </div>
+        <!-- Die Box: Auf ihr steht nur, was bekannt ist. Tippt man sie an, geht der Deckel noch einmal auf (motion.js). -->
+        <div class="fanbox__art" aria-hidden="true" data-fanbox-art>
+          <span class="fanbox__rays"></span>
+          <svg class="fanbox__box" viewBox="0 58 600 460" focusable="false">
+            <defs>
+              <pattern id="fb-paper" width="600" height="600" patternUnits="userSpaceOnUse"><image href="/assets/img/purple-bg.jpg" width="600" height="600" preserveAspectRatio="xMidYMid slice"/></pattern>
+              <linearGradient id="fb-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cfb0e2"/><stop offset=".7" stop-color="#fff"/></linearGradient>
+              <radialGradient id="fb-glow"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#ecd3f8" stop-opacity=".5"/><stop offset="1" stop-color="#cfb0e2" stop-opacity="0"/></radialGradient>
+            </defs>
+            <path class="fanbox__shadow" d="M82 426L400 482L530 404L594 430L438 510L106 454Z"/>
+            <path class="fanbox__cut" d="M70 214L400 252L540 190L528 402L400 480L82 424Z"/>
+            <path class="fanbox__cut fanbox__lid" d="M56 168L214 108L556 140L552 188L402 258L60 216Z"/>
+            <path class="fanbox__light" d="M72 214L400 252L540 190V118L404 196L66 190Z" fill="url(#fb-light)"/>
+            <path fill="url(#fb-paper)" d="M70 214L400 252L540 190L528 402L400 480L82 424Z"/>
+            <path class="fanbox__front" d="M70 214L400 252V480L82 424Z"/><path class="fanbox__side" d="M400 252L540 190L528 402L400 480Z"/>
+            <path class="fanbox__band" d="M76 352L401 403L400 458L79 404Z"/><path class="fanbox__band fanbox__band--side" d="M401 403L535 329L532 382L400 458Z"/>
+            <use class="fanbox__logo" href="#logo-path" transform="matrix(1 .122 .027 1 70 214)" x="33" y="36" width="264" height="21.200"/>
+            <text class="fanbox__name" transform="matrix(1 .138 .027 1 239 361)">Fanbox 2027</text>
+            <text class="fanbox__limit" transform="matrix(1 .16 .028 1 239 415)">Limitiert auf der Tour</text>
+            <g transform="matrix(.7 -.37 -.03 .984 400 252)"><g transform="rotate(-5 100 84)"><path class="fanbox__label" d="M46 36L154 34L156 128L44 130Z"/><text class="fanbox__what" x="100" y="59">Inhalt</text><text class="fanbox__q" x="101" y="121">?</text></g></g>
+            <ellipse class="fanbox__glow" cx="440" cy="206" rx="190" ry="74" fill="url(#fb-glow)"/>
+            <g class="fanbox__lid">
+              <path fill="url(#fb-paper)" d="M56 168L214 108L556 140L552 188L402 258L60 216Z"/>
+              <path class="fanbox__top" d="M56 168L214 108L556 140L402 206Z"/><path class="fanbox__lip" d="M56 168L402 206V258L60 216Z"/><path class="fanbox__lip fanbox__lip--side" d="M402 206L556 140L552 188L402 258Z"/>
+              <path class="fanbox__crown" transform="matrix(.48 .054 .012 .48 200 186)" d="M8 60L14 14L36 40L58 8L78 40L104 12L110 60ZM10 62Q60 56 112 63"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
     <!-- ============================================================ MERCH (erscheint erst mit merch.open: true in tour-data.js) -->
     <section class="section merch" id="merch" aria-labelledby="merch-title" data-merch hidden>
       <div class="section__inner">

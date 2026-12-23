@@ -5,7 +5,7 @@ import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./prici
 import { call } from "./api.js";
 import { local } from "./storage.js";
 import { perkList, sponsorHtml } from "./perks.js";
-import { initMotion, later, reveal, glue, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive } from "./motion.js";
+import { initMotion, later, reveal, glue, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive, gift } from "./motion.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -290,6 +290,8 @@ function initScenes() {
   depth($(".collage"));
   swing($("[data-pass]"));
   drive($("[data-limo]"));
+  $("[data-fanbox]").hidden = !TOUR.fanbox; // it is only announced while it has a name
+  gift($("[data-fanbox-art]"), { from: ".fanbox__glow", after: 950, n: 26, colors: ["#7a2f8e", "#cfb0e2", "#f4eeea", "#4c1a59"] });
   // they burst where the drawn ones are, as long as no text and no paper is in front of that place at this width
   const night = $("[data-special]");
   const host = $(".special__sky", night);

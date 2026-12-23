@@ -56,6 +56,12 @@
   to = "/#tickets"
   status = 302
 
+# Die Ankündigung der Fanbox: zaeven.eu/fanbox (302, weil sie später eine eigene Seite bekommen kann)
+[[redirects]]
+  from = "/fanbox"
+  to = "/#fanbox"
+  status = 302
+
 # Der Support-Chat, schon geöffnet: zaeven.eu/support
 [[redirects]]
   from = "/support"
