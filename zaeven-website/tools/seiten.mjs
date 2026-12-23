@@ -28,7 +28,7 @@ const MENUE = [
   ["Music Production", "/music-production.html"],
 ];
 const FUSS = [
-  ["Tour 2027", [["Tourdaten", "#tour"], ["Tickets", "#tickets"], ["Setlist", "#setlist"], ["Kollabos", "#kollabos"], ["Merch", "#merch"], ["Newsletter", "#newsletter"], ["Fragen & Antworten", "#faq"], ["Partner", "#partner"]]],
+  ["Tour 2027", [["Tourdaten", "#tour"], ["Tickets", "#tickets"], ["Setlist", "#setlist"], ["Kollabos", "#kollabos"], ["Merch", "#merch"], ["Newsletter", "#newsletter"], ["Fragen & Antworten", "#faq"], ["Support-Chat", "#support"], ["Partner", "#partner"]]],
   ["Summer Records", [["Music Production", "/music-production.html"], ["Pakete und Preise", "/music-production.html#pakete"], ["Anfrage stellen", "/music-production.html#anfrage"]]],
   ["Rechtliches", [["Impressum", "/impressum.html"], ["Datenschutz", "/datenschutz.html"], ["Ticket-AGB", "/agb.html"], ["AGB Musikproduktion", "/agb-produktion.html"], ["Vertrag widerrufen", "/widerruf.html"]]],
 ];

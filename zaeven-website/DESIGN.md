@@ -114,6 +114,8 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Hinweis** `.notice`: lavendelfarbene Fläche mit lila Balken links, für einen wichtigen Satz über einem Formular.
 - **Buchen-Knopf auf der Paketkarte** `.package__cta`: Hauptknopf „Jetzt buchen“ (springt zum Formular „Buchen“), darunter der kleine Textlink `.package__ask` „oder erst unverbindlich anfragen“.
 - **Paketkarte** `.package`: paper-light, Ink-Rahmen, Versatzschatten. Nummer lila und kursiv, Name in Versalien, Preis groß, Leistungen mit kurzem lila Strich, Button unten. „Unsere Empfehlung“ (04): lila Rahmen, Schatten und Etikett. „Premium“ (07): dunkle Karte über die ganze Breite, Etikett in Lavendel, heller Button.
+- **Support-Bubble** `.chat-bubble`: eine ausgeschnittene lila Sprechblase mit Papierrand und hartem Schatten, fest unten rechts. Auf dem Handy 60 px breit, am Computer 76 px. Das Wort „Support“ steht erst ab 1480 px daneben, denn dort verdeckt es nichts.
+- **Support-Chat** `.chat`: oben ein dunkler Kopf mit gerissener Kante, darunter Papier. Fragen stehen rechts auf Lila, Antworten links auf einer Papierkarte mit Ink-Rahmen, Preise und Termine darin als Liste. Vorschläge `.chat__chip` sind Umriss-Knöpfe. Am Computer ist es ein Fenster neben der Seite, auf dem Handy der ganze Bildschirm. Klappt dort die Tastatur auf, passt er in den Platz darüber. Der Bot stellt sich als Bot vor, ohne erfundenen Namen und ohne Foto.
 - **Footer**: dunkel, mit gerissener Oberkante, beiden Logos (ZAEVEN und Summer Records, `summer-records.webp`) und drei Spalten: Tour 2027, Summer Records, Rechtliches (mit „Vertrag widerrufen“). Auf der Startseite steht darüber die Publikum-Silhouette.
 
 ## Bewegung
@@ -126,6 +128,7 @@ Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fli
 - **Das ZAEVEN-Logo wird nie verdeckt.** Der Schnee fällt dahinter vorbei, Feuerwerk bleibt auf Abstand.
 - **Weihnachten** (`.is-xmas`, bis 26.12.): ausgeschnittene Papierflocken, die auf Buchstaben und Karten liegen bleiben, eine gezeichnete Lichterkette, die Krone wird zur Weihnachtsmütze (nie auf einem Foto), beim Gewinnspiel ein Geschenk, aus dem das Goldene Ticket kommt.
 - **Silvester:** Feuerwerk aus Marker-Strichen. Auf Nacht in Weiß, Lavendel, Lila und Pink, auf Papier in Lila-Tönen und Pink. Schrift aus Funken nur dort, wo sie ganz zu sehen ist.
+- **Support-Bubble:** Sie ploppt einmal auf, wenn jemand auf die Website kommt, und kurz darauf bewegen sich ihre drei Punkte. Beim Weiterklicken steht sie still.
 - **Nie beides zugleich:** Der Schnee hört auf, bevor das Feuerwerk beginnt.
 - **Schnell bleiben:** Zuerst kommt die Seite: Schnee und Feuerwerk oben beginnen erst, wenn sie geladen ist. Gezeichnet wird nur, was gerade zu sehen ist. Kommt ein Handy nicht mit, fallen weniger Flocken und steigen weniger Raketen, zuletzt bleibt nur der Schnee, der schon liegt. 30 Bilder pro Sekunde reichen dafür aus, mehr zeigt ein iPhone im Stromsparmodus nie. Kein Stroboskop: Der Lichtschein einer Rakete ist klein und blass. In der Mitternachts-Show blitzt höchstens ein Zehntel der Fläche, die die WCAG (2.3.1) erlaubt.
 
