@@ -59,6 +59,21 @@ test("pages: the basics on every page", () => {
   }
 });
 
+test("stylesheet: no rule inside another one (iPhones before iOS 16.5 drop parts of such a block)", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/"[^"]*"/g, '""');
+  const open = [];
+  let from = 0;
+  for (const { 0: sign, index } of plain.matchAll(/[{};]/g)) {
+    const head = plain.slice(from, index).trim();
+    from = index + 1;
+    if (sign === "}") open.pop();
+    if (sign !== "{") continue;
+    assert.ok(open.every((outer) => outer.startsWith("@")), `${head} is inside ${open.at(-1)}`);
+    open.push(head);
+  }
+  assert.deepEqual(open, [], "every block is closed");
+});
+
 test("pages: the menu button has a name on every phone, also where only its three bars are left", () => {
   const rules = [...css.matchAll(/([^{}]*\.nav-toggle__label[^{}]*)\{([^}]*)\}/g)];
   assert.ok(rules.length, "small phones: the word is hidden from sight");

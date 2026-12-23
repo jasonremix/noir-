@@ -846,9 +846,9 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 }
 
 /* ------------------------------------------------------------------ support chat (support.js, the bubble: site.js) */
-.chat-bubble {
 /* Deploy previews only: Netlify lays its toolbar over the lower edge. Our Content-Security-Policy keeps it empty, but on a phone it would catch the taps on the bubble. */
 [data-netlify-deploy-id] { pointer-events: none !important; }
+.chat-bubble {
   position: fixed; z-index: 30; right: var(--s3); bottom: var(--s3); display: flex; align-items: center; padding: 0; border: 0; background: none; cursor: pointer;
   filter: drop-shadow(3px 3px 0 var(--ink)); transition: translate .12s ease, filter .12s ease;
 }
