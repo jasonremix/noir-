@@ -140,6 +140,7 @@ Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fli
 - Papierflächen, Schnipsel, Klebeband und Pinselstriche erzeugt `tools/make_assets.py`. Das Logo kommt als Vektor aus `assets-src/logo.json`.
 - Die Bilder sind so klein gerechnet, wie es ohne sichtbaren Unterschied geht (WebP, Startseite zusammen rund 1,1 MB). Neue Bilder bitte auch verkleinern, viele Fans kommen mit dem Handy.
 - Icons sind nur Linienzeichnungen im Marker-Stil (Krone, Stern, Feuerwerk, VIP-Leistungen) und wenige UI-Symbole als Inline-SVG. Es gibt keine Emoji und kein Icon-Paket.
+- **Website-Icon**: das „E“ aus dem Logo, also seine drei Striche, weiß auf Schwarz wie das Logo selbst. Quadratisch, das iPhone rundet die Ecken selbst. Der ganze Schriftzug wäre in dieser Größe nicht lesbar.
 - Das Vorschaubild für geteilte Links (`og.jpg`, 1200×630) baut `tools/make-og.cjs` aus dem Poster der Startseite. Darauf stehen keine Preise und keine Aktionen, denn das Bild bleibt monatelang in alten Nachrichten stehen.
 
 ## Bewusst vermieden

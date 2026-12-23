@@ -59,6 +59,23 @@ test("pages: the basics on every page", () => {
   }
 });
 
+test("pages: the website icon is there for every browser, the iPhone home screen and Google (which takes no SVG)", async () => {
+  const links = `
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+`;
+  assert.deepEqual(files.filter((f) => !pages[f].includes(links)), [], "pages without these three lines");
+  const ico = await readFile(new URL("favicon.ico", PUBLIC));
+  assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2)], [0, 1], "a real ICO file");
+  assert.deepEqual(Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + 16 * i]), [16, 32, 48]);
+  for (const [file, size] of [["icon-192.png", 192], ["apple-touch-icon.png", 180]]) {
+    const png = await readFile(new URL(file, PUBLIC));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [size, size], file);
+    assert.equal(png[25], 2, `${file}: no transparency, the iPhone would fill it with black`);
+  }
+});
+
 test("stylesheet: no rule inside another one (iPhones before iOS 16.5 drop parts of such a block)", () => {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/"[^"]*"/g, '""');
   const open = [];
