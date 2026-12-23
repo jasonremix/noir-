@@ -140,6 +140,12 @@ test("Kollabos: every video is a short excerpt (the repository is public), with 
   }
 });
 
+test("Kollabos: every artist comes with the line that says what ZAEVEN did", () => {
+  const artists = pages["index.html"].match(/<article class="collab"[\s\S]*?<\/article>/g);
+  assert.ok(artists.length >= 1);
+  for (const artist of artists) assert.match(artist, /<p class="collab__credit"><span>[^<]{4,} von<\/span> <svg[^>]+aria-label="ZAEVEN"/);
+});
+
 test("pages: every short link leads somewhere", () => {
   const links = [...toml.matchAll(/^\s*from = "([^"]+)"\s*\n\s*to = "([^"]+)"/gm)];
   assert.ok(links.some(([, from]) => from === "/tickets"), "people type zaeven.eu/tickets");

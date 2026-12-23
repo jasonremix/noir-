@@ -296,10 +296,10 @@ Gut zu wissen:
 
 ## Kollabos
 
-Der Bereich „Kollabos“ auf der Startseite (`#kollabos`) zeigt, mit wem ZAEVEN schon zusammengearbeitet hat. Bisher ist das WELLLO mit „Leerlauf“, „Alles fällt“ und „Einsam wach“.
+Der Bereich „Kollabos“ auf der Startseite (`#kollabos`) zeigt, mit wem ZAEVEN schon zusammengearbeitet hat. Bisher ist das WELLLO mit „Leerlauf“, „Alles fällt“ und „Einsam wach“: Die Beats und die Lyric Videos hat ZAEVEN gemacht, WELLLO ist mit den Ausschnitten einverstanden.
 
 - **Nur Ausschnitte:** Dieses Repository ist öffentlich. Ganze Songs und Videos kommen nicht hinein, sonst kann sie jeder herunterladen. `npm test` lässt höchstens 60 Sekunden durch.
-- **Neues Video:** Ausschnitt als `public/assets/media/<name>.mp4` ablegen, das Startbild als `public/assets/img/<name>.webp` (960 × 540). In `public/index.html` ein `<li class="clip">` kopieren und Titel, Dateien und Länge anpassen. Ein neuer Künstler bekommt einen eigenen `<article class="collab">`.
+- **Neues Video:** Ausschnitt als `public/assets/media/<name>.mp4` ablegen, das Startbild als `public/assets/img/<name>.webp` (960 × 540). In `public/index.html` ein `<li class="clip">` kopieren und Titel, Dateien und Länge anpassen. Ein neuer Künstler bekommt einen eigenen `<article class="collab">`. In die Zeile `collab__credit` kommt, was ZAEVEN gemacht hat, zum Beispiel „Beats und Videos von“. Dasselbe gehört in die Antwort des Support-Bots (Thema `collabs` in `support-answers.js`).
 - **Schneiden** (hier 30 Sekunden ab 1:05), mit sauberem Anfang und Ende und so, dass es auf jedem iPhone läuft:
 
   ```bash
