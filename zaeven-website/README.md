@@ -354,6 +354,7 @@ Alle Seiten sprechen über `public/assets/js/api.js` mit dem Server. So bekommen
 - Die Fotos sind im Moment aus dem Tourposter ausgeschnitten (`tools/make_assets.py`). Mit den **Originalfotos in hoher Auflösung** werden sie deutlich schärfer: einfach die Dateien `public/assets/img/photo-*.webp` ersetzen (freigestellt, mit Papierrand).
 - `python3 tools/make_assets.py` baut alle Papier-, Klebeband- und Fotobilder neu, immer mit demselben Ergebnis (braucht Pillow, numpy und scipy).
 - Das Link-Vorschaubild `public/assets/img/og.jpg` erzeugt `node tools/make-og.cjs` neu. Dafür muss der Dev-Server laufen und Playwright installiert sein. Das Bild bleibt monatelang stehen, deshalb stehen darauf keine Preise und keine Aktionen.
+- Das Website-Icon (Browser-Tab, Lesezeichen, Google, Home-Bildschirm) baut `python3 tools/make_icons.py` (braucht nur Pillow): `favicon.ico`, `icon-192.png` und `apple-touch-icon.png` in `public/`. Die Dateinamen bleiben immer gleich, denn Google will eine feste Adresse. Bei Google dauert es Tage bis Wochen, bis ein neues Icon erscheint.
 - Social-Links (Instagram, TikTok, YouTube, Spotify) in `tour-data.js` unter `social` eintragen. Leere Einträge werden nicht angezeigt.
 
 ## Noch offen
