@@ -82,6 +82,8 @@ const lastDay = (c) => {
   return `${end.day}.${end.month}.${end.year}` === `${today.day}.${today.month}.${today.year}` ? end : null;
 };
 const specialTime = (c) => (lastDay(c) ? `Nur noch heute bis ${hourText(lastDay(c))} mit dem Code ${TOUR.special.code}` : `Mit dem Code ${TOUR.special.code} vom ${specialPeriodText()}`);
+// Die Fanbox, solange sie angekündigt ist (TOUR.fanbox): ein Satz in der Willkommens-Mail und im Silvester-Special
+const fanboxNote = () => (TOUR.fanbox ? [{ p: `Und vielleicht gibt es bald die ${TOUR.fanbox}, limitiert auf der Tour. Sobald es Neues gibt, liest du es hier im Newsletter.` }] : []);
 const isChristmas = (c) => Boolean(TOUR.christmas) && c.now >= Date.parse(TOUR.christmas.start) && c.now <= Date.parse(TOUR.christmas.until);
 
 export const ISSUES = [
@@ -98,6 +100,7 @@ export const ISSUES = [
         { p: presaleLine(c) },
         { p: `Preise: ${prices(c)}` },
         ...saleNote(c),
+        ...fanboxNote(),
         { button: { label: "Zur Tour-Website", href: "/#tour" } },
       ],
     }),
@@ -121,6 +124,7 @@ export const ISSUES = [
           { p: "So geht es: Leg deine Tickets in den Warenkorb, gib den Code unter „Gutscheincode“ ein und tippe auf „Einlösen“. Ob groß oder klein geschrieben, ist egal." },
           ...(specialPhase(c.now) === "before" && saleAt(c.now) ? [{ p: `Du willst nicht so lange warten? Ohne Code gilt schon jetzt: ${saleHeadline()}.` }] : []),
           { p: specialTerms() },
+          ...fanboxNote(),
         ],
       };
     },

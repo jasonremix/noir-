@@ -586,9 +586,12 @@ export function show(word) {
   setTimeout(end, 9000);
 }
 
-// ------------------------------------------------------------------ the gift with the Golden Ticket (gewinnspiel.html)
-// It opens as soon as it is in view: the lid flies off, the ticket rises (site.css). A tap wraps it up and opens it again.
-export function gift(el) {
+// ------------------------------------------------------------------ boxes that open
+// The gift with the Golden Ticket (gewinnspiel.html): the lid flies off, the ticket rises. The fan box (home page): the
+// lid jumps open a little. Both do it as soon as they are in view (site.css). `after` so many milliseconds paper flies
+// out of `from`. A tap closes the box and opens it again.
+const GOLD = ["#f6dc8c", "#d4a23a", "#fff0b3", "#b07f24", "#e9c264"];
+export function gift(el, { from = ".gift__box", after = 1250, n = 80, colors = GOLD } = {}) {
   let busy = false;
   const open = () => {
     if (busy) return;
@@ -597,9 +600,9 @@ export function gift(el) {
     void el.offsetWidth;
     el.classList.add("is-in");
     setTimeout(() => {
-      const b = el.querySelector(".gift__box").getBoundingClientRect();
-      confetti({ x: b.left + b.width / 2, y: b.top, n: 80, colors: ["#f6dc8c", "#d4a23a", "#fff0b3", "#b07f24", "#e9c264"] });
-    }, 1250);
+      const b = el.querySelector(from).getBoundingClientRect();
+      confetti({ x: b.left + b.width / 2, y: b.top, n, colors });
+    }, after);
     setTimeout(() => (busy = false), 3200);
   };
   let waiting = true;

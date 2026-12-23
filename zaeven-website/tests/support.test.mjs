@@ -52,6 +52,7 @@ const QUESTIONS = {
   production: ["Ich will einen Song produzieren lassen", "was kostet ein beat", "music production", "mixing und mastering preis", "was kostet das release package", "könnt ihr meinen song mischen", "Was kosten die Pakete?", "Wie läuft eine Produktion ab?", "Ich will einen eigenen Song machen", "musikproduktion", "ich hab einen song und brauche jemanden der den mixt", "ich will zaeven eine demo schicken", "bin 17 und will meinen eigenen song aufnehmen was kostet das", "kann zaeven mir ein video machen", "was kostet ein lyric video"],
   prodcancel: ["Wie widerrufe ich mein Musikpaket?", "musikproduktion widerrufen", "vertrag widerrufen"],
   merch: ["Gibt es Merch?", "wo kann ich ein t-shirt kaufen", "hoodie", "habt ihr handyhüllen"],
+  fanbox: ["Was ist die Fanbox?", "Was kostet die Fanbox?", "wann kommt die fan box", "kann man die fanbox schon kaufen", "was ist in der box", "Bekomme ich mit VIP eine Fanbox?"],
   booking: ["Ich möchte ZAEVEN buchen", "presseanfrage", "interview anfrage", "wir wollen sponsor werden", "bin dj und hätte gern promo tracks", "kann zaeven auf meiner party auflegen"],
   who: ["Wer ist ZAEVEN?", "wie spricht man zaeven aus", "was ist aus jason remix geworden"],
   private: ["hat zaeven eine freundin", "wie alt ist zaeven"],
