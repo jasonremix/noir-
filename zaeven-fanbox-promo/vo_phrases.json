@@ -1,0 +1,58 @@
+[
+ {
+  "label": "Was ist da drin?",
+  "beat": 1.0,
+  "end": 2.99,
+  "t0": 0.417,
+  "t1": 1.247
+ },
+ {
+  "label": "Vielleicht schon bald:",
+  "beat": 4.5,
+  "end": 7.06,
+  "t0": 1.875,
+  "t1": 2.94
+ },
+ {
+  "label": "Die Säwen Fanbox 2027.",
+  "beat": 8.38,
+  "end": 15.45,
+  "t0": 3.492,
+  "t1": 6.437
+ },
+ {
+  "label": "Limitiert auf der Tour.",
+  "beat": 17.0,
+  "end": 19.92,
+  "t0": 7.083,
+  "t1": 8.298
+ },
+ {
+  "label": "Was drin ist?",
+  "beat": 24.5,
+  "end": 26.24,
+  "t0": 10.208,
+  "t1": 10.933
+ },
+ {
+  "label": "Noch offen.",
+  "beat": 26.5,
+  "end": 28.44,
+  "t0": 11.042,
+  "t1": 11.852
+ },
+ {
+  "label": "Was würdest du reinpacken?",
+  "beat": 29.0,
+  "end": 31.87,
+  "t0": 12.083,
+  "t1": 13.278
+ },
+ {
+  "label": "Mehr auf Säwen Punkt E-U.",
+  "beat": 37.0,
+  "end": 41.84,
+  "t0": 15.417,
+  "t1": 17.432
+ }
+]

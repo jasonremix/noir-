@@ -47,8 +47,8 @@ const QUESTIONS = {
   giveaway: ["Wie funktioniert das Gewinnspiel?", "hab ich gewonnen", "Wann ist die Auslosung?", "goldenes ticket", "kann man tickets gewinnen", "gewinspiel", "gibt es ein gewinnspiel", "Wie funktioniert das Gewinnspiel?", "wie bekomme ich das golden ticket", "ich habe gewonnen, wie geht es weiter", "wann ist einsendeschluss", "ich habe beim gewinnspiel keine mail bekommen"],
   special: ["Was ist das Silvester-Special?", "new year 2027 code", "wann gibt es 70%", "silvester angebot", "NEW YEAR 2027", "sylvester rabatt", "Was ist das Silvester-Special?", "hallo wie viel kostet ein vip ticket mit silvester code", "lohnt es sich bis silvester zu warten", "new year 2027"],
   newsletter: ["Wie melde ich mich vom Newsletter ab?", "newsletter anmelden", "Ich habe keine Bestätigungsmail vom Newsletter bekommen", "newsletter", "newslettter abbestellen", "newsletter kommt nicht an", "ich will keine mails mehr", "Wie melde ich mich vom Newsletter ab?"],
-  setlist: ["Welche Songs spielt ZAEVEN?", "setlist", "spielst du hardstyle", "welche lieder kommen", "was für musik ist das"],
-  collabs: ["Mit wem hat ZAEVEN schon zusammengearbeitet?", "wer ist welllo", "wello", "gibt es features", "alles fällt lyric video", "wer hat die beats gemacht", "macht ZAEVEN die Beats selbst?", "wer macht die videos"],
+  setlist: ["Welche Songs spielt ZAEVEN?", "setlist", "spielst du hardstyle", "welche lieder kommen", "was für musik ist das", "ist spieluhr in der setlist", "spielt zaeven spieluhr auf dem konzert", "kommt leerlauf auf der tour"],
+  collabs: ["Mit wem hat ZAEVEN schon zusammengearbeitet?", "wer ist welllo", "wello", "gibt es features", "alles fällt lyric video", "wer hat die beats gemacht", "macht ZAEVEN die Beats selbst?", "wer macht die videos", "spieluhr", "von wem ist spieluhr", "wer hat spieluhr produziert", "wer singt spieluhr"],
   production: ["Ich will einen Song produzieren lassen", "was kostet ein beat", "music production", "mixing und mastering preis", "was kostet das release package", "könnt ihr meinen song mischen", "Was kosten die Pakete?", "Wie läuft eine Produktion ab?", "Ich will einen eigenen Song machen", "musikproduktion", "ich hab einen song und brauche jemanden der den mixt", "ich will zaeven eine demo schicken", "bin 17 und will meinen eigenen song aufnehmen was kostet das", "kann zaeven mir ein video machen", "was kostet ein lyric video"],
   prodcancel: ["Wie widerrufe ich mein Musikpaket?", "musikproduktion widerrufen", "vertrag widerrufen"],
   merch: ["Gibt es Merch?", "wo kann ich ein t-shirt kaufen", "hoodie", "habt ihr handyhüllen"],
@@ -70,7 +70,7 @@ const QUESTIONS = {
   english: ["How much are the tickets?", "do you speak english", "where can I buy tickets"],
   crisis: ["Ich will nicht mehr leben", "mir geht es nicht gut", "ich habe suizidgedanken", "ich fühle mich so allein", "ich kann nicht mehr", "ich will nicht mehr leben und hab ein ticket für berlin", "ich bringe mich um", "ich bin traurig"],
   site: ["die seite lädt nicht richtig", "animation ausschalten", "video geht nicht", "die videos laufen nicht", "kann man die schneeflocken ausmachen"],
-  social: ["hat zaeven tiktok", "instagram", "habt ihr einen discord", "wo kann ich die musik hören", "wo gibt es den ganzen song", "warum ist das video so kurz"],
+  social: ["hat zaeven tiktok", "instagram", "habt ihr einen discord", "wo kann ich die musik hören", "wo gibt es den ganzen song", "warum ist das video so kurz", "wo kann ich spieluhr hören", "gibt es alles fällt auf spotify", "wo gibt es spieluhr ganz", "wann kommt spieluhr raus", "ist leerlauf schon draußen"],
   unknown: ["asdfgh", "was ist die hauptstadt von frankreich", "kannst du mathe", "wie wird das wetter morgen", "lieblingsfarbe"],
   reduced: ["gibt es ermäßigung für schüler", "studentenrabatt", "kinder ticket"],
   wrongmail: ["ich habe die falsche email angegeben", "tippfehler in meiner email"],
@@ -83,6 +83,15 @@ const QUESTIONS = {
   praise: ["ich liebe zaeven"],
   wishes: ["frohe weihnachten", "guten rutsch"],
 };
+
+test("the bot knows every song shown in the Kollabos", async () => {
+  const songs = [...(await readFile(new URL("index.html", PUBLIC), "utf8")).matchAll(/class="clip__title">([^<]+)</g)].map((m) => m[1]);
+  assert.ok(songs.length >= 4);
+  for (const song of songs) {
+    assert.ok(ask(`Wer hat ${song} gemacht?`).text.join(" ").includes(`„${song}“`), `${song}: who made it`);
+    assert.match(ask(`Wo kann ich ${song} hören?`).text[0], /^Links zu den Songs gibt es hier noch nicht/, `${song}: where to hear it`);
+  }
+});
 
 test("the bot understands what people write, with typos and without commas", () => {
   const wrong = Object.entries(QUESTIONS).flatMap(([ids, list]) => list.map((question) => [question, ids, ask(question).ids.join("+")]).filter(([, want, got]) => !want.split("|").includes(got)));

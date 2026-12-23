@@ -126,6 +126,9 @@ const FOR_ME = /\b(mir|mich|uns|mein\w*|unser\w*|kaufen|bestellen|buchen|brauche
 const videoWish = (q) => q.has("*video*") && says(q, /\b(mach\w*|dreh\w*|produzier\w*|schneid\w*|erstell\w*|brauche\w*|bestellen|buchen|kaufen|kost\w*|preis\w*|biete\w*)\b/) && (says(q, FOR_ME) || says(q, /\b(ihr|euch|man|kost\w*|preis\w*)\b/)) && !says(q, /\b(wer|wem|selbst|selber|darf|duerfen|erlaubt|konzert\w*)\b/);
 // "Wo gibt es den ganzen Song?", "Warum ist das Video so kurz?": the page shows excerpts
 const WHOLE = /\b(ganz\w*|komplett\w*|voll\w*) (\w+ )?(songs?|lied\w*|\w*videos?|tracks?)\b|\b(songs?|lied\w*|\w*videos?|tracks?)\b.*\b(kurz|laenger|in voller laenge)\b/;
+const SONG = /\b(leerlauf|alles faellt|einsam wach|spiel ?uhr)\b/; // the songs in the Kollabos: add new ones here and in the topic "collabs"
+const HEAR = /\b(hoeren|anhoeren|streamen|download\w*|herunterladen|runterladen|spotify|soundcloud)\b/;
+const isOut = (q) => says(q, SONG) && says(q, /\b(ganz\w*|komplett\w*|raus|rausgekommen|draussen|veroeffentlicht|erscheint|erschienen|release\w*)\b/); // "wann kommt … raus"
 const PRICE = "*preis*, kosten, kostet, koste, teuer*, wie viel, gebuehr*, versandkosten";
 const PRODUCT = "*produktion*, *produzier*, produzent*, beat, beats, mixing*, mastering*, abmischen, songwriting*, songtext*, *paket*, package*, tonstudio*, studio, instrumental*, demo, demos, music production, cover*, artwork*";
 const MOVING = "*animation*, ruckel*, langsam*, schnee*, schneit, *flocken, konfetti*, blinkt, blinken";
@@ -306,7 +309,7 @@ export const TOPICS = [
   { id: "access", strong: "*rollstuhl*, rolli*, *barriere*, *behinder*, begleitperson*, gehoerlos*, blind*, *schwanger*, epileps*, *stroboskop*, asthma*, nebel, nebelmaschine*, assistenz*, stufenlos*, inklusion*",
     when: (q) => (q.has("*rollstuhl*, *barriere*, *behinder*, *stroboskop*, begleitperson*") ? 5 : 0),
     answer: () => ({ text: ["Das hängt von der Location ab, und die steht noch nicht fest. Schreib dem Team am besten schon jetzt, was du brauchst und in welche Stadt du möchtest."], form: form("Barrierefreiheit", "Was brauchst du, und in welche Stadt möchtest du?") }) },
-  { id: "setlist", strong: "setlist*, songs, song, lieder, lied, hardstyle*, hardtekk*, uptempo*, genre*, musikrichtung*, slap house", some: "tracks, titel", when: (q) => (says(q, /\b(welche|was fuer) (\w+ )?(musik|songs|lieder|titel)\b|\bwas spiel\w*/) ? 6 : 0),
+  { id: "setlist", strong: "setlist*, songs, song, lieder, lied, hardstyle*, hardtekk*, uptempo*, genre*, musikrichtung*, slap house", some: "tracks, titel", when: (q) => (says(q, /\b(welche|was fuer) (\w+ )?(musik|songs|lieder|titel)\b|\bwas spiel\w*/) ? 6 : 0) + (says(q, SONG) && says(q, /\b(setlist\w*|tour|konzert\w*|live|auftritt\w*)\b/) ? 20 : 0),
     answer: () => ({ text: ["Auf der Setlist stehen elf Songs, von Slap House über Hardstyle bis Uptempo."], links: [["Zur Setlist", "/#setlist"]], chips: ["Mit wem hat ZAEVEN schon zusammengearbeitet?"] }) },
 
   // ---- around the tour
@@ -334,9 +337,9 @@ export const TOPICS = [
       if (says(q, MISSING)) return { text: ["Die Bestätigungsmail kommt sofort nach der Anmeldung. Schau bitte im Spam-Ordner nach und prüf, ob deine Adresse richtig geschrieben war. Sonst melde dich einfach noch einmal an."], links: [NEWS], form: form("Newsletter", "Mit welcher E-Mail-Adresse hast du dich angemeldet?") };
       return { text: ["Im Tour-Newsletter bekommst du jeden Freitag eine neue Info zur Tour. Nach der Anmeldung kommt eine Mail: einmal bestätigen, dann bist du dabei."], links: [NEWS] };
     } },
-  { id: "collabs", strong: "kollab*, collab*, zusammengearbeitet, zusammenarbeit*, welllo*, wello*, *feature*, feat, leerlauf*, *lyric*",
-    when: (q) => (says(q, /\bmit wem\b|\balles faellt\b|\beinsam wach\b|\bwell?lo\b|\bleerlauf\b/) ? 8 : 0) + (says(q, /\b(wer|wem)\b.*\b(beats?|\w*videos?)\b|\b(beats?|\w*videos?)\b.*\b(wem|selbst|selber)\b/) && !says(q, FOR_ME) ? 12 : 0),
-    answer: () => ({ text: ["ZAEVEN hat zum Beispiel mit WELLLO gearbeitet: Die Beats und die Lyric Videos zu „Leerlauf“, „Alles fällt“ und „Einsam wach“ sind von ZAEVEN. Ausschnitte siehst du auf der Startseite."], links: [["Zu den Kollabos", "/#kollabos"]], chips: ["Ich will einen eigenen Song machen"] }) },
+  { id: "collabs", strong: "kollab*, collab*, zusammengearbeitet, zusammenarbeit*, welllo*, wello*, *feature*, feat, leerlauf*, spieluhr*, *lyric*",
+    when: (q) => (says(q, /\bmit wem\b|\bwell?lo\b/) || says(q, SONG) ? 8 : 0) + (says(q, /\b(wer|wem)\b.*\b(beats?|\w*videos?)\b|\b(beats?|\w*videos?)\b.*\b(wem|selbst|selber)\b/) && !says(q, FOR_ME) ? 12 : 0),
+    answer: () => ({ text: ["ZAEVEN hat zum Beispiel mit WELLLO gearbeitet: Die Beats zu „Leerlauf“, „Alles fällt“, „Einsam wach“ und „Spieluhr“ sind von ZAEVEN, bei den ersten drei auch die Lyric Videos. Ausschnitte siehst du auf der Startseite."], links: [["Zu den Kollabos", "/#kollabos"]], chips: ["Ich will einen eigenen Song machen"] }) },
   { id: "production", strong: PRODUCT, some: "song, musik, label, release*, aufnahme*, rapper*, saenger*",
     when: (q) => (says(q, /\b(song|songs|lied|musik|track|stimme)\b.*\b(mach\w*|aufnehm\w*|aufnimmt|\w*misch\w*|mix\w*|master\w*|produzier\w*|veroeffentlich\w*)\b/) ? 9 : 0) + (q.has(`${PRODUCT}, song, songs, lied, track`) && q.has(PRICE) ? 9 : 0) + (q.has("*musikpaket*, *produktion*, *package*") && (q.minor || says(q, /\b(wie lange|raten\w*|rechte)\b/)) ? 9 : 0) + (says(q, /\brechte?\b.*\b(song|songs|musik|beat|track)\b/) ? 12 : 0) + (videoWish(q) ? 14 : 0),
     answer: (q) => {
@@ -380,13 +383,13 @@ export const TOPICS = [
   { id: "organizer", when: (q) => (says(q, /\bwer (steckt|veranstaltet|organisiert|betreibt|macht) |\bsummer records\b|\bveranstalter\b|\banschrift\b/) ? 7 : says(q, /\bvorbeikommen\b|\b(adresse|anschrift)\b.*\b(buero|firma|label|veranstalter|euch|summer)\b/) ? 12 : 0),
     answer: () => ({ text: [`${TOUR.label} ist das Label von ZAEVEN und veranstaltet die Tour. Alle Angaben stehen im Impressum.`], links: [["Impressum", "/impressum.html"], ["Music Production", "/music-production.html"]] }) },
   { id: "partners", strong: "nordvpn*, pick em, pickem*, partner, partnern", answer: () => ({ text: ["NordVPN und pick’em sind Partner von ZAEVEN."], links: [["Zu den Partnern", "/#partner"]] }) },
-  { id: "social", when: (q) => (says(q, WHOLE) ? 12 : 0) + (q.has("insta*, tiktok*, youtube*, spotify*, facebook*, social*, kanal*, soundcloud*, discord*, twitch*, snapchat*") ? 6 : says(q, /\b(hoeren|anhoeren|streamen|download\w*|herunterladen|runterladen)\b/) ? 7 : 0),
+  { id: "social", when: (q) => (says(q, WHOLE) ? 12 : 0) + (isOut(q) || (says(q, SONG) && says(q, HEAR)) ? 20 : 0) + (q.has("insta*, tiktok*, youtube*, spotify*, facebook*, social*, kanal*, soundcloud*, discord*, twitch*, snapchat*") ? 6 : says(q, /\b(hoeren|anhoeren|streamen|download\w*|herunterladen|runterladen)\b/) ? 7 : 0),
     answer: (q) => {
       const names = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", spotify: "Spotify" };
       const links = Object.entries(TOUR.social).filter(([, url]) => url).map(([k, url]) => [names[k] ?? k, url]);
       if (links.length) return { text: ["Hier geht es zu den offiziellen Kanälen."], links };
-      if (says(q, WHOLE)) return { text: ["Songs und Videos gibt es hier nur als Ausschnitt. Links zu den ganzen Songs haben wir noch nicht."], links: [["Zu den Kollabos", "/#kollabos"]] };
-      if (says(q, /\b(hoeren|anhoeren|streamen|download\w*|herunterladen|runterladen|spotify|soundcloud)\b/)) return { text: ["Links zu den Songs gibt es hier noch nicht. Ausschnitte kannst du dir auf der Startseite bei den Kollabos ansehen."], links: [["Zu den Kollabos", "/#kollabos"], ["Zur Setlist", "/#setlist"]] };
+      if (says(q, WHOLE) || isOut(q)) return { text: ["Songs und Videos gibt es hier nur als Ausschnitt. Links zu den ganzen Songs haben wir noch nicht."], links: [["Zu den Kollabos", "/#kollabos"]] };
+      if (says(q, HEAR)) return { text: ["Links zu den Songs gibt es hier noch nicht. Ausschnitte kannst du dir auf der Startseite bei den Kollabos ansehen."], links: [["Zu den Kollabos", "/#kollabos"], ["Zur Setlist", "/#setlist"]] };
       return { text: ["Die offiziellen Kanäle sind hier noch nicht verlinkt. Achtung: Tickets gibt es dort nirgends, nur auf zaeven.eu."], chips: ["Ist das hier die echte Seite?"] };
     } },
   { id: "legal", strong: "datenschutz*, impressum*, agb*, dsgvo*, cookie*, geschaeftsbedingungen", when: (q) => (says(q, /\bdaten\b.*\bloesch\w*|\bloesch\w*\b.*\bdaten\b|\bmeine daten\b/) ? 9 : 0),
