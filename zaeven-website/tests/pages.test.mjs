@@ -174,6 +174,15 @@ test("pages: every short link leads somewhere", () => {
   }
 });
 
+test("pages: the internal pages stay out of caches and search, with and without .html", () => {
+  for (const f of INTERN) {
+    for (const address of [`/${f}`, `/${f.replace(".html", "")}`]) {
+      const block = toml.split("[[headers]]").find((b) => b.includes(`for = "${address}"`));
+      assert.match(block ?? "", /X-Robots-Tag = "noindex, nofollow"[\s\S]*Cache-Control = "no-store"/, address);
+    }
+  }
+});
+
 test("pages: Google finds the right ones, each under its own address", () => {
   for (const [f, html] of Object.entries(pages)) {
     const hidden = /<meta name="robots" content="noindex/.test(html);
@@ -230,8 +239,8 @@ test("deploy build: full addresses, versioned stylesheet, sitemap; running it tw
   }
   assert.match(out["index.html"], /property="og:image" content="https:\/\/zaeven\.example\/assets\/img\/og\.jpg\?v=[0-9a-f]{10}"/);
   const listed = [...out["sitemap.xml"].matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(listed.sort(), files.filter((f) => adresse(pages[f])).map((f) => `https://zaeven.example${adresse(pages[f])}`).sort());
-  assert.ok(listed.includes("https://zaeven.example/") && listed.includes("https://zaeven.example/music-production.html"));
+  assert.deepEqual(listed.sort(), files.filter((f) => adresse(pages[f])).map((f) => `https://zaeven.example${adresse(pages[f]).replace(/\.html$/, "")}`).sort());
+  assert.ok(listed.includes("https://zaeven.example/") && listed.includes("https://zaeven.example/music-production"));
   assert.match(out["robots.txt"], /^Sitemap: https:\/\/zaeven\.example\/sitemap\.xml$/m);
 
   await prepareDeploy(dir, "https://zaeven.example");
