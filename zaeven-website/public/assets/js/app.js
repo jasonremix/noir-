@@ -1,6 +1,6 @@
 // The home page: prices, Silvester special, tour dates, ticket shop, cart, newsletter sign-up.
 // Menu, footer and merch are in site.js. All prices come from pricing.js, which the checkout uses too.
-import { TOUR, showById, categoryById, formatPrice, formatDate, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialTerms, berlinParts, hourText } from "./tour-data.js";
+import { TOUR, showById, categoryById, formatPrice, formatDate, showNotes, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialTerms, berlinParts, hourText } from "./tour-data.js";
 import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./pricing.js";
 import { call } from "./api.js";
 import { local } from "./storage.js";
@@ -324,10 +324,11 @@ function renderDates() {
     const li = document.createElement("li");
     li.className = "date";
     const venue = venueText(show);
+    const notes = showNotes(show).map((n) => `<span class="date__note">${n}</span>`).join("");
     li.innerHTML = `
       <span class="date__num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
       <span class="date__when"><span class="date__wd">${d.weekday}</span>${d.day}. ${d.month} ${d.year}</span>
-      <span class="date__city">${show.city}${venue ? `<span class="date__venue">${venue}</span>` : ""}</span>
+      <span class="date__city">${show.city}${notes}${venue ? `<span class="date__venue">${venue}</span>` : ""}</span>
       <span class="date__action"></span>`;
     const action = $(".date__action", li);
     const st = showStatus(show.id);
@@ -403,7 +404,7 @@ function renderShop() {
   });
 
   const venue = venueText(show);
-  $("[data-show-meta]").textContent = `${d.weekday === "FR" ? "Freitag" : d.weekday}, ${d.short} · ${venue || "Location wird noch bekanntgegeben"}`;
+  $("[data-show-meta]").textContent = [`${{ FR: "Freitag", SA: "Samstag" }[d.weekday] ?? d.weekday}, ${d.short}`, ...showNotes(show), venue || "Location wird noch bekanntgegeben"].join(" · ");
   renderShopState();
 }
 
@@ -791,7 +792,7 @@ function injectEventData() {
     location: { "@type": "Place", name: s.venue || s.city, address: { "@type": "PostalAddress", addressLocality: s.city, addressCountry: "DE" } },
     image: [`${origin}/assets/img/og.jpg`],
     description: "ZAEVEN – Die erste Tournee.",
-    performer: { "@type": "MusicGroup", name: "ZAEVEN" },
+    performer: ["ZAEVEN", s.support].filter(Boolean).map((name) => ({ "@type": "MusicGroup", name })),
     organizer: { "@type": "Organization", name: TOUR.label, url: origin },
     offers: TOUR.categories.map((c) => ({
       "@type": "Offer", name: c.name, price: (priceAt(c, now()) / 100).toFixed(2), priceCurrency: TOUR.currency.toUpperCase(),
@@ -807,7 +808,7 @@ function injectEventData() {
 }
 
 function renderFaq() {
-  const all = "Die Preise gelten in allen zwölf Städten und sind Endpreise pro Ticket.";
+  const all = "Die Preise gelten in allen 13 Städten und sind Endpreise pro Ticket.";
   setText("[data-faq-prices]", saleAt(now()) ? `${saleHeadline()}: ${priceListText()}. Danach gelten wieder die normalen Preise. ${all}` : `${priceListText()}. ${all}`);
   const venue = $("[data-faq-venue]");
   if (venue) venue.hidden = TOUR.shows.every((s) => s.venue);

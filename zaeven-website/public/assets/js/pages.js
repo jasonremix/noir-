@@ -23,7 +23,7 @@ const STATUS = {
 };
 
 function ticketCard(t) {
-  const meta = [t.venue, t.doors && `Einlass ${t.doors}`, t.start && `Beginn ${t.start}`].filter(Boolean).join(" · ");
+  const meta = [...(t.notes || []), t.venue, t.doors && `Einlass ${t.doors}`, t.start && `Beginn ${t.start}`].filter(Boolean).join(" · ");
   const checked = t.checkedInAt
     ? `Eingecheckt ${new Intl.DateTimeFormat("de-DE", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Berlin" }).format(new Date(t.checkedInAt))}`
     : "";

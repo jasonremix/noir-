@@ -21,11 +21,11 @@
 //   { cards: [{ title: "…", lines: ["…"] }] }   { button: { label: "…", href: "/#tickets" } }
 //   Eine Karte mit sponsored: true bekommt darunter "spendiert von Summer Records" mit dem kleinen Logo.
 // Links, die mit "/" anfangen, werden automatisch zur vollen Adresse der Website.
-import { TOUR, formatDate, formatPrice, priceAt, saleAt, saleHeadline, specialPhase, specialPeriodText, specialTerms, berlinParts, hourText } from "../../public/assets/js/tour-data.js";
+import { TOUR, formatDate, showNotes, formatPrice, priceAt, saleAt, saleHeadline, specialPhase, specialPeriodText, specialTerms, berlinParts, hourText } from "../../public/assets/js/tour-data.js";
 import { specialPrice } from "../../public/assets/js/pricing.js";
 import { perkList } from "../../public/assets/js/perks.js";
 
-// Freitag (0 = Sonntag … 5 = Freitag), 17 Uhr deutscher Zeit. Die Tour-Konzerte sind auch freitags.
+// Freitag (0 = Sonntag … 5 = Freitag), 17 Uhr deutscher Zeit. Die Tour-Konzerte sind auch freitags, nur die Zusatzshow nicht.
 export const SCHEDULE = { weekday: 5, hour: 17, label: "jeden Freitag" };
 
 // Steht neben der Checkbox im Formular und wird bei der Anmeldung mitgespeichert (Nachweis der Einwilligung).
@@ -40,7 +40,7 @@ const total = TOUR.shows.length;
 const TOUR_TITLE = `${TOUR.artist} Tour ${TOUR.shows[0].date.slice(0, 4)}`; // "ZAEVEN Tour 2027"
 
 function showFacts(show) {
-  const lines = [];
+  const lines = showNotes(show);
   if (show.venue) lines.push(`Location: ${show.venue}`);
   else lines.push("Die Location geben wir bald bekannt.");
   const times = [show.doors && `Einlass ${show.doors} Uhr`, show.start && `Beginn ${show.start} Uhr`].filter(Boolean).join(" · ");
@@ -51,7 +51,7 @@ function showFacts(show) {
 function showCard(c, show, { countdown = true } = {}) {
   const d = formatDate(show.date);
   const days = c.daysUntil(show);
-  const lines = [`${longDay(show.date)}, ${d.short}`, ...(show.venue ? [show.venue] : []), c.status(show)];
+  const lines = [`${longDay(show.date)}, ${d.short}`, ...showNotes(show), ...(show.venue ? [show.venue] : []), c.status(show)];
   if (countdown && days > 0) lines.push(days === 1 ? "Morgen ist es so weit!" : `Noch ${days} Tage`);
   if (days === 0) lines.push("Heute!");
   return { title: show.city, lines };
@@ -95,8 +95,8 @@ export const ISSUES = [
       preheader: `Ab jetzt ${SCHEDULE.label} eine neue Info zur Tour.`,
       blocks: [
         { h: "Schön, dass du dabei bist!" },
-        { p: `Ab jetzt bekommst du ${SCHEDULE.label} eine E-Mail mit einer neuen Info zur ${TOUR_TITLE}, der ersten Tournee. Den Anfang macht der Überblick: ${total} Freitage, ${total} Städte.` },
-        { list: TOUR.shows.map((s) => `${formatDate(s.date).short} · ${s.city}`) },
+        { p: `Ab jetzt bekommst du ${SCHEDULE.label} eine E-Mail mit einer neuen Info zur ${TOUR_TITLE}, der ersten Tournee. Den Anfang macht der Überblick: ${total} Städte.` },
+        { list: TOUR.shows.map((s) => `${formatDate(s.date).short} · ${[s.city, ...showNotes(s)].join(" · ")}`) },
         { p: presaleLine(c) },
         { p: `Preise: ${prices(c)}` },
         ...saleNote(c),
@@ -136,7 +136,7 @@ export const ISSUES = [
       preheader: "Aus Jason Remix wurde ZAEVEN.",
       blocks: [
         { h: "Aus Jason Remix wurde ZAEVEN" },
-        { p: `2027 geht es zum ersten Mal auf Tour: ${total} Freitage, ${total} Städte – von ${TOUR.shows[0].city} im August bis ${TOUR.shows[total - 1].city} im Oktober.` },
+        { p: `2027 geht es zum ersten Mal auf Tour: ${total} Städte – von ${TOUR.shows[0].city} im August bis ${TOUR.shows[total - 1].city} im Oktober.` },
         { p: `Präsentiert wird die Tour von ${TOUR.label}.` },
         { p: presaleLine(c) },
         { button: { label: "Alle Tourdaten", href: "/#tour" } },
