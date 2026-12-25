@@ -7,7 +7,9 @@
 //  christmas     Weihnachts-Look: Schnee, Lichterkette und Geschenke auf der Startseite und beim Gewinnspiel.
 //  sale          Preisaktion: bis "until" kosten alle Tickets "percent" Prozent weniger. null = keine Aktion.
 //  special       Silvester-Special: ein Gutscheincode, den die Website selbst ankündigt. null = kein Special.
-//  shows         Die 12 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
+//  shows         Die 13 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
+//                moved: true   = hochverlegt. Ohne venue steht da "Hochverlegt in eine größere Location", mit venue nur "Hochverlegt".
+//                extra: true   = Zusatzshow.   support: "NAME" = Support Act. Alle drei sind freiwillig.
 //  capacity      Wie viele Tickets pro Ticketart in dieser Stadt verkauft werden dürfen.
 //                null = noch nicht festgelegt -> in dieser Stadt wird NICHT verkauft ("Bald verfügbar").
 //  fanbox        Ankündigung der Fanbox auf der Startseite, im Support-Bot und im Newsletter. "" = keine Ankündigung.
@@ -116,7 +118,7 @@ export const TOUR = {
     { id: "muenchen", code: "MUC", date: "2027-08-13", city: "München", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
     { id: "leipzig", code: "LEJ", date: "2027-08-20", city: "Leipzig", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
     { id: "hamburg", code: "HAM", date: "2027-08-27", city: "Hamburg", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
-    { id: "kiel", code: "KEL", date: "2027-09-03", city: "Kiel", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "kiel", code: "KEL", date: "2027-09-03", city: "Kiel", moved: true, venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
     { id: "gelsenkirchen", code: "GEL", date: "2027-09-10", city: "Gelsenkirchen", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
     { id: "magdeburg", code: "MAG", date: "2027-09-17", city: "Magdeburg", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
     { id: "koeln", code: "CGN", date: "2027-09-24", city: "Köln", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
@@ -124,6 +126,7 @@ export const TOUR = {
     { id: "frankfurt", code: "FRA", date: "2027-10-08", city: "Frankfurt am Main", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
     { id: "cottbus", code: "CBU", date: "2027-10-15", city: "Cottbus", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
     { id: "potsdam", code: "POT", date: "2027-10-22", city: "Potsdam", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
+    { id: "brandenburg", code: "BRB", date: "2027-10-23", city: "Brandenburg an der Havel", extra: true, support: "WELLLO", venue: "", doors: "", start: "", capacity: { stehplatz: 1000, vip: 1000 } },
   ],
 
   // Links in der Fußzeile. Leere Einträge werden nicht angezeigt.
@@ -138,6 +141,12 @@ export const TOUR = {
 // ---- Hilfsfunktionen (nicht ändern) ------------------------------------------------------
 
 export const showById = (id) => TOUR.shows.find((s) => s.id === id);
+// What is special about a concert: ["Zusatzshow", "Support: WELLLO"], ["Hochverlegt in eine größere Location"] or []
+export const showNotes = (s) => [
+  s.extra && "Zusatzshow",
+  s.moved && (s.venue ? "Hochverlegt" : "Hochverlegt in eine größere Location"),
+  s.support && `Support: ${s.support}`,
+].filter(Boolean);
 export const categoryById = (id) => TOUR.categories.find((c) => c.id === id);
 
 // The price campaign running at time t (ms), or null.

@@ -377,7 +377,7 @@ html:not(.is-moving) .special__rocket { display: none; }
 .tour { padding-top: var(--s6); }
 .dates { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: var(--s8); }
 @media (min-width: 900px) {
-  .dates { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: repeat(6, auto); position: relative; }
+  .dates { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: column; grid-template-rows: repeat(7, auto); position: relative; }
   .dates::after { content: ""; position: absolute; left: 50%; top: 6px; bottom: 6px; width: 0; border-left: 2px solid var(--ink); opacity: .55; }
 }
 .date {
@@ -397,6 +397,7 @@ html:not(.is-moving) .special__rocket { display: none; }
 .date__wd { color: var(--purple); margin-right: .3em; }
 .date__city { grid-area: city; font: 700 1.625rem/1.05 var(--f-cond); letter-spacing: .02em; text-transform: uppercase; }
 .date__venue { display: block; font: 500 var(--t-sm)/1.3 var(--f-body); text-transform: none; letter-spacing: 0; color: var(--ink-soft); }
+.date__note { display: block; margin-top: 2px; font: 600 var(--t-sm)/1.3 var(--f-body); text-transform: none; letter-spacing: 0; color: var(--purple); }
 .date__action { grid-area: action; justify-self: end; }
 .date__tag {
   display: inline-block; padding: 6px 10px; border: 2px dashed var(--ink-soft); color: var(--ink-soft);

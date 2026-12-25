@@ -1,7 +1,7 @@
 // Ticket e-mail via Resend (https://resend.com). Without RESEND_API_KEY no mail is sent:
 // the buyer still sees the tickets on the thank-you page, and Stripe sends its own receipt.
 import QRCode from "qrcode";
-import { TOUR, showById, categoryById, formatDate, formatPrice, discounted } from "../../public/assets/js/tour-data.js";
+import { TOUR, showById, categoryById, formatDate, showNotes, formatPrice, discounted } from "../../public/assets/js/tour-data.js";
 import { perksText } from "../../public/assets/js/perks.js";
 import { env, http, log } from "./deps.mjs";
 
@@ -127,7 +127,8 @@ ${rows.map((r) => `<table role="presentation" width="100%" cellpadding="0" cells
 <tr><td style="padding:14px 16px">
 <div style="font-size:22px;font-weight:bold;text-transform:uppercase">${esc(r.show.city)}</div>
 <div style="font-size:14px;margin-top:4px;text-transform:uppercase;letter-spacing:1px">${r.d.weekday} ${r.d.short}${r.show.venue ? " · " + esc(r.show.venue) : ""}${r.show.doors ? " · Einlass " + esc(r.show.doors) : ""}</div>
-<div style="font-size:14px;margin-top:4px">${esc(r.cat.name)} · ${esc(r.priceNote)}</div>
+${showNotes(r.show).length ? `<div style="font-size:14px;margin-top:4px;font-weight:bold;color:#7a2f8e">${esc(showNotes(r.show).join(" · "))}</div>
+` : ""}<div style="font-size:14px;margin-top:4px">${esc(r.cat.name)} · ${esc(r.priceNote)}</div>
 ${r.perks ? `<div style="font-size:14px;line-height:1.5;margin-top:8px">Mit dabei: ${esc(r.perks)}${r.cat.sponsored ? `, ${sponsorHtml(base)}` : ""}</div>` : ""}
 <div style="font-size:18px;font-weight:bold;letter-spacing:3px;margin-top:10px;font-family:'Courier New',monospace">${r.code}</div>
 ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="display:inline-block;margin-top:12px;background:#7a2f8e;color:#ffffff;text-decoration:none;font-weight:bold;padding:10px 16px;text-transform:uppercase;letter-spacing:1px;font-size:14px">Ticket mit QR-Code öffnen</a>` : ""}
@@ -140,7 +141,7 @@ ${base ? `<a href="${base}/ticket.html?c=${encodeURIComponent(r.code)}" style="d
   const text = [
     ...(gift ? [gift.paras.join("\n\n")] : [`Hi${order.name ? " " + order.name : ""},`, "danke für deine Bestellung! Deine Tickets für die ZAEVEN Tour 2027:"]),
     "",
-    ...rows.map((r) => `${r.show.city} · ${r.d.weekday} ${r.d.short} · ${r.cat.name} · ${r.code}${r.perks ? `\nMit dabei: ${r.perks}${r.cat.sponsored ? `, spendiert von ${TOUR.label}` : ""}` : ""}${base ? `\n${base}/ticket.html?c=${r.code}` : ""}`),
+    ...rows.map((r) => `${r.show.city} · ${r.d.weekday} ${r.d.short}${showNotes(r.show).map((n) => ` · ${n}`).join("")} · ${r.cat.name} · ${r.code}${r.perks ? `\nMit dabei: ${r.perks}${r.cat.sponsored ? `, spendiert von ${TOUR.label}` : ""}` : ""}${base ? `\n${base}/ticket.html?c=${r.code}` : ""}`),
     "",
     "Zeig den QR-Code am Einlass. Jeder Code gilt einmal.",
   ].join("\n");

@@ -143,7 +143,7 @@ test("weekly: nothing before Friday 17:00, then one new issue per week, never th
   }
   assert.equal(new Set(subjects).size, subjects.length, "every week a different issue");
   // Friday 25.12.2026 belongs to the Silvester special
-  assert.deepEqual(subjects.slice(0, 5), ["Die erste Tournee", "So kommst du an deine Tickets", "70 % auf alle Tickets: das Silvester-Special", "Stehplatz oder VIP?", "Tour-Stopp 01/12: Berlin"]);
+  assert.deepEqual(subjects.slice(0, 5), ["Die erste Tournee", "So kommst du an deine Tickets", "70 % auf alle Tickets: das Silvester-Special", "Stehplatz oder VIP?", "Tour-Stopp 01/13: Berlin"]);
 });
 
 const CHRISTMAS_FRIDAY = Date.parse("2026-12-25T17:05:00+01:00");
@@ -170,7 +170,7 @@ test("special: on Friday 25.12.2026 it goes to everybody first, even before the 
   sent = [];
   clock += WEEK;
   await nl.weeklyRun({ origin: ORIGIN });
-  assert.deepEqual(sent.map((m) => m.subject).sort(), ["Die erste Tournee", "Tour-Stopp 08/12: Köln"]);
+  assert.deepEqual(sent.map((m) => m.subject).sort(), ["Die erste Tournee", "Tour-Stopp 08/13: Köln"]);
   for (const m of sent) assert.match(m.html, /Nur noch heute bis 23:59 Uhr mit dem Code NEW YEAR 2027/);
 
   // and after that nobody hears of it again
@@ -217,7 +217,7 @@ test("weekly: the subscriber's own city comes first; unconfirmed sign-ups get no
   const r = await nl.weeklyRun({ origin: ORIGIN });
   assert.equal(r.sent, 1);
   assert.deepEqual(sent[0].to, ["koeln-fan@example.com"]);
-  assert.equal(sent[0].subject, "Tour-Stopp 08/12: Köln");
+  assert.equal(sent[0].subject, "Tour-Stopp 08/13: Köln");
   assert.match(sent[0].html, /\?show=koeln#tickets/);
   assert.equal((await store.list({ prefix: "nl/sub/" })).blobs.length, 2);
   clock += 15 * 24 * 3600 * 1000;
@@ -235,14 +235,14 @@ test("weekly: past shows are skipped; after all issues a weekly update with the 
   await store.setJSON(doc, sub);
 
   await nl.weeklyRun({ origin: ORIGIN });
-  assert.equal(sent.at(-1).subject, "Tour-Stopp 10/12: Frankfurt am Main", "Berlin is over, Frankfurt is today");
+  assert.equal(sent.at(-1).subject, "Tour-Stopp 10/13: Frankfurt am Main", "Berlin is over, Frankfurt is today");
   assert.match(sent.at(-1).html, /Heute ist es so weit!/);
   clock += WEEK;
   await nl.weeklyRun({ origin: ORIGIN });
-  assert.equal(sent.at(-1).subject, "Tour-Stopp 12/12: Potsdam");
+  assert.equal(sent.at(-1).subject, "Tour-Stopp 12/13: Potsdam");
   clock += WEEK;
   await nl.weeklyRun({ origin: ORIGIN });
-  assert.equal(sent.at(-1).subject, "Tour-Update: Potsdam", "fallback: the next dates");
+  assert.equal(sent.at(-1).subject, "Tour-Update: Potsdam, Brandenburg an der Havel", "fallback: the next dates");
   assert.match(sent.at(-1).html, /Morgen ist es so weit!|Noch \d+ Tage|Heute!/);
   const before = sent.length;
   clock += 2 * WEEK; // tour is over
@@ -256,7 +256,7 @@ test("weekly: ticket status in the mail follows the shop", async () => {
   TOUR.shows.find((s) => s.id === "hamburg").capacity = { stehplatz: 500, vip: 50 };
   clock = FRIDAY_EVENING;
   await nl.weeklyRun({ origin: ORIGIN });
-  assert.equal(sent[0].subject, "Tour-Stopp 04/12: Hamburg");
+  assert.equal(sent[0].subject, "Tour-Stopp 04/13: Hamburg");
   assert.match(sent[0].html, /Tickets: Tickets verfügbar/);
 });
 

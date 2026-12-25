@@ -15,10 +15,11 @@ export function plain(text) {
 export const PLACES = {
   berlin: [52.52, 13.4], muenchen: [48.14, 11.58], leipzig: [51.34, 12.37], hamburg: [53.55, 9.99], kiel: [54.32, 10.14], gelsenkirchen: [51.52, 7.1],
   magdeburg: [52.13, 11.63], koeln: [50.94, 6.96], saarbruecken: [49.23, 6.99], frankfurt: [50.11, 8.68], cottbus: [51.76, 14.33], potsdam: [52.4, 13.06],
+  brandenburg: [52.41, 12.55],
 };
 const REGIONS = {
   nrw: ["gelsenkirchen", "koeln"], westfalen: ["gelsenkirchen", "koeln"], ruhrgebiet: ["gelsenkirchen"], ruhrpott: ["gelsenkirchen"], bayern: ["muenchen"], hessen: ["frankfurt"],
-  sachsen: ["leipzig"], anhalt: ["magdeburg"], saarland: ["saarbruecken"], holstein: ["kiel"], brandenburg: ["potsdam", "cottbus"],
+  sachsen: ["leipzig"], anhalt: ["magdeburg"], saarland: ["saarbruecken"], holstein: ["kiel"], brandenburg: ["potsdam", "cottbus", "brandenburg"],
 };
 const ELSEWHERE = [
   ["Stuttgart", 48.78, 9.18], ["Düsseldorf", 51.23, 6.78], ["Dortmund", 51.51, 7.47], ["Essen", 51.46, 7.01], ["Bremen", 53.08, 8.8], ["Dresden", 51.05, 13.74],
@@ -123,7 +124,7 @@ export function read(message, fix = false) {
   const hits = (list) => words.filter((_, i) => parse(list).some((term) => term.every((k, j) => words[i + j] !== undefined && fits(words[i + j], k)))).length;
   const q = { words, text, count: hits, has: (list) => hits(list) > 0 };
 
-  const regions = Object.entries(REGIONS).filter(([name]) => words.includes(name) && !(name === "sachsen" && words.includes("anhalt"))).flatMap(([, ids]) => ids);
+  const regions = Object.entries(REGIONS).filter(([name]) => words.includes(name) && !(name === "sachsen" && words.includes("anhalt")) && !(name === "brandenburg" && words.includes("havel"))).flatMap(([, ids]) => ids);
   q.cities = TOUR.shows.filter((s) => { const [name] = plain(s.city).split(" "); return regions.includes(s.id) || words.some((w) => w === name || w === `${name}er`); });
   // "Essen" and "Halle" are cities only where a city would stand
   q.elsewhere = ELSEWHERE.find(({ key }) => (["essen", "halle"].includes(key) ? new RegExp(`\\b(nach|in|bei) ${key}$|\\bhalle saale\\b`).test(text) : words.includes(key)));

@@ -98,6 +98,7 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Tourdaten-Zeile**:
   - Nummer auf einem Lila-Pinselstrich, Wochentag und Datum, Stadt.
   - Rechts der Button „Tickets“ oder der Status („Bald“, „Ausverkauft“, „Vorbei“).
+  - Unter der Stadt in Lila `.date__note`: „Hochverlegt …“, „Zusatzshow · Support: …“.
   - Unter jeder Zeile ein Pinselstrich.
 - **Ticket-Vorschau** `.ticket-stub`: Papierticket mit Abriss-Linie, Stadt in Pinselschrift, Muster-QR-Code. Es ist mit Klebeband befestigt.
 - **Countdown** `.countdown`: vier Lila-Schnipsel (Tage, Std, Min, Sek), nur im Silvester-Special: erst bis zum Start, dann bis zum Ende.

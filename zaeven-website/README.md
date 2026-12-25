@@ -6,7 +6,7 @@ Offizielle Website zur ersten ZAEVEN-Tour, gestaltet nach dem Tourposter, mit ei
   - Tourposter, daneben die Preise und der Knopf „Tickets kaufen“
   - Weihnachts-Look mit Schnee und Lichterkette, bis 26.12.
   - Silvester-Special: Gutscheincode mit Countdown und Feuerwerk, erscheint und verschwindet von selbst
-  - 12 Tourdaten
+  - 13 Tourdaten, mit Hinweis auf Hochverlegung, Zusatzshow und Support Act
   - VIP-Ticket: Meet & Greet, Essen und Chauffeur, spendiert von Summer Records
   - Ticketshop (Stehplatz 29,90 €, VIP 45,00 €, bis 31.01.2027 zum halben Preis)
   - Setlist
@@ -121,6 +121,14 @@ Sobald die Hallen feststehen, die Zahlen eintragen, z. B.:
 ```
 
 `venue`, `doors` und `start` erscheinen dann automatisch auf der Website, im Ticket und in der Kasse. Danach committen und pushen; Netlify veröffentlicht von selbst. Auch Preise, VVK-Start und die VIP-Beschreibung (`note`) werden in dieser Datei gepflegt.
+
+Drei Angaben sind freiwillig und erscheinen bei den Tourdaten, im Ticketshop, auf dem Ticket, in den Mails und im Support-Bot:
+
+- `moved: true`: hochverlegt. Solange `venue` leer ist, steht dort „Hochverlegt in eine größere Location“.
+- `extra: true`: Zusatzshow.
+- `support: "WELLLO"`: Support Act.
+
+Neue Stadt: außerdem ihre Koordinaten in `support-words.js` (`PLACES`) und die festen Texte in `public/index.html` anpassen, `npm test` meldet das meiste davon.
 
 ### 7. Rechtstexte
 
@@ -272,7 +280,7 @@ So läuft es für Fans:
 
 1. Auf der Startseite E-Mail eintragen, optional eine Stadt wählen, Haken setzen.
 2. **Sofort** kommt eine Mail „Bitte bestätigen“ (Double-Opt-in, gesetzlich nötig).
-3. Nach dem Klick auf „Anmeldung bestätigen“ kommt **sofort** die erste Ausgabe: Willkommen, alle 12 Termine, VVK-Start und Preise.
+3. Nach dem Klick auf „Anmeldung bestätigen“ kommt **sofort** die erste Ausgabe: Willkommen, alle 13 Termine, VVK-Start und Preise.
 4. Danach kommt **jeden Freitag ab 17 Uhr** eine neue Ausgabe. Wer erst kurz vorher bestätigt hat (weniger als 3 Tage), bekommt die nächste Ausgabe eine Woche später.
 5. In jeder Mail steht unten „Newsletter abmelden“. Ein Klick, und die Adresse ist gelöscht. Viele Mail-Apps (z. B. Gmail) zeigen zusätzlich ihren eigenen Abmelde-Knopf.
 
@@ -359,7 +367,7 @@ Alle Seiten sprechen über `public/assets/js/api.js` mit dem Server. So bekommen
 
 ## Noch offen
 
-- [ ] Locations, Einlass- und Beginnzeiten der 12 Konzerte
+- [ ] Locations, Einlass- und Beginnzeiten der 13 Konzerte, zuerst die neue Location in Kiel
 - [ ] VIP: wie viele Tickets pro Stadt (`capacity.vip`, im Moment 1000) und bis zu welcher Entfernung ihr abholt
 - [ ] Rechtstexte prüfen lassen, Telefonnummer für die Widerrufsbelehrung klären
 - [ ] Alte Ticket-Alarm-Anmeldungen in Netlify löschen, falls noch welche da sind

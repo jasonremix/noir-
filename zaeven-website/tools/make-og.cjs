@@ -11,6 +11,7 @@ const OUT = process.argv[3] || path.join(__dirname, '..', 'public', 'assets', 'i
   const p = await b.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   await p.goto(BASE + '/', { waitUntil: 'networkidle' });
   await p.evaluate(() => {
+    document.documentElement.classList.remove('is-xmas'); // das Bild bleibt länger stehen als der Weihnachts-Look
     const css = (el, text) => { el.style.cssText = text; return el; };
     const og = css(document.createElement('div'), 'position:fixed;inset:0;z-index:99999;overflow:hidden;background:var(--paper) url(/assets/img/paper.jpg);');
     og.innerHTML = '<img src="/assets/img/purple-tall.webp" alt="" style="position:absolute;right:-150px;top:-40px;height:720px;width:auto;transform:rotate(3deg);filter:var(--shadow-cutout)">';
@@ -26,8 +27,8 @@ const OUT = process.argv[3] || path.join(__dirname, '..', 'public', 'assets', 'i
         <p style="margin:6px 0 0;font:700 39px/1 var(--f-cond);letter-spacing:.05em;text-transform:uppercase;color:var(--purple)">im Vorverkauf</p>
       </div>
       <div style="background:var(--ink);color:var(--paper-light);padding:20px 26px;transform:rotate(1deg)">
-        <p style="margin:0;font:700 32px/1.05 var(--f-cond);letter-spacing:.05em;text-transform:uppercase">12 Städte</p>
-        <p style="margin:5px 0 0;font:600 26px/1.1 var(--f-cond);letter-spacing:.03em">06.08. – 22.10.2027</p>
+        <p style="margin:0;font:700 32px/1.05 var(--f-cond);letter-spacing:.05em;text-transform:uppercase">13 Städte</p>
+        <p style="margin:5px 0 0;font:600 26px/1.1 var(--f-cond);letter-spacing:.03em">06.08. – 23.10.2027</p>
       </div>`;
     og.append(right);
     document.body.append(og);

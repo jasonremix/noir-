@@ -10,7 +10,7 @@
 //   solo           if this fits, it is the only answer, even if the question touches something else as well
 // The topic with the most points answers. `npm test` checks many questions, that every suggestion has an answer and that all links exist.
 import {
-  TOUR, categoryById, saleAt, saleUntilText, priceAt, formatPrice, formatDate, giveawayPhase, specialPhase, specialPeriodText,
+  TOUR, categoryById, showNotes, saleAt, saleUntilText, priceAt, formatPrice, formatDate, giveawayPhase, specialPhase, specialPeriodText,
   berlinParts, hourText, merchUrl,
 } from "./tour-data.js";
 import { specialPrice } from "./pricing.js";
@@ -20,10 +20,11 @@ import { read, learn, nearest, plain } from "./support-words.js";
 
 // ------------------------------------------------------------------ small helpers for the texts
 const and = (list) => (list.length > 1 ? `${list.slice(0, -1).join(", ")} und ${list.at(-1)}` : list[0] ?? "");
-const NUMBERS = ["null", "eine", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"];
+const NUMBERS = ["null", "eine", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn"];
 const word = (n) => NUMBERS[n] ?? String(n);
 const weekday = new Intl.DateTimeFormat("de-DE", { weekday: "long", timeZone: "UTC" });
 const day = (show) => `${weekday.format(new Date(`${show.date}T12:00:00Z`))}, ${formatDate(show.date).short}`;
+const notesOf = (show) => (showNotes(show).length ? ` ${showNotes(show).join(". ")}.` : "");
 const isOver = (show, t) => t > Date.parse(`${show.date}T23:59:59+02:00`);
 const upcoming = (t) => TOUR.shows.filter((s) => !isOver(s, t));
 const dayText = (time) => { const p = berlinParts(time); return `${p.day}.${p.month}.${p.year}`; };
@@ -81,6 +82,7 @@ function prices(q, c) {
   return { text, list, links: [q.cities.length === 1 ? shopFor(q.cities[0]) : SHOP], chips: [q.cat === "stehplatz" ? "Was kostet VIP?" : "Was ist im VIP-Ticket?", "Wie kann ich bezahlen?"] };
 }
 
+const EXTRA = /\bzusatz ?(show|konzert|termin)\w*/;
 function dates(q, c) {
   const next = upcoming(c.now);
   const [first, last] = [TOUR.shows[0], TOUR.shows.at(-1)];
@@ -89,16 +91,17 @@ function dates(q, c) {
     const near = nearest(q.elsewhere.at, next);
     return { text: [`In ${q.elsewhere.name} gibt es 2027 kein Konzert. Am nächsten dran ist ${near.city} am ${day(near)}.`, seats(near, c)], links: [shopFor(near)], chips: ["Alle Tourdaten"] };
   }
+  if (!q.cities.length && says(q, EXTRA)) q = { ...q, cities: next.filter((s) => s.extra) };
   if (q.cities.length === 1) {
     const [show] = q.cities;
     const which = show === first ? " Das ist der Tourstart." : show === last ? " Das ist das letzte Konzert der Tour." : "";
     return {
-      text: [`${show.city} ist am ${day(show)}.${which}${show.venue ? ` Location: ${show.venue}.` : ""}`, seats(show, c)],
+      text: [`${show.city} ist am ${day(show)}.${which}${notesOf(show)}${show.venue ? ` Location: ${show.venue}.` : ""}`, seats(show, c)],
       links: isOver(show, c.now) ? [] : [shopFor(show)], chips: ["Was kosten die Tickets?", "Wo genau ist das Konzert?"],
     };
   }
   let shows = next;
-  let text = `Die Tour läuft vom ${formatDate(first.date).short} bis ${formatDate(last.date).short}, jeden Freitag eine Stadt.`;
+  let text = `Die Tour läuft vom ${formatDate(first.date).short} bis ${formatDate(last.date).short}, jeden Freitag eine Stadt.${TOUR.shows.filter((s) => s.extra).map((s) => ` Dazu kommt die Zusatzshow in ${s.city} am ${day(s)}.`).join("")}`;
   const month = q.month && next.filter((s) => Number(s.date.slice(5, 7)) === q.month.n);
   if (q.cities.length) [shows, text] = [q.cities, "Hier sind die Termine:"];
   else if (q.day) text = `Am ${q.day} ist kein Konzert. ${text}`;
@@ -196,7 +199,7 @@ export const TOPICS = [
       const sale = saleAt(c.now);
       return { ...prices(q, c), text: [sale ? `${saleText(sale)} Das gilt in jeder Stadt, auch für VIP.` : "Im Moment läuft keine Preisaktion. Neue Aktionen stehen zuerst hier und im Tour-Newsletter."] };
     } },
-  { id: "dates", strong: "termin*, datum, tourdat*, tourplan*, staedte*, stadt, *konzerttermin*, tourstart*", some: "wann, tour, konzert, konzerte, auftritt*, kommst, spielst, spielt",
+  { id: "dates", strong: "termin*, zusatzshow*, zusatzkonzert*, zusatztermin*, datum, tourdat*, tourplan*, staedte*, stadt, *konzerttermin*, tourstart*", some: "wann, tour, konzert, konzerte, auftritt*, kommst, spielst, spielt",
     when: (q) => (q.cities.length || q.elsewhere || q.day || (q.month && q.has("konzert*, spielst, spielt, tour*, wann, termin*, wo")) ? 4 : 0)
       + (says(q, /\b(wann|wo|welche\w*|naechste\w*|erste\w*|letzte\w*)\b/) && q.has("konzert, konzerte, tour, spielst, spielt, kommst, kommt ihr, seid ihr, bist, zaeven, termin*, los") ? 3 : 0),
     answer: dates },
@@ -267,6 +270,12 @@ export const TOPICS = [
     }) },
   { id: "prodcancel", solo: true, when: (q) => (q.has("widerruf*, storn*, kuendig*, zurueck*") && q.has(`${PRODUCT}, vertrag*, musik*`) ? 13 : 0),
     answer: () => ({ text: ["Hast du ein Musikpaket online gebucht, kannst du den Vertrag 14 Tage lang widerrufen. Das geht direkt hier auf der Website, und du bekommst sofort eine Eingangsbestätigung per E-Mail.", "Für Konzerttickets gilt das nicht."], links: [["Vertrag widerrufen", "/widerruf.html"]] }) },
+  { id: "moved", when: (q) => (says(q, /\bhoch ?verleg\w*|\bgroesser\w* (halle|location)\b/) || (q.has("verlegt*, verlegung*") && q.cities.some((s) => s.moved)) ? 20 : 0),
+    answer: (q, c) => {
+      const moved = upcoming(c.now).filter((s) => s.moved);
+      if (!moved.length) return { text: ["Im Moment ist kein Konzert hochverlegt."], links: [["Zu den Tourdaten", "/#tour"]] };
+      return { text: [...moved.map((s) => `${s.city} wird in eine größere Location hochverlegt${s.venue ? `: ${s.venue}` : ""}. Das Konzert bleibt am ${day(s)}, dein Ticket gilt weiter.`), ...(moved.every((s) => s.venue) ? [] : [`Welche Location es wird, steht noch nicht hier. ${NOT_YET}`])], links: [...moved.map(shopFor), NEWS] };
+    } },
   { id: "refund", strong: "zurueckgeb*, zurueckgegeben, rueckgabe*, storn*, widerruf*, erstatt*, umtausch*, absag*, abgesagt, ausfall*, ausfaellt, ausfallen, verschob*, verlegt*, verlegung*, rueckerstatt*, *versicherung*",
     when: (q) => (says(q, /\bgeld\b.*\b(zurueck|wieder)\b|\bzurueck\b.*\bgeld|\bfaellt\b.*\baus\b|\b(krank|verhindert)\b|\bkann( \w+){0,4} nicht (kommen|hin|hingehen|mehr kommen|mehr hin|gehen|dabei sein)\b|\bkann (\w+ )?doch nicht\b/) ? 8 : 0) + (q.has("zurueck*, storn*, widerruf*, erstatt*, umtausch*, absag*, abgesagt, *versicherung*") && q.has(`${TICKETS}, konzert*`) ? 5 : 0),
     answer: (q) => ({
@@ -292,11 +301,19 @@ export const TOPICS = [
     answer: (q) => {
       const show = q.cities.length === 1 ? q.cities[0] : null;
       const known = show && [show.venue && `Location: ${show.venue}.`, show.doors && `Einlass: ${show.doors}.`, show.start && `Beginn: ${show.start}.`].filter(Boolean);
-      if (known?.length) return { text: [`${show.city}, ${day(show)}. ${known.join(" ")}`], links: [shopFor(show)] };
-      return { text: [`${show ? `${show.city} ist am ${day(show)}. ` : ""}Location, Einlass und Beginn stehen noch nicht fest. ${NOT_YET}`], links: [NEWS, ["Zu den Tourdaten", "/#tour"]], chips: show ? ["Was kosten die Tickets?"] : ["Alle Tourdaten"] };
+      if (known?.length) return { text: [`${show.city}, ${day(show)}.${notesOf(show)} ${known.join(" ")}`], links: [shopFor(show)] };
+      return { text: [`${show ? `${show.city} ist am ${day(show)}.${notesOf(show)} ` : ""}Location, Einlass und Beginn stehen noch nicht fest. ${NOT_YET}`], links: [NEWS, ["Zu den Tourdaten", "/#tour"]], chips: show ? ["Was kosten die Tickets?"] : ["Alle Tourdaten"] };
     } },
-  { id: "program", strong: "vorband*, vorprogramm*, opener, gastauftritt*, dauer*, aftershow*, playback*, livestream*, aufgezeichnet, aufzeichnung*, singt, singst, liveband*", when: (q) => (says(q, /\bsupport ?act\w*|\bvor ?act\w*|\blive oder\b|\bspecial guests?\b|\bwie lange (geht|dauert|spielt|spielst|ist)\b|\bzu ende\b|\bwann\b.*\b(ende|endet)\b|\bwer (spielt|tritt|ist)\b.*\b(noch|sonst)\b/) && !q.has(`aktion*, rabatt*, *gewinn*, vorverkauf*, *antwort*, *angebot*, ${PRODUCT}`) ? 12 : 0) + (says(q, /\bwell?lo\b.*\b(tour|konzert|live|dabei|auftritt)\b/) ? 25 : 0),
-    answer: () => ({ text: [`Dazu ist noch nichts veröffentlicht. ${NOT_YET}`], links: [NEWS], chips: ["Welche Songs spielt ZAEVEN?"] }) },
+  { id: "program", strong: "vorband*, vorprogramm*, opener, gastauftritt*, dauer*, aftershow*, playback*, livestream*, aufgezeichnet, aufzeichnung*, singt, singst, liveband*", when: (q) => (says(q, /\bsupport ?act\w*|\bwer (ist|macht)( der| den)? support\b|\bvor ?act\w*|\blive oder\b|\bspecial guests?\b|\bwie lange (geht|dauert|spielt|spielst|ist)\b|\bzu ende\b|\bwann\b.*\b(ende|endet)\b|\bwer (spielt|tritt|ist)\b.*\b(noch|sonst)\b/) && !q.has(`aktion*, rabatt*, *gewinn*, vorverkauf*, *antwort*, *angebot*, ${PRODUCT}`) ? 12 : 0) + (says(q, /\bwell?lo\b.*\b(tour|konzert|live|dabei|auftritt)\b/) ? 25 : 0),
+    answer: (q, c) => {
+      const chips = ["Welche Songs spielt ZAEVEN?"];
+      // the support acts that are known; about another city or the length of the concert nothing is published
+      const acts = upcoming(c.now).filter((s) => s.support && (!q.cities.length || q.cities.includes(s)));
+      if (acts.length && (q.has("vorband*, vorprogramm*, opener, gastauftritt*") || says(q, /\bsupport\b|\bvor ?act|\bguests?\b|\bwell?lo\b|\bwer (spielt|tritt|ist)\b/))) {
+        return { text: [acts.map((s) => `Support Act in ${s.city} am ${day(s)} ist ${s.support}.`).join(" "), ...(q.cities.length ? [] : [`Für die anderen Städte ist noch nichts veröffentlicht. ${NOT_YET}`])], links: acts.map(shopFor), chips };
+      }
+      return { text: [`Dazu ist noch nichts veröffentlicht. ${NOT_YET}`], links: [NEWS], chips };
+    } },
   { id: "extras", strong: "rucksack*, tasche*, kamera*, garderobe*, park*, hotel*, uebernacht*, *getraenk*, trinken, *alkohol*, bier, mitbringen, mitnehmen, hund*, rauchen, vape*, vapen, filmen, fotografieren, anreise*, auto, bahnhof*, bus, busse, shuttle*, zug, bahn, schliessfach*, powerbank*, hausordnung*", some: "essen, foto*",
     when: (q) => (says(q, /\b(darf|duerfen)\b.*\bvideos?\b|\bvideos?\b.*\berlaubt\b|\bkonzert\w*\b.*\bvideos?\b.*\b(mach\w*|dreh\w*|aufnehm\w*)\b/) ? 12 : 0),
     answer: () => ({ text: [`Das hängt von der Location ab, und die steht noch nicht fest. ${NOT_YET}`], links: [NEWS], form: form("Frage zum Konzertabend", "In welche Stadt gehst du?") }) },

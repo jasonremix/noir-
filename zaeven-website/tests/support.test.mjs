@@ -24,6 +24,7 @@ const QUESTIONS = {
   price: ["Was kosten die Tickets?", "wie teuer sind die karten", "was kostet vip", "wieviel kostet ein ticket in berlin", "Preise", "ticket preis?", "Was kosten 3 VIP Tickets?", "was kosted ein tiket", "wie viel euro für 2 karten", "Was kostet der Eintritt?", "preis stehplatz", "wie viel kostet 1 vip und 2 stehplatz", "wird es noch billiger", "sind die tickets ab februar wieder teurer", "kosten die tickets in berlin mehr als in kiel", "gibt es versandkosten", "sind das endpreise oder kommen noch gebühren dazu", "was kostet es wenn wir zu dritt kommen"],
   sale: ["wie lange gibt es die tickets noch zum halben preis", "bis wann gilt der rabatt", "Sind die Tickets wirklich 50% günstiger?", "gibt es gerade eine aktion", "bis wann sind die preise halbiert"],
   dates: ["Wann spielt ZAEVEN in Berlin?", "wann ist das konzert in köln", "Tourdaten", "wann kommst du nach hamburg", "Welche Städte?", "wann geht die tour los", "Berlin", "konzert im september", "wann ist das letzte konzert", "kommst du auch nach Stuttgart?", "Spielt ihr in Wien", "nächstes konzert", "wann bist du in muenchen", "Termine 2027", "an welchem tag ist leipzig", "Alle Tourdaten", "wan komst du nach Gelsenkirschen", "tour 2027", "konzert in essen", "spielt ihr in der schweiz", "wann ist magdeburg", "moin moin wollte wissen ob ihr auch nach bremen kommt weil hamburg ist mir zu weit", "was ist am 13.08.", "habt ihr auch termine im juli", "gibt es ein konzert in nrw", "bin traurig dass ihr nicht nach bremen kommt"],
+  moved: ["Kiel hochverlegt", "wurde kiel verlegt", "welches konzert wurde hochverlegt"],
   venue: ["Wo genau ist das Konzert in Berlin?", "welche location", "Wann ist Einlass?", "um wie viel uhr fängt es an", "wann beginnt das konzert", "adresse der halle", "wo findet das konzert statt", "Wo genau ist das Konzert?", "um wieviel uhr ist einlass in kiel", "wann muss ich da sein", "Welche Halle in München?", "ist das konzert drinnen oder draußen"],
   program: ["Wie lange geht das Konzert?", "gibt es eine vorband", "wer ist der support act", "wann ist das konzert zu ende", "special guests?", "ist das konzert live oder playback", "gibt es einen livestream", "kommt welllo auch auf tour", "wer ist der vor act"],
   extras: ["darf ich einen rucksack mitnehmen", "gibt es parkplätze", "kann ich meine kamera mitbringen", "gibt es eine garderobe", "hotel in der nähe", "kann man da was trinken", "kann ich mit dem auto kommen", "sind hunde erlaubt", "darf man vapen", "darf man beim konzert videos drehen"],
@@ -358,4 +359,17 @@ test("nobody can flood the inbox or use up the mails of the day", async () => {
   await forgetCounts();
   assert.equal(store()._data.size, 0);
   assert.equal((await send(41)).status, 200);
+});
+
+test("Kiel moves to a bigger venue, Brandenburg an der Havel is an extra show with WELLLO", () => {
+  const says = (question, change) => plainText(ask(question, change));
+  assert.match(says("wann ist kiel"), /^Kiel ist am Freitag, 03\.09\.2027\. Hochverlegt in eine größere Location\./);
+  for (const x of ["wurde kiel verlegt", "kiel hochverlegt", "ist kiel jetzt in einer größeren halle"]) assert.match(says(x), /Kiel wird in eine größere Location hochverlegt.*dein Ticket gilt weiter/, x);
+  for (const x of ["wann ist die zusatzshow", "gibt es ein zusatzkonzert", "wann ist brandenburg an der havel"]) assert.match(says(x), /^Brandenburg an der Havel ist am Samstag, 23\.10\.2027.*Zusatzshow\. Support: WELLLO/, x);
+  for (const x of ["wer ist der support act", "gibt es eine vorband", "kommt welllo auch auf tour", "wer ist support in brandenburg an der havel"]) assert.match(says(x), /Support Act in Brandenburg an der Havel am Samstag, 23\.10\.2027 ist WELLLO/, x);
+  assert.match(says("gibt es in kiel eine vorband"), /noch nichts veröffentlicht/);
+  assert.doesNotMatch(says("wie lange geht das konzert"), /WELLLO/);
+  assert.match(says("konzert verschoben"), /Geld zurück/);
+  const land = ask("kommst du nach brandenburg");
+  assert.deepEqual(land.list?.map((x) => x[0]) ?? land, ["Cottbus", "Potsdam", "Brandenburg an der Havel"]);
 });
