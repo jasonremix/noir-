@@ -123,7 +123,7 @@ test("sign-up rules: dates, checkbox, city, name, address, bots, repeats", async
   await gw.enter({ ...base, city: "kiel" });
   assert.equal(sent.length, 2, "already confirmed: no new mail, nothing revealed");
 
-  delete envVars.MAIL_FROM;
+  envVars.MAIL_FROM = ""; // not deleted: then the real variable of the machine would count
   await assert.rejects(gw.enter({ ...base, email: "neu@example.com" }), { code: "config" });
 });
 
@@ -288,7 +288,7 @@ test("HTTP: sign-up, confirm and the admin area", async () => {
   assert.equal(after.drawn, true);
   assert.deepEqual(after.winners.map((w) => [w.prize, w.name, w.email, w.city, w.status]), [["golden", "Mia", "mia@example.com", "Berlin", "sent"]]);
 
-  delete envVars.GIVEAWAY_PIN;
+  envVars.GIVEAWAY_PIN = "";
   r = await post(adminFn, "/api/gewinnspiel-admin", { pin: PIN, action: "status" });
   assert.equal(r.status, 503);
 });

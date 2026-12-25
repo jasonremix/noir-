@@ -18,6 +18,8 @@ export function prepareHtml(html, { site, versionen }) {
   for (const [datei, v] of Object.entries(versionen)) {
     html = html.replace(new RegExp(`${datei.replaceAll(".", "\\.")}(\\?v=\\w+)?"`, "g"), `${datei}?v=${v}"`);
   }
+  // Netlify schreibt die Links auf den Seiten auf die kurze Form um (/agb statt /agb.html). Google soll dieselbe sehen.
+  html = html.replace(/(<(?:meta property="og:url" content|link rel="canonical" href)="[^"]*?)\.html"/g, '$1"');
   return html.replace(/(<(?:meta property="og:(?:image|url)" content|meta name="twitter:image" content|link rel="canonical" href)=")\//g, `$1${site}/`);
 }
 

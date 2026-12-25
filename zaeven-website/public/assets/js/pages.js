@@ -87,6 +87,7 @@ async function ticket() {
   const code = (params.get("c") || "").toUpperCase();
   const status = $("[data-ticket-status]");
   try {
+    if (!code) throw Object.assign(new Error("no code"), { status: 404 }); // nothing to ask the server for
     const data = await call(`/api/ticket?code=${encodeURIComponent(code)}`, null, "Dein Ticket lässt sich gerade nicht laden. Bitte versuch es gleich noch einmal.");
     status.textContent = data.status === "void" ? "Dieses Ticket wurde storniert." : "Zeig diesen QR-Code am Einlass.";
     $("[data-ticket-list]").innerHTML = ticketCard(data);

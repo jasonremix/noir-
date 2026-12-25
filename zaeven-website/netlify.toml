@@ -32,6 +32,7 @@
     # always ask whether there is a newer one: old and new scripts must never mix after a deploy
     Cache-Control = "public, max-age=0, must-revalidate"
 
+# Netlify liefert jede Seite auch ohne ".html" aus. Header gelten nur für die genaue Adresse, deshalb steht hier beides.
 [[headers]]
   for = "/einlass.html"
   [headers.values]
@@ -39,7 +40,19 @@
     Cache-Control = "no-store"
 
 [[headers]]
+  for = "/einlass"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
   for = "/gewinnspiel-admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/gewinnspiel-admin"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
