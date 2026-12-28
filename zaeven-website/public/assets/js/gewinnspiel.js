@@ -24,8 +24,6 @@ fill("start", when(g.start, true));
 fill("reply", g.replyBy.split("-").reverse().join("."));
 fill("total", g.prizes.reduce((n, p) => n + p.count, 0));
 $$("[data-gw-count]").forEach((el) => (el.textContent = g.prizes.find((p) => p.id === el.dataset.gwCount).count));
-const { detail } = g.prizes.find((p) => p.id === "gutschein");
-if (detail) fill("detail", detail);
 
 // After the draw the page stops advertising the prizes and says that the winners are drawn.
 const phase = giveawayPhase(Date.now(), g);

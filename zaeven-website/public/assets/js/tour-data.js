@@ -66,9 +66,10 @@ export const TOUR = {
   //  start / end   Zeitraum, in dem man sich anmelden kann (deutsche Zeit)
   //  draw          ab hier lost die Website von selbst aus und schickt allen Gewinnern eine E-Mail
   //  replyBy       bis dann müssen die Gewinner antworten, sonst verfällt ihr Gewinn
-  //  forget        ab hier löscht die Website von selbst die Daten der Gewinner (steht so im Datenschutz)
+  //  forget        ab hier löscht die Website von selbst die Daten der Gewinner (steht so im Datenschutz). Erst wenn auch
+  //                die Gutscheine abgelaufen sind, denn beim Einlösen vergleicht ihr die Gewinn-Nummer mit der Liste
   //  prizes        die Gewinne, in dieser Reihenfolge wird gezogen: count = wie viele, name = was, many = Mehrzahl
-  //                detail = wofür der Gutschein ist und was er wert ist. "" = "geben wir noch bekannt"
+  //                each = was jeder wert ist, detail = wofür der Gutschein gilt, until = bis wann man ihn einlösen kann
   // Wer hier etwas ändert, muss die Teilnahmebedingungen (public/geburtstag-bedingungen.html) anpassen.
   birthday: {
     age: 21,
@@ -76,11 +77,11 @@ export const TOUR = {
     end: "2027-01-21T23:59:59+01:00",
     draw: "2027-01-22T10:00:00+01:00",
     replyBy: "2027-02-05",
-    forget: "2027-12-01T00:00:00+01:00",
+    forget: "2028-01-01T00:00:00+01:00",
     prizes: [
       { id: "geld", count: 3, name: "3.000 €" },
       { id: "iphone", count: 4, name: "iPhone 18" },
-      { id: "gutschein", count: 15, name: "Gutschein", many: "Gutscheine", detail: "" },
+      { id: "gutschein", count: 15, name: "Gutschein über 350 €", many: "Gutscheine", each: "über je 350 €", detail: "für Music Production bei Summer Records", until: "2027-12-31" },
     ],
   },
 

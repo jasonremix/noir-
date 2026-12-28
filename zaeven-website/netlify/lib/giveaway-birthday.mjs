@@ -74,15 +74,21 @@ const WON = {
     then: "Danach schicken wir dir das iPhone 18, sobald es in Deutschland verkauft wird. Den Versand bezahlen wir.",
   },
   gutschein: {
-    what: "einen Gutschein",
+    what: `einen ${prizeOf("gutschein").name}`,
     need: ["deinen Vor- und Nachnamen"],
     then: "Danach bekommst du den Gutschein innerhalb von 4 Wochen per E-Mail.",
+    use: (site) => [
+      `So löst du ihn ein: Such dir auf ${site}/music-production.html ein Paket aus und schreib uns bis zum ${dayText(prizeOf("gutschein").until)} per E-Mail, welches du möchtest. Buch es nicht selbst in der Kasse, dort zahlst du den vollen Preis.`,
+      "Kostet das Paket mehr als dein Gutschein, zahlst du nur den Unterschied. Kostet es weniger, bleibt dir der Rest als Guthaben. Du machst keine Musik? Dann darfst du den Gutschein verschenken: Schreib uns einfach, wer ihn bekommt.",
+    ],
+    minor: " Den Produktionsvertrag unterschreiben sie später mit.",
   },
 };
 
 function winnerMail({ id, prize, entry, origin }) {
-  const { what, need, then, minor = "" } = WON[prize];
+  const { what, need, then, use = () => [], minor = "" } = WON[prize];
   const { name, detail } = prizeOf(prize);
+  const site = origin.replace(/^https?:\/\//, "");
   return {
     subject: `Dein Gewinn beim ${NAME} von ${TOUR.artist}`,
     replyTo: answersTo(),
@@ -93,16 +99,17 @@ function winnerMail({ id, prize, entry, origin }) {
       blocks: [
         { h: `Du hast ${what} gewonnen!` },
         { p: `Hi ${entry.name}, ${TOUR.artist} wird ${g.age}, und das Geschenk bekommst du. Herzlichen Glückwunsch!` },
-        { cards: [{ title: name, lines: [...(detail ? [detail] : []), `Gewinn-Nummer: ${winNumber(id)}`] }] },
+        { cards: [{ title: name, lines: [...(detail ? [detail[0].toUpperCase() + detail.slice(1)] : []), `Gewinn-Nummer: ${winNumber(id)}`] }] },
         { p: `So bekommst du deinen Gewinn: Antworte bis zum ${REPLY_BY} auf diese Mail und schreib uns:` },
         { list: need },
         { p: then },
         { p: "Lass deine Gewinn-Nummer in der Antwort stehen und zeig sie sonst niemandem. An ihr erkennen wir, dass der Gewinn wirklich dir gehört." },
+        ...use(site).map((p) => ({ p })),
         { p: `Du bist unter 18? Dann müssen deine Eltern einverstanden sein. Lass bitte einen Elternteil in der Antwort dazuschreiben, dass das so ist, mit Vor- und Nachnamen.${minor}` },
-        { p: `Mehr brauchen wir nicht. Wir fragen nie nach Passwörtern, PIN, TAN oder Kartennummern, und du musst nie etwas bezahlen. ${FAKE}` },
+        { p: `Mehr brauchen wir nicht. Wir fragen nie nach Passwörtern, PIN, TAN oder Kartennummern, und du musst nie etwas bezahlen, um deinen Gewinn zu bekommen. ${FAKE}` },
         { p: `Hören wir bis zum ${REPLY_BY} nichts von dir, verfällt der Gewinn.` },
       ],
-      why: `Du bekommst diese Mail, weil du beim ${NAME} auf ${origin.replace(/^https?:\/\//, "")} mitgemacht und gewonnen hast.`,
+      why: `Du bekommst diese Mail, weil du beim ${NAME} auf ${site} mitgemacht und gewonnen hast.`,
     }),
   };
 }

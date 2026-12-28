@@ -60,7 +60,14 @@ function birthdayGiveaway(q, c) {
   }
   if (q.has("iphone*")) return { text: [`Zu gewinnen gibt es ${phones.count} × ${phones.name}, neu und ohne Vertrag. Die Gewinner bekommen es, sobald es in Deutschland verkauft wird. Den Versand bezahlen wir.`, ...(phase === "drawn" ? [] : [draw])], links };
   if (says(q, /\b3 ?000\b|\bgeld\b/)) return { text: [`Zu gewinnen gibt es ${money.count} × ${money.name}. Gewinnst du, überweisen wir das Geld auf dein Konto.`, ...(phase === "drawn" ? [] : [draw])], links };
-  if (q.has("*gutschein*")) return { text: [`${vouchers.count} Gutscheine gibt es zu gewinnen${vouchers.detail ? `: ${vouchers.detail}.` : ". Welche das sind und was sie wert sind, steht bald auf der Gewinnspiel-Seite."}`, phase === "drawn" ? `Hast du einen gewonnen? Antworte bis zum ${dayText(g.replyBy)} auf die Gewinner-Mail. Danach kommt der Gutschein innerhalb von 4 Wochen per E-Mail.` : draw], links, chips: ["Wo gebe ich den Gutscheincode ein?"] };
+  if (q.has("*gutschein*")) return {
+    text: [
+      `${vouchers.count} ${vouchers.many} ${vouchers.each} gibt es zu gewinnen, ${vouchers.detail}. Kostet dein Paket mehr, zahlst du nur den Unterschied. Auszahlen geht nicht, verschenken schon.`,
+      `So löst du ihn ein: Schreib uns bis zum ${vouchers.until.split("-").reverse().join(".")} per E-Mail, welches Paket du möchtest. Für Tickets und in der Kasse gilt er nicht.`,
+      phase === "drawn" ? `Du hast einen gewonnen? Antworte bis zum ${dayText(g.replyBy)} auf die Gewinner-Mail. Danach kommt der Gutschein innerhalb von 4 Wochen per E-Mail.` : draw,
+    ],
+    links: [...links, ["Pakete ansehen", "/music-production.html#pakete"]], chips: ["Wo gebe ich einen Rabattcode ein?"],
+  };
   if (phase === "drawn") return { text: [`Die Gewinner sind ausgelost und bekommen am ${dayText(g.draw)} eine E-Mail. Schau auch im Spam-Ordner nach. Wer nicht gewonnen hat, bekommt keine Nachricht. Per Direktnachricht melden wir uns nie.`], links, chips: ["Was kosten die Tickets?"] };
   if (phase === "closed") return { text: [`Die Anmeldung ist zu. ${draw}`], links };
   if (says(q, MISSING)) return { text: ["Schau bitte im Spam-Ordner nach. Nichts da? Dann melde dich in ein paar Minuten noch einmal mit derselben Adresse an, vielleicht war ein Tippfehler drin.", "Dabei bist du erst, wenn du in der Mail auf „Teilnahme bestätigen“ geklickt hast."], links, form: form("Gewinnspiel", "Mit welcher E-Mail-Adresse hast du dich angemeldet?") };
@@ -69,11 +76,15 @@ function birthdayGiveaway(q, c) {
   return { text: [`${what} Mitmachen geht kostenlos bis ${dayAndTime(g.end)}, ab 16 Jahren und einmal pro Person.`, `Wichtig: Bestätige deine Teilnahme über den Link in der E-Mail. ${draw}`], links };
 }
 
-// "Was für Gutscheine sind das?" means the prizes, "Wo gebe ich den Gutschein ein?" a code for the shop.
+// A voucher can be a prize or a code for the shop. On the giveaway page, after a question about it and wherever it is about
+// music it is the prize. Elsewhere "Was für Gutscheine sind das?" means the prizes, "Wo gebe ich den Gutschein ein?" a code. After the
+// draw "mein Gutschein" is one that somebody has won. With "Code" or "Rabatt" it is never the prize.
+const VALID = /\b(wie lange|bis wann|gueltig\w*|laeuft ab|ablaeuft|ablauf\w*|abgelaufen|verfaellt)\b/;
 function meansPrize(q, c, last) {
-  if (!q.has("*gutschein, *gutscheine, *gutscheinen") || q.has(`*code*, *rabatt*, einloes*, eingeb*, gebe, geb, gib, kasse*, warenkorb*, benutz*, gelten, gilt, gueltig*, aktiv*, ${TICKETS}`)) return false;
-  return last.prizes || GIVEAWAY_PAGE.test(c.page) || says(q, /\bwann (bekomm|krieg|komm)\w*/)
-    || (giveawayPhase(c.now, TOUR.birthday) !== "drawn" && says(q, /\b(was (fuer|sind)|sind das|welche\w*|wofuer)\b.*gutschein|gutschein\w* .*\bwert\b/));
+  if (!q.has("*gutschein, *gutscheine, *gutscheinen") || q.has("*code*, *rabatt*")) return false;
+  if (last.prizes || GIVEAWAY_PAGE.test(c.page) || MUSIC.test(c.page) || q.has(`${PRODUCT}, musik`) || says(q, /\bwann (bekomm|krieg|komm)\w*/)) return true;
+  return giveawayPhase(c.now, TOUR.birthday) === "drawn" ? says(q, /\b(der|den|dem|mein\w*) gutschein\b/)
+    : !q.has(`einloes*, eingeb*, gebe, geb, gib, kasse*, warenkorb*, benutz*, gelten, gilt, gueltig*, aktiv*, ${TICKETS}`) && says(q, /\b(was (fuer|sind)|sind das|welche\w*|wofuer)\b.*gutschein|gutschein\w* .*\bwert\b/);
 }
 
 // It is over, but its winners still have questions.
@@ -289,10 +300,13 @@ export const TOPICS = [
       };
     } },
   { id: "invoice", strong: "rechnung*, quittung*, beleg*, kaufbeleg*", answer: () => ({ text: ["Dafür ist das Team da. Schreib kurz, was du gekauft hast."], form: form("Rechnung", "Mit welcher E-Mail-Adresse hast du gekauft, und auf welchen Namen soll die Rechnung sein?") }) },
-  { id: "voucher", strong: "gutschein*, *code*, coupon*, freiticket*", some: "rabatt*, einloes*, kombinier*", when: (q) => (q.has("gutschein*, *code*, coupon*, freiticket*") && !q.has("qr*") ? 4 : 0),
+  { id: "voucher", strong: "gutschein*, *code*, coupon*, freiticket*", some: "rabatt*, einloes*, kombinier*", when: (q) => (q.has("gutschein*, *code*, coupon*, freiticket*") && !q.has("qr*") ? (says(q, VALID) ? 13 : 4) : 0),
     answer: (q, c) => {
       const how = "Den Gutscheincode gibst du im Warenkorb ein, bevor du zur Kasse gehst. Der Preis ändert sich sofort. Pro Bestellung gilt ein Code.";
-      if (!specialRuns(c)) return { text: [how], links: [SHOP], chips: ["Mein Code geht nicht"] };
+      if (q.has(PRODUCT) || MUSIC.test(c.page)) return { text: ["Gutscheincodes gelten nur für Tickets, nicht für Musikpakete.", how], links: [SHOP], chips: ["Mein Code geht nicht"] };
+      const chips = ["Mein Code geht nicht", ...(giveawayPhase(c.now, TOUR.birthday) === "drawn" ? ["Wie löse ich einen gewonnenen Gutschein ein?"] : [])];
+      if (says(q, VALID)) return { text: ["Ob dein Code noch gilt, siehst du im Warenkorb: Gib ihn dort ein, dann ändert sich der Preis sofort. Pro Bestellung gilt ein Code."], links: [SHOP], chips };
+      if (!specialRuns(c)) return { text: [how], links: [SHOP], chips };
       const one = `Einen Code verrate ich dir: ${TOUR.special.code}, der vom ${TOUR.special.name}. Er gilt vom ${specialPeriodText()}.`;
       return { text: says(q, /\b(gib|gibt|hast|habt|welche\w*|brauche|bekomm\w*|kriege?)\b/) ? [one, how] : [how, one], links: [SHOP], chips: ["Mein Code geht nicht", `Was ist das ${TOUR.special.name}?`] };
     } },
@@ -536,7 +550,7 @@ export function reply(message, context = {}) {
   if (more && last.topic && (q.cities.length || q.elsewhere || q.cat || q.order.length) && !(best.score > 5)) hits = only(q.elsewhere ? "dates" : last.topic);
   for (const h of hits) if (!h.q.cities.length && !h.q.elsewhere && last.cities?.length && !says(q, /\b(erste|naechste|letzte|alle|andere)\w*\b/) && (more || h.topic.id === "venue" || says(q, /\b(da|dort|dafuer|dahin)\b|\b(das|es)$/))) h.q = { ...h.q, cities: TOUR.shows.filter((s) => last.cities.includes(s.id)) };
 
-  hits = hits.map((h) => (h.topic.id === "voucher" && meansPrize(h.q, c, last) ? { ...h, topic: byId("giveaway") } : h))
+  hits = hits.map((h) => (["voucher", "production", "transfer", "buy", "program"].includes(h.topic.id) && meansPrize(h.q, c, last) ? { ...h, topic: byId("giveaway") } : h))
     .filter((h, i, list) => list.findIndex((x) => x.topic === h.topic) === i);
 
   if (!hits.length) {

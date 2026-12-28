@@ -223,7 +223,7 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Zeig nur Logos, für die du die Erlaubnis des Unternehmens hast. NordVPN verlangt sie schriftlich und erlaubt kein Drehen, Umfärben und keine Effekte ([Regeln](https://nordsecurity.com/trademark-policy)). Deshalb liegen alle Logos gerade, und ein Test achtet darauf.
   - Bekommst du Geld für Klicks oder Käufe (Partner-Link, Rabattcode), muss an der Stelle gut sichtbar „Werbung“ stehen.
 - **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records. Jedes Paket kann man direkt buchen (Stripe, wie die Tickets) oder erst unverbindlich anfragen. Beide Formulare liegen auf einer Karte, der Schalter darüber wechselt zwischen „Buchen“ (`#buchen`) und „Anfragen“ (`#anfrage`).
-  - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`public/assets/js/packages.js`); Gutscheine und Preisaktion gelten nicht. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
+  - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`public/assets/js/packages.js`); Gutscheincodes und Preisaktion gelten nicht. Die Gutscheine aus dem Geburtstagsgewinnspiel löst du per E-Mail ein, siehe „Gewinnspiele“. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
   - Pakete, Preise und Leistungen stehen direkt in `public/music-production.html`. `tests/production.test.mjs` prüft sie gegen die Liste dort, also beides zusammen ändern.
   - Jede Anfrage kommt sofort per E-Mail (Resend, Absender `MAIL_FROM`) an die Adresse in der Netlify-Variable `ANFRAGE_AN`. Ohne sie geht sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. Mit „Antworten“ schreibst du direkt der Person, die angefragt hat. Das erledigt `netlify/functions/submission-created.mjs`, das Netlify bei jeder Formular-Einsendung selbst startet.
   - Zusätzlich liegt jede Anfrage in Netlify unter **Forms** im Formular „musikproduktion“. Eine Netlify-E-Mail-Benachrichtigung brauchst du nicht.
@@ -256,7 +256,7 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
 
 ### Geburtstagsgewinnspiel
 
-ZAEVEN wird am 22.01.2027 21 Jahre alt und verlost 3 × 3.000 €, 4 × iPhone 18 und 15 Gutscheine. Termine und Gewinne stehen in `public/assets/js/tour-data.js` unter `birthday`. Wer sie ändert, muss auch die Teilnahmebedingungen (`public/geburtstag-bedingungen.html`) und die Beschreibung im Kopf von `gewinnspiel.html` anpassen. `npm test` sagt dir, was nicht mehr passt.
+ZAEVEN wird am 22.01.2027 21 Jahre alt und verlost 3 × 3.000 €, 4 × iPhone 18 und 15 Gutscheine über je 350 € für Music Production. Termine und Gewinne stehen in `public/assets/js/tour-data.js` unter `birthday`. Wer sie ändert, muss auch die Teilnahmebedingungen (`public/geburtstag-bedingungen.html`) und die Beschreibung im Kopf von `gewinnspiel.html` anpassen. `npm test` sagt dir, was nicht mehr passt.
 
 So läuft es für Fans:
 
@@ -267,13 +267,13 @@ So läuft es für Fans:
 
 Was du tun musst:
 
-- **Vor dem Start: Gutscheine eintragen.** In `tour-data.js` bei `gutschein` unter `detail` steht noch nichts, deshalb sagen Seite, Support-Bot und Teilnahmebedingungen „geben wir noch bekannt“. Trag dort ein, wofür die Gutscheine sind und was sie wert sind, und schreib dasselbe in Punkt 4 der Teilnahmebedingungen.
 - **Resend:** Der Free-Tarif schickt höchstens 100 Mails pro Tag, und jede Anmeldung braucht eine. Sind an einem Tag nur noch 15 frei, nimmt das Formular bis zum nächsten Tag keine neuen Anmeldungen an und sagt das auch. So kommen die Mails mit den gekauften Tickets immer noch an. Mit einem bezahlten Tarif ohne Tageslimit gibt es diese Pause nicht.
 - **Am 22.01.:** nichts. Sobald alle Gewinner ihre Mail haben, bekommst du die **Liste der Gewinner** an `ANFRAGE_AN`. Dieselbe Liste steht unter `/gewinnspiel-admin.html` (PIN: `GIVEAWAY_PIN`).
 - **Bevor du Geld überweist oder etwas verschickst:** Vergleiche die Gewinn-Nummer und die Absender-Adresse der Antwort mit der Liste. Nur wenn beides stimmt, ist die Antwort echt. Bei Gewinnern unter 18 müssen die Eltern zugestimmt haben.
 - **iPhone 18:** Ende Dezember 2026 gab es nur das Pro. Laut Teilnahmebedingungen schickst du das iPhone 18, sobald es in Deutschland verkauft wird, oder ein iPhone 18 Pro. Kann man es bis zum 30.06.2027 nicht kaufen, schuldest du ein anderes neues iPhone, das mindestens gleichwertig ist.
+- **Gutscheine:** Stimmt die Antwort mit der Liste überein, schickst du der Person innerhalb von 4 Wochen den Gutschein per E-Mail. Als Gutschein-Nummer nimmst du ihre Gewinn-Nummer, dann reicht die eine Liste. Eingelöst wird auch per E-Mail: Die Person schreibt bis zum 31.12.2027, welches Musikpaket sie möchte. Kostet es mehr als 350 €, zahlt sie dir den Unterschied, zum Beispiel über einen Zahlungslink aus Stripe. Kostet es weniger, bleibt der Rest bis dahin als Guthaben. Verschenken ist erlaubt (die Person schreibt dir, wer ihn bekommt), Auszahlen nicht. Die Kasse der Website kennt diese Gutscheine nicht. Notier dir, was eingelöst ist.
 - **„Fehlgeschlagen“** im Admin-Bereich heißt: Die Mail kam einen ganzen Tag lang nicht an. Schreib der Person selbst.
-- **Löschen macht die Website von selbst:** Wer nicht gewonnen hat, wird gelöscht, sobald alle Gewinner ihre Mail haben. Die Gewinner löscht sie im Dezember 2027 (`forget`).
+- **Löschen macht die Website von selbst:** Wer nicht gewonnen hat, wird gelöscht, sobald alle Gewinner ihre Mail haben. Die Gewinner löscht sie im Januar 2028 (`forget`), wenn auch die Gutscheine abgelaufen sind.
 - Wir schreiben niemals per DM. Das steht auf der Seite, in den Mails und in den Teilnahmebedingungen. Fake-Accounts unter deinen Posts melden und blockieren.
 
 Schutz vor Betrug: Pro Postfach zählt eine Anmeldung (auch bei Schreibweisen wie `max.muster+2@gmail.com`), pro Internet-Anschluss gehen 25 am Tag. Die Gewinn-Nummer kann niemand erraten.

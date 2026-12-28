@@ -3,6 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { TOUR, prizesText } from "../public/assets/js/tour-data.js";
+import { PACKAGES } from "../public/assets/js/packages.js";
 import { setDeps } from "../netlify/lib/deps.mjs";
 import { birthday, winNumber } from "../netlify/lib/giveaway-birthday.mjs";
 import { GIVEAWAYS } from "../netlify/lib/giveaways.mjs";
@@ -188,7 +189,6 @@ test("the draw: 3 × money, 4 × iPhone, 15 vouchers, nobody wins twice, the oth
 
 test("the mails to the winners: what to answer, until when, and what we never ask for", async () => {
   small(1, 1, 1);
-  B.prizes[2].detail = "20 € für den Merch-Shop";
   await people(3);
   clock = DRAW;
   await birthday.run({ origin: ORIGIN });
@@ -206,7 +206,9 @@ test("the mails to the winners: what to answer, until when, and what we never as
   }
   assert.match(mail("geld").text, /3\.000 €[\s\S]*IBAN/);
   assert.match(mail("iphone").text, /Adresse in Deutschland[\s\S]*iPhone 18/);
-  assert.match(mail("gutschein").text, /20 € für den Merch-Shop/);
+  assert.match(mail("gutschein").subject + mail("gutschein").text, /Du hast einen Gutschein über 350 € gewonnen![\s\S]*Für Music Production bei Summer Records/i);
+  assert.match(mail("gutschein").text, /zaeven\.example\/music-production\.html ein Paket aus und schreib uns bis zum 31\.12\.2027 per E-Mail[\s\S]*nicht selbst in der Kasse[\s\S]*nur den Unterschied[\s\S]*Schreib uns einfach, wer ihn bekommt/, "how to use it: the shop does not know these vouchers");
+  for (const id of ["geld", "iphone"]) assert.doesNotMatch(mail(id).text, /Gutschein|Paket /, `${id}: nothing about the vouchers`);
   for (const id of ["iphone", "gutschein"]) assert.doesNotMatch(mail(id).text, /IBAN|Konto/, `${id}: no bank details`);
 });
 
@@ -260,7 +262,7 @@ test("a winner's number cannot be guessed from the outside and never changes", (
   assert.notEqual(winNumber("a".repeat(32)), one, "it needs the secret of the shop");
 });
 
-test("in December 2027 the website forgets the winners, as the privacy page says", async () => {
+test("in January 2028 the website forgets the winners, as the privacy page says", async () => {
   small(1, 1, 0);
   await people(3);
   clock = DRAW;
@@ -345,12 +347,24 @@ test("terms, giveaway page, privacy page and start page name the dates and prize
   assert.doesNotMatch(words(prizesText()), /\d(,| und) \d/, "„iPhone 18 und 15 Gutscheine“ would be misread");
 });
 
-test("the vouchers: as long as we do not say what they are, page and terms say so, and never both", async () => {
-  const { detail } = B.prizes.find((p) => p.id === "gutschein");
-  const [terms, page] = (await Promise.all(["public/geburtstag-bedingungen.html", "public/gewinnspiel.html"].map(read))).map(words);
-  assert.equal(/geben wir noch auf zaeven\.eu\/geburtstag bekannt/.test(terms), !detail);
-  assert.equal(/sagen wir dir hier bald/.test(page), !detail);
-  if (detail) assert.ok(terms.includes(detail) && page.includes(detail), detail);
+test("the vouchers: every page says the same about what they are worth, what they are for and until when", async () => {
+  const v = B.prizes.find((p) => p.id === "gutschein");
+  const worth = Number(v.name.match(/(\d+) €/)[1]);
+  const until = v.until.split("-").reverse().join(".");
+  const files = ["public/geburtstag-bedingungen.html", "public/gewinnspiel.html", "public/agb-produktion.html", "public/assets/js/gewinnspiel-admin.js"];
+  const [terms, page, production, admin] = (await Promise.all(files.map(read))).map(words);
+  assert.equal(v.each, `über je ${worth} €`);
+  for (const text of [terms, page]) assert.ok(text.includes(`${v.count} ${v.many} ${v.each}`) && text.toLowerCase().includes(v.detail.toLowerCase()), v.detail);
+  assert.ok(terms.includes(`mehr als ${worth} €, zahlst du den Unterschied`) && terms.includes(`gelten bis zum ${until}`));
+  assert.match(await read("public/gewinnspiel.html"), new RegExp(`class="voucher__sum"[^>]*>${worth} €<`), "the drawing shows the same value");
+  assert.ok(admin.includes(`Gutschein über ${worth} €`) && admin.includes(`bis zum ${until}`));
+  assert.match(production, /Gutschein für Music Production aus unserem Geburtstagsgewinnspiel löst du per E-Mail ein, nicht in der Kasse/);
+  // "Beat, Songwriting oder Mixing & Mastering sind damit bezahlt"
+  const named = page.match(/([^.]*) sind damit bezahlt/)[1].trim().split(/, | oder /);
+  assert.equal(named.length, 3);
+  for (const name of named) assert.ok(PACKAGES.find((p) => p.name.startsWith(name))?.price <= worth * 100, name);
+  assert.ok(PACKAGES.some((p) => p.price > worth * 100), "for the others somebody pays the difference");
+  assert.ok(Date.parse(B.forget) > Date.parse(`${v.until}T23:59:59+01:00`), "the list of the winners is there as long as a voucher can be used");
 });
 
 test("one page, two giveaways: Christmas Eve is over, its rules stay and point to the new ones", async () => {

@@ -26,7 +26,7 @@ async function api(body) {
 const HAND_OVER = {
   geld: "Überweist erst, wenn Gewinn-Nummer und Absender-Adresse der Antwort zu dieser Liste passen. Das Konto muss auf den Namen in der Liste laufen, unter 18 darf es das eines Elternteils sein. Innerhalb von 4 Wochen nach der Antwort.",
   iphone: "Prüft auch hier Gewinn-Nummer und Absender-Adresse. Verschickt es, sobald es das iPhone 18 in Deutschland zu kaufen gibt, am besten versichert und mit Sendungsnummer.",
-  gutschein: "Gewinn-Nummer und Absender-Adresse prüfen, dann den Gutschein per E-Mail schicken. Innerhalb von 4 Wochen nach der Antwort.",
+  gutschein: "Gewinn-Nummer und Absender-Adresse prüfen, dann den Gutschein über 350 € für Music Production per E-Mail schicken, innerhalb von 4 Wochen nach der Antwort. Als Gutschein-Nummer nehmt ihr die Gewinn-Nummer. Einlösen geht bis zum 31.12.2027 per E-Mail.",
 };
 
 // What the page shows for each giveaway. lists(status): [{ title, text, rows, closed }], a list without rows is left out.

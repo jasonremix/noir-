@@ -188,8 +188,7 @@ test("the birthday giveaway: open, closed, drawn, and somebody who is told to ha
   assert.match(g("ich habe gewonnen", DRAWN), /Glückwunsch.*bis zum 05\.02\.2027.*Direktnachricht.*Fake/);
   for (const question of ["hab ich gewonnen?", "woher weiß ich ob ich gewonnen habe", "wer hat gewonnen"]) assert.doesNotMatch(g(question, DRAWN), /Glückwunsch/, question);
   assert.match(g("wann bekomme ich das iphone", OPEN), /4 × iPhone 18, neu und ohne Vertrag.*sobald es in Deutschland verkauft wird/);
-  const { detail } = TOUR.birthday.prizes.find((p) => p.id === "gutschein");
-  assert.ok(g("welche gutscheine verlost ihr", OPEN).includes(detail || "steht bald auf der Gewinnspiel-Seite"), "says what the vouchers are as soon as we know");
+  assert.match(g("welche gutscheine verlost ihr", OPEN), /15 Gutscheine über je 350 € gibt es zu gewinnen, für Music Production bei Summer Records/);
 });
 
 test("vouchers: the prizes of the giveaway and the codes for the shop are two different things", () => {
@@ -201,16 +200,26 @@ test("vouchers: the prizes of the giveaway and the codes for the shop are two di
     ["Was für Gutscheine sind das?", asked], ["gutscheine?", asked],
     ["Was für Gutscheine sind das?", {}], ["welche gutscheine gibt es", {}], ["15 gutscheine wofür sind die", PAGE],
     ["wann bekomme ich meinen gutschein", DRAWN], ["wo bleibt mein gutschein", { ...PAGE, ...DRAWN }],
+    // how to use it: by e-mail, never in the cart
+    ["Wo gebe ich den Gutschein ein?", PAGE], ["gutschein einlösen", asked], ["Wo gebe ich den Gutschein ein?", { page: "/music-production.html" }], ["Wie löse ich einen gewonnenen Gutschein ein?", DRAWN], ["wie löse ich meinen gutschein ein", DRAWN],
+    ["kann ich mit dem gutschein tickets kaufen", PAGE], ["Gilt der Gutschein für Music Production?", {}], ["kann ich mit einem gutschein ein musikpaket bezahlen", {}],
+    ["wie lange ist der gutschein gültig", PAGE], ["wie lange ist der gutschein gültig", DRAWN], ["kann ich den gutschein verschenken", DRAWN], ["kann ich mir den gutschein auszahlen lassen", PAGE],
+    ["ich mache keine musik was mache ich mit dem gutschein", {}],
   ]) {
     const a = ask(question, { now: at("2027-01-05T12:00:00+01:00"), ...c });
     assert.deepEqual(a.ids, ["giveaway"], question);
-    assert.match(plainText(a), /15 Gutscheine gibt es zu gewinnen/, question);
+    assert.match(plainText(a), /15 Gutscheine über je 350 € gibt es zu gewinnen, für Music Production bei Summer Records.*Auszahlen geht nicht, verschenken schon.*bis zum 31\.12\.2027 per E-Mail.*Für Tickets und in der Kasse gilt er nicht/, question);
   }
   assert.deepEqual(ask("Was für Gutscheine sind das und wann ist die Auslosung?", { ...PAGE, now: at("2027-01-05T12:00:00+01:00") }).ids, ["giveaway"], "one answer, not two of the same kind");
   assert.match(plainText(ask("wann bekomme ich meinen gutschein", DRAWN)), /bis zum 05\.02\.2027 auf die Gewinner-Mail.*4 Wochen/);
-  for (const [question, c] of [["gutschein", {}], ["Wo gebe ich den Gutschein ein?", PAGE], ["gutschein einlösen", asked], ["hast du einen gutscheincode", PAGE], ["welche gutscheine gibt es", DRAWN], ["welcher gutschein ist gerade aktiv", {}]]) {
-    assert.deepEqual(ask(question, { now: at("2027-01-05T12:00:00+01:00"), ...c }).ids, ["voucher"], question);
+  for (const [question, c] of [["gutschein", {}], ["Wo gebe ich den Gutschein ein?", {}], ["gutschein einlösen", DRAWN], ["Wo gebe ich einen Rabattcode ein?", PAGE], ["Wo gebe ich einen Rabattcode ein?", asked], ["wie lange ist der gutschein gültig", {}], ["wie lange gilt mein code", DRAWN], ["hast du einen gutscheincode", PAGE], ["welche gutscheine gibt es", DRAWN], ["welcher gutschein ist gerade aktiv", {}]]) {
+    const a = ask(question, { now: at("2027-01-05T12:00:00+01:00"), ...c });
+    assert.deepEqual(a.ids, ["voucher"], question);
+    assert.match(plainText(a), /im Warenkorb/, question);
+    assert.equal(a.chips.includes("Wie löse ich einen gewonnenen Gutschein ein?"), c.now === DRAWN.now, "after the draw it could be one that somebody has won");
   }
+  assert.match(plainText(ask("gilt mein rabattcode auch für musikpakete")), /Gutscheincodes gelten nur für Tickets, nicht für Musikpakete/);
+  assert.deepEqual(ask("mein gutschein geht nicht", DRAWN).ids, ["voucherfail"], "somebody with a code that does not work");
 });
 
 test("the Christmas Eve giveaway is over, but its winners still get an answer", () => {

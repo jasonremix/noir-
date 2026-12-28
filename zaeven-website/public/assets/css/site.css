@@ -1214,7 +1214,8 @@ html:not(.is-moving) .cake__blow { display: none; }
 .voucher--b { fill: var(--lavender); } .voucher--c { fill: none; }
 .voucher__title { fill: var(--purple); font: 400 66px/1 var(--f-brush); text-anchor: middle; }
 .voucher__line { stroke-width: 3; stroke-dasharray: 9 8; }
-.voucher__for { fill: var(--ink); font: 700 30px/1 var(--f-cond); letter-spacing: .12em; text-anchor: middle; text-transform: uppercase; }
+.voucher__sum { fill: var(--ink); font: 700 50px/1 var(--f-cond); }
+.voucher__for { fill: var(--ink); font: 400 26px/1 var(--f-brush); text-anchor: end; }
 
 .gw-facts { list-style: none; margin: 0 0 var(--s5); padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); justify-content: center; }
 .page .gw-facts li { margin: 0; padding: var(--s2) var(--s3); background: var(--purple-night); color: var(--lavender); font: 600 1rem/1.1 var(--f-cond); letter-spacing: .06em; text-transform: uppercase; }
