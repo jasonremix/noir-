@@ -10,7 +10,7 @@
 //   solo           if this fits, it is the only answer, even if the question touches something else as well
 // The topic with the most points answers. `npm test` checks many questions, that every suggestion has an answer and that all links exist.
 import {
-  TOUR, categoryById, showNotes, saleAt, saleUntilText, priceAt, formatPrice, formatDate, giveawayPhase, specialPhase, specialPeriodText,
+  TOUR, categoryById, showNotes, saleAt, saleUntilText, priceAt, formatPrice, formatDate, giveawayPhase, prizesText, specialPhase, specialPeriodText,
   berlinParts, hourText, merchUrl,
 } from "./tour-data.js";
 import { specialPrice } from "./pricing.js";
@@ -42,6 +42,60 @@ const NOT_YET = "Sobald alles klar ist, steht es hier bei den Tourdaten. Im Tour
 const form = (topic, hint = "", open = false) => ({ topic, hint, open });
 
 // ------------------------------------------------------------------ longer answers
+const FAKE_PRIZE = "nichts bezahlen, keinen Link öffnen und keine Daten schicken";
+const WHICH_MAIL = form("Gewinnspiel", "Mit welcher E-Mail-Adresse hast du mitgemacht?");
+
+const GIVEAWAY_PAGE = /gewinnspiel|geburtstag/;
+function birthdayGiveaway(q, c) {
+  const g = TOUR.birthday;
+  const phase = giveawayPhase(c.now, g);
+  const [money, phones, vouchers] = g.prizes;
+  const links = [["Zum Gewinnspiel", "/gewinnspiel.html"], ["Teilnahmebedingungen", "/geburtstag-bedingungen.html"]];
+  const draw = `Ausgelost wird am ${dayAndTime(g.draw)}. Wer gewinnt, bekommt an dem Tag eine E-Mail.`;
+  // "Ich habe gewonnen": before the draw that is a fake, or somebody means Christmas Eve. After it, "Habe ich gewonnen?" is only a question.
+  const won = says(q, /\b(habe?n?|hat|haette?) (\w+ ){0,3}gewonnen\b|\bgewonnen (habe|haben|hat|zu haben)\b|\bgewinner(in)? (bin|sein|zu sein)\b|\b(bin|sei|waere) (\w+ )?gewinner/) && !says(q, /\bwer\b/);
+  if (won && !(phase === "drawn" && says(q, /\bob\b|\b(habe?|haben|hat) (ich|wir|er|sie|mein\w*)\b/))) {
+    return phase === "drawn" ? { text: [`Glückwunsch! In der Gewinner-Mail steht, was wir von dir brauchen. Antworte bis zum ${dayText(g.replyBy)} darauf, sonst verfällt dein Gewinn.`, `Kam die Nachricht nicht per E-Mail, sondern per Direktnachricht? Dann ist sie Fake: ${FAKE_PRIZE}.`], links, form: WHICH_MAIL }
+      : { text: [`Beim Geburtstagsgewinnspiel wird erst am ${dayAndTime(g.draw)} ausgelost. Vorher hat niemand gewonnen. Schreibt dir jemand etwas anderes, ist das Fake: ${FAKE_PRIZE}.`, `Meinst du das Heiligabend-Gewinnspiel? Dann stecken deine Tickets in der E-Mail vom ${dayText(TOUR.giveaway.draw)}.`], links, form: WHICH_MAIL };
+  }
+  if (q.has("iphone*")) return { text: [`Zu gewinnen gibt es ${phones.count} × ${phones.name}, neu und ohne Vertrag. Die Gewinner bekommen es, sobald es in Deutschland verkauft wird. Den Versand bezahlen wir.`, ...(phase === "drawn" ? [] : [draw])], links };
+  if (says(q, /\b3 ?000\b|\bgeld\b/)) return { text: [`Zu gewinnen gibt es ${money.count} × ${money.name}. Gewinnst du, überweisen wir das Geld auf dein Konto.`, ...(phase === "drawn" ? [] : [draw])], links };
+  if (q.has("*gutschein*")) return {
+    text: [
+      `${vouchers.count} ${vouchers.many} ${vouchers.each} gibt es zu gewinnen, ${vouchers.detail}. Kostet dein Paket mehr, zahlst du nur den Unterschied. Auszahlen geht nicht, verschenken schon.`,
+      `So löst du ihn ein: Schreib uns bis zum ${vouchers.until.split("-").reverse().join(".")} per E-Mail, welches Paket du möchtest. Für Tickets und in der Kasse gilt er nicht.`,
+      phase === "drawn" ? `Du hast einen gewonnen? Antworte bis zum ${dayText(g.replyBy)} auf die Gewinner-Mail. Danach kommt der Gutschein innerhalb von 4 Wochen per E-Mail.` : draw,
+    ],
+    links: [...links, ["Pakete ansehen", "/music-production.html#pakete"]], chips: ["Wo gebe ich einen Rabattcode ein?"],
+  };
+  if (phase === "drawn") return { text: [`Die Gewinner sind ausgelost und bekommen am ${dayText(g.draw)} eine E-Mail. Schau auch im Spam-Ordner nach. Wer nicht gewonnen hat, bekommt keine Nachricht. Per Direktnachricht melden wir uns nie.`], links, chips: ["Was kosten die Tickets?"] };
+  if (phase === "closed") return { text: [`Die Anmeldung ist zu. ${draw}`], links };
+  if (says(q, MISSING)) return { text: ["Schau bitte im Spam-Ordner nach. Nichts da? Dann melde dich in ein paar Minuten noch einmal mit derselben Adresse an, vielleicht war ein Tippfehler drin.", "Dabei bist du erst, wenn du in der Mail auf „Teilnahme bestätigen“ geklickt hast."], links, form: form("Gewinnspiel", "Mit welcher E-Mail-Adresse hast du dich angemeldet?") };
+  const what = `ZAEVEN wird am ${dayText(g.draw)} ${g.age} Jahre alt und verlost ${prizesText(g)}.`;
+  if (phase === "before") return { text: [`${what} Das Gewinnspiel startet am ${dayAndTime(g.start)}.`], links };
+  return { text: [`${what} Mitmachen geht kostenlos bis ${dayAndTime(g.end)}, ab 16 Jahren und einmal pro Person.`, `Wichtig: Bestätige deine Teilnahme über den Link in der E-Mail. ${draw}`], links };
+}
+
+// A voucher can be a prize or a code for the shop. On the giveaway page, after a question about it and wherever it is about
+// music it is the prize. Elsewhere "Was für Gutscheine sind das?" means the prizes, "Wo gebe ich den Gutschein ein?" a code. After the
+// draw "mein Gutschein" is one that somebody has won. With "Code" or "Rabatt" it is never the prize.
+const VALID = /\b(wie lange|bis wann|gueltig\w*|laeuft ab|ablaeuft|ablauf\w*|abgelaufen|verfaellt)\b/;
+function meansPrize(q, c, last) {
+  if (!q.has("*gutschein, *gutscheine, *gutscheinen") || q.has("*code*, *rabatt*")) return false;
+  if (last.prizes || GIVEAWAY_PAGE.test(c.page) || MUSIC.test(c.page) || q.has(`${PRODUCT}, musik`) || says(q, /\bwann (bekomm|krieg|komm)\w*/)) return true;
+  return giveawayPhase(c.now, TOUR.birthday) === "drawn" ? says(q, /\b(der|den|dem|mein\w*) gutschein\b/)
+    : !q.has(`einloes*, eingeb*, gebe, geb, gib, kasse*, warenkorb*, benutz*, gelten, gilt, gueltig*, aktiv*, ${TICKETS}`) && says(q, /\b(was (fuer|sind)|sind das|welche\w*|wofuer)\b.*gutschein|gutschein\w* .*\bwert\b/);
+}
+
+// It is over, but its winners still have questions.
+const christmasGiveaway = () => ({
+  text: [
+    `Das Heiligabend-Gewinnspiel ist vorbei. Wer gewonnen hat, findet die Tickets in der E-Mail vom ${dayText(TOUR.giveaway.draw)} und kommt damit rein wie mit gekauften Tickets. Hast du ein Goldenes Ticket, antworte bitte auf die Mail, damit wir die Abholung und das Meet & Greet planen können.`,
+    `Kam die Nachricht nicht per E-Mail, sondern per Direktnachricht? Dann ist sie Fake: ${FAKE_PRIZE}.`,
+  ],
+  links: [["Zum Geburtstagsgewinnspiel", "/gewinnspiel.html"], ["Teilnahmebedingungen", "/gewinnspiel-bedingungen.html"]], form: WHICH_MAIL,
+});
+
 // What is still for sale in a city, from /api/availability. Without that answer the bot does not guess.
 function seats(show, c) {
   if (isOver(show, c.now)) return "Das Konzert ist schon vorbei.";
@@ -246,10 +300,13 @@ export const TOPICS = [
       };
     } },
   { id: "invoice", strong: "rechnung*, quittung*, beleg*, kaufbeleg*", answer: () => ({ text: ["Dafür ist das Team da. Schreib kurz, was du gekauft hast."], form: form("Rechnung", "Mit welcher E-Mail-Adresse hast du gekauft, und auf welchen Namen soll die Rechnung sein?") }) },
-  { id: "voucher", strong: "gutschein*, *code*, coupon*, freiticket*", some: "rabatt*, einloes*, kombinier*", when: (q) => (q.has("gutschein*, *code*, coupon*, freiticket*") && !q.has("qr*") ? 4 : 0),
+  { id: "voucher", strong: "gutschein*, *code*, coupon*, freiticket*", some: "rabatt*, einloes*, kombinier*", when: (q) => (q.has("gutschein*, *code*, coupon*, freiticket*") && !q.has("qr*") ? (says(q, VALID) ? 13 : 4) : 0),
     answer: (q, c) => {
       const how = "Den Gutscheincode gibst du im Warenkorb ein, bevor du zur Kasse gehst. Der Preis ändert sich sofort. Pro Bestellung gilt ein Code.";
-      if (!specialRuns(c)) return { text: [how], links: [SHOP], chips: ["Mein Code geht nicht"] };
+      if (q.has(PRODUCT) || MUSIC.test(c.page)) return { text: ["Gutscheincodes gelten nur für Tickets, nicht für Musikpakete.", how], links: [SHOP], chips: ["Mein Code geht nicht"] };
+      const chips = ["Mein Code geht nicht", ...(giveawayPhase(c.now, TOUR.birthday) === "drawn" ? ["Wie löse ich einen gewonnenen Gutschein ein?"] : [])];
+      if (says(q, VALID)) return { text: ["Ob dein Code noch gilt, siehst du im Warenkorb: Gib ihn dort ein, dann ändert sich der Preis sofort. Pro Bestellung gilt ein Code."], links: [SHOP], chips };
+      if (!specialRuns(c)) return { text: [how], links: [SHOP], chips };
       const one = `Einen Code verrate ich dir: ${TOUR.special.code}, der vom ${TOUR.special.name}. Er gilt vom ${specialPeriodText()}.`;
       return { text: says(q, /\b(gib|gibt|hast|habt|welche\w*|brauche|bekomm\w*|kriege?)\b/) ? [one, how] : [how, one], links: [SHOP], chips: ["Mein Code geht nicht", `Was ist das ${TOUR.special.name}?`] };
     } },
@@ -262,7 +319,7 @@ export const TOPICS = [
         links: [["Zum Silvester-Special", "/#silvester"]], chips: ["Wo gebe ich den Code ein?"],
       };
     } },
-  { id: "howticket", strong: "qr*, *ausdruck*, drucken, *wallet*, pdf*, eticket*, per post, verschickt, versand, zugeschickt, versendet, screenshot*", some: "geschickt, handy*",
+  { id: "howticket", strong: "qr*, *ausdruck*, drucken, *wallet*, pdf*, eticket*, per post, verschickt, versand, zugeschickt, versendet, screenshot*", some: "geschickt, handy*, iphone*",
     when: (q) => (q.has("qr*, *ausdruck*, drucken, *wallet*, pdf*, screenshot*") ? 6 : 0) + (says(q, /\b(wie|wann)\b.*\b(bekomm\w*|krieg\w*|erhalt\w*|kommt|kommen)\b.*\b(mein\w*|die|das|unser\w*) (ticket\w*|karten?)|\b(wie|wann) kommen? (die|meine|das|mein) (ticket\w*|karten?)/) ? 9 : 0) + (says(q, /\b(kommen|kommt|bekomm\w*|krieg\w*|sind|ist|da)\b.*\b(rechtzeitig|puenktlich|sofort|heute noch|noch heute|(vor|bis|zu) (weihnachten|heiligabend|silvester))\b/) && q.has(TICKETS) ? 14 : 0),
     answer: (q) => ({
       text: ["Direkt nach der Zahlung siehst du deine Tickets auf der Bestätigungsseite und bekommst sie per E-Mail, jedes mit eigenem QR-Code. Per Post schicken wir nichts.", `Am Einlass zeigst du den QR-Code auf dem Handy oder ausgedruckt. Jeder Code gilt einmal, also poste ihn nirgends.${q.has("*wallet*") ? " In die Wallet laden kannst du ihn nicht, ein Screenshot reicht." : ""}`],
@@ -330,24 +387,9 @@ export const TOPICS = [
     answer: () => ({ text: ["Auf der Setlist stehen elf Songs, von Slap House über Hardstyle bis Uptempo."], links: [["Zur Setlist", "/#setlist"]], chips: ["Mit wem hat ZAEVEN schon zusammengearbeitet?"] }) },
 
   // ---- around the tour
-  { id: "giveaway", strong: "*gewinn*, gewonnen, *verlos*, auslos*, ausgelost, golden*, heiligabend*, teilnahmebeding*, teilnehmen, teilnahme, mitmachen, *einsendeschluss*, teilnahmeschluss*", when: (q) => (q.has("*gewinn*, gewonnen, *verlos*, auslos*, ausgelost") || (q.has("golden*") && q.has(TICKETS)) ? 8 : 0),
-    answer: (q, c) => {
-      const g = TOUR.giveaway;
-      const phase = giveawayPhase(c.now);
-      const links = [["Zum Gewinnspiel", "/gewinnspiel.html"], ["Teilnahmebedingungen", "/gewinnspiel-bedingungen.html"]];
-      const winners = `Ausgelost wird am ${dayAndTime(g.draw)}. Wer gewinnt, bekommt seine Tickets an dem Tag per E-Mail.`;
-      // "Ich habe gewonnen": before the draw that is always a fake
-      if (says(q, /\b(habe?n?|haette?) (\w+ ){0,3}gewonnen\b|\bgewonnen (habe|haben|zu haben)\b|\bgewinner(in)? (bin|sein|zu sein)\b|\b(bin|sei|waere) (\w+ )?gewinner/) && !says(q, /\bwer\b/)) {
-        return phase === "drawn" ? { text: ["Glückwunsch! Deine Tickets stecken in der Gewinner-Mail, damit kommst du rein wie mit gekauften Tickets. Hast du ein Goldenes Ticket, antworte bitte auf die Mail, damit wir die Abholung und das Meet & Greet planen können.", "Kam die Nachricht nicht per E-Mail, sondern per Direktnachricht? Dann ist sie Fake: nichts bezahlen und keinen Link öffnen."], links, form: form("Gewinnspiel", "Mit welcher E-Mail-Adresse hast du mitgemacht?") }
-          : { text: [`Ausgelost wird erst am ${dayAndTime(g.draw)}. Vorher hat niemand gewonnen.`, "Schreibt dir jemand etwas anderes, ist das Fake: nichts bezahlen und keinen Link öffnen. Wer gewinnt, bekommt eine E-Mail mit den Tickets, nie eine Direktnachricht."], links };
-      }
-      if (phase === "drawn") return { text: [`Die Gewinner sind ausgelost und bekommen am ${dayText(g.draw)} eine E-Mail mit den Tickets. Schau auch im Spam-Ordner nach. Wer nicht gewonnen hat, bekommt keine Nachricht.`], links, chips: ["Was kosten die Tickets?"] };
-      if (phase === "closed") return { text: [`Die Anmeldung ist zu. ${winners}`], links };
-      if (says(q, MISSING)) return { text: ["Schau bitte im Spam-Ordner nach. Nichts da? Dann melde dich noch einmal mit derselben Adresse an, vielleicht war ein Tippfehler drin.", "Dabei bist du erst, wenn du in der Mail auf „Teilnahme bestätigen“ geklickt hast."], links, form: form("Gewinnspiel", "Mit welcher E-Mail-Adresse hast du dich angemeldet?") };
-      const what = q.has("golden*") ? `Ein Goldenes Ticket heißt: ${g.goldenQty} VIP-Tickets für dich und deine Begleitung, dazu Abholung, Meet & Greet und Essen. Davon gibt es ${g.golden}.` : `Zu gewinnen gibt es ${g.tickets} Tickets und ${g.golden} Goldene Tickets.`;
-      if (phase === "before") return { text: [`${what} Das Gewinnspiel startet am ${dayAndTime(g.start)}.`], links };
-      return { text: [`${what} Mitmachen geht kostenlos bis ${dayAndTime(g.end)}, ab 16 Jahren und einmal pro Person.`, `Wichtig: Bestätige deine Teilnahme über den Link in der E-Mail. ${winners}`], links };
-    } },
+  { id: "giveaway", strong: "*gewinn*, gewonnen, *verlos*, auslos*, ausgelost, golden*, heiligabend*, teilnahmebeding*, teilnehmen, teilnahme, mitmachen, *einsendeschluss*, teilnahmeschluss*", some: "iphone*, geburtstag*",
+    when: (q) => (q.has("*gewinn*, gewonnen, *verlos*, auslos*, ausgelost") || (q.has("golden*") && q.has(TICKETS)) ? 8 : 0) + (q.has("iphone*") && !q.has(`${TICKETS}, *huelle*, *pay, wallet, qr`) ? 5 : 0) + (says(q, /\b3 ?000\b|\bwann (hat|hast|ist)\b.*\bgeburtstag\b|\bwie alt wir(d|st)\b/) ? 12 : 0),
+    answer: (q, c) => (q.has("golden*, heiligabend*, weihnacht*") ? christmasGiveaway() : birthdayGiveaway(q, c)) },
   { id: "newsletter", strong: "newsletter*, abonn*, rundmail*", some: "abmelden, anmelden, abbestellen", when: (q) => (q.has("newsletter*") ? 8 : says(q, /\bkeine email mehr\b|\bemail\b.*\b(abmelden|abbestellen)\b/) ? 12 : 0),
     answer: (q) => {
       if (says(q, /\b(abmeld\w*|melde .*\bab|abbestell\w*|kuendig\w*|loswerden|keine email mehr|austragen)\b/)) return { text: ["Unten in jeder Newsletter-Mail steht ein Link zum Abmelden. Klick ihn an und bestätige es, dann löschen wir deine Adresse sofort."], form: form("Newsletter abmelden", "Welche E-Mail-Adresse sollen wir austragen?") };
@@ -430,7 +472,8 @@ export const TOPICS = [
     answer: (q, c) => ({ text: ["Klar. Worum geht es?"], chips: suggestions(q.has(TICKETS) ? { ...c, page: "/danke.html" } : c) }) },
   { id: "unhappy", when: (q) => (says(q, /\b(scheiss\w*|dumm\w*|bloed\w*|nutzlos|kacke|idiot\w*|fick\w*|arsch\w*|hurensohn|schlechter bot|verstehst (du )?(mich|es|gar)|hilft (mir )?(nicht|nix|nichts)|meine? ich nicht|falsche antwort|stimmt nicht|unsinn|quatsch|bringt nichts)\b/) ? 7 : says(q, /\b(seid|bist|sind)( \w+)? (betrueger\w*|abzocker\w*|verbrecher\w*|diebe)\b|\bzeige euch an\b/) ? 16 : 0), answer: () => ({ text: ["Das hat dir nicht geholfen, tut mir leid. Schreib es dem Team, dort liest es ein Mensch."], form: form("Nachricht aus dem Chat", "", true) }) },
   { id: "praise", when: (q) => (says(q, /\b(liebe|feier\w*|beste\w*|geil\w*|krass\w*|mega|hammer|freue? mich|fan)\b/) && q.has("zaeven, tour, dich, seite, website, musik, song, songs, konzert, bin, euch, drauf, darauf") ? 5 : 0), answer: () => ({ text: ["Das hören wir gern! Sehen wir uns auf der Tour?"], chips: ["Alle Tourdaten", "Was ist im VIP-Ticket?"] }) },
-  { id: "wishes", when: (q) => (says(q, /\b(frohe\w*|schoene\w*|froehliche\w*|besinnliche\w*) (weihnacht\w*|feiertag\w*|fest\w*|ostern|neue\w* jahr|neues)\b|\bguten rutsch\b|\b(merry|happy) \w+/) && q.words.length < 9 ? 12 : 0), answer: () => ({ text: ["Danke, das wünschen wir dir auch!"], chips: ["Alle Tourdaten", "Was kosten die Tickets?"] }) },
+  { id: "wishes", when: (q) => (q.words.length < 9 && says(q, /\b(alles (gute|liebe)|glueckwunsch|happy (birthday|bday))\b/) ? 14 : q.words.length < 9 && says(q, /\b(frohe\w*|schoene\w*|froehliche\w*|besinnliche\w*) (weihnacht\w*|feiertag\w*|fest\w*|ostern|neue\w* jahr|neues)\b|\bguten rutsch\b|\b(merry|happy) \w+/) ? 12 : 0),
+    answer: (q) => ({ text: [says(q, /\b(alles (gute|liebe)|glueckwunsch|birthday|bday)\b/) ? "Danke für die Glückwünsche!" : "Danke, das wünschen wir dir auch!"], chips: ["Alle Tourdaten", "Was kosten die Tickets?"] }) },
   { id: "thanks", when: (q) => (q.words.length < 6 && says(q, /\b(dank\w*|thx|merci|super|perfekt|top|alles klar|ok|okay|cool|egal)\b/) ? 4 : 0), answer: () => ({ text: ["Gern! Wenn noch etwas ist, schreib mir einfach."] }) },
   { id: "bye", when: (q) => (says(q, /\b(tschuess\w*|tschau|ciao|bye|bis bald|bis dann|auf wiedersehen|gute nacht|schoenen (tag|abend))\b/) ? 5 : 0), answer: () => ({ text: ["Bis dann! Wir sehen uns auf der Tour."] }) },
   { id: "hello", when: (q) => (says(q, /^(hallo\w*|hi|hey\w*|hei|moin\w*|servus|na|gruess\w*|guten (tag|abend|morgen)|yo|tach|huhu|hello|bonjour|ciao|wie geht es( dir)?|was geht)\b/) && q.words.length < 5 ? 4 : says(q, /\b(jemand|keiner|niemand|noch) da$/) && q.words.length < 6 ? 4 : 0), answer: (q, c) => ({ text: ["Hi! Wobei kann ich dir helfen?"], chips: suggestions(c) }) },
@@ -450,8 +493,9 @@ export function suggestions({ now = Date.now(), page = "/" } = {}) {
   if (/danke|ticket/.test(page)) return ["Ich habe mein Ticket nicht bekommen", "Muss ich das Ticket ausdrucken?", "Darf ich mein Ticket weitergeben?", "Kann ich mein Ticket zurückgeben?", TEAM];
   if (/newsletter/.test(page)) return ["Ich habe keine Bestätigungsmail vom Newsletter bekommen", "Wie melde ich mich vom Newsletter ab?", "Alle Tourdaten", TEAM];
   const special = specialRuns({ now }) ? [`Was ist das ${TOUR.special.name}?`] : [];
-  const giveaway = giveawayPhase(now) === "open" ? ["Wie funktioniert das Gewinnspiel?"] : [];
-  if (/gewinnspiel/.test(page)) return [...giveaway, "Wann ist die Auslosung?", "Was kosten die Tickets?", TEAM];
+  const phase = giveawayPhase(now, TOUR.birthday);
+  const giveaway = phase === "open" ? ["Wie funktioniert das Gewinnspiel?"] : [];
+  if (GIVEAWAY_PAGE.test(page)) return [...giveaway, ...(phase === "drawn" ? ["Ich habe gewonnen"] : ["Wann ist die Auslosung?", "Wann bekomme ich das iPhone?"]), "Was kosten die Tickets?", TEAM];
   return ["Was kosten die Tickets?", "Alle Tourdaten", "Was ist im VIP-Ticket?", ...special, ...giveaway, "Ich habe mein Ticket nicht bekommen", TEAM];
 }
 
@@ -506,6 +550,9 @@ export function reply(message, context = {}) {
   if (more && last.topic && (q.cities.length || q.elsewhere || q.cat || q.order.length) && !(best.score > 5)) hits = only(q.elsewhere ? "dates" : last.topic);
   for (const h of hits) if (!h.q.cities.length && !h.q.elsewhere && last.cities?.length && !says(q, /\b(erste|naechste|letzte|alle|andere)\w*\b/) && (more || h.topic.id === "venue" || says(q, /\b(da|dort|dafuer|dahin)\b|\b(das|es)$/))) h.q = { ...h.q, cities: TOUR.shows.filter((s) => last.cities.includes(s.id)) };
 
+  hits = hits.map((h) => (["voucher", "production", "transfer", "buy", "program"].includes(h.topic.id) && meansPrize(h.q, c, last) ? { ...h, topic: byId("giveaway") } : h))
+    .filter((h, i, list) => list.findIndex((x) => x.topic === h.topic) === i);
+
   if (!hits.length) {
     const misses = (last.misses ?? 0) + 1;
     if (misses > 1 || q.words.length > 30) return { ids: ["unknown"], text: ["Da muss ein Mensch ran. Schick die Frage ans Team, die Antwort kommt per E-Mail."], links: [], chips: [], form: form("Frage aus dem Chat", "", true), last: { ...last, form: undefined, misses } };
@@ -520,6 +567,6 @@ export function reply(message, context = {}) {
   return {
     ids: hits.map((h) => h.topic.id), text: all("text"), list: all("list"), links: unique(all("links"), (l) => l[1]).slice(0, 3),
     chips: unique(all("chips"), (x) => x).slice(0, 7), form: answers.map((a) => a.form).find(Boolean),
-    last: { form: answers.map((a) => a.form).find((f) => f && !f.open), topic: ["price", "dates", "buy", "venue", "vip"].includes(topic) ? topic : last.topic, cities: cities?.map((s) => s.id) ?? last.cities, misses: 0 },
+    last: { form: answers.map((a) => a.form).find((f) => f && !f.open), topic: ["price", "dates", "buy", "venue", "vip"].includes(topic) ? topic : last.topic, cities: cities?.map((s) => s.id) ?? last.cities, prizes: topic === "giveaway", misses: 0 },
   };
 }

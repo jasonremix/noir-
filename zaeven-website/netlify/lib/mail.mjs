@@ -3,7 +3,7 @@
 import QRCode from "qrcode";
 import { TOUR, showById, categoryById, formatDate, showNotes, formatPrice, discounted } from "../../public/assets/js/tour-data.js";
 import { perksText } from "../../public/assets/js/perks.js";
-import { env, http, log } from "./deps.mjs";
+import { env, http, log, now, store } from "./deps.mjs";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -187,6 +187,20 @@ const payload = (m) => ({
   headers: m.headers && Object.keys(m.headers).length ? m.headers : undefined,
 });
 
+// Resend's free plan ends at 100 mails a day (UTC) and says with every answer how many went out already. On a paid plan
+// that number is missing. sendMail() writes it down, so that the giveaway can stop before the tickets no longer get through.
+//   mails-tag/<date>   how many mails went out on that day; forgetCounts() in limit.mjs deletes it later
+const FREE_PLAN = 100;
+const usedKey = () => `mails-tag/${new Date(now()).toISOString().slice(0, 10)}`;
+export async function mailsLeft() {
+  const used = await store().get(usedKey());
+  return used === null ? Infinity : FREE_PLAN - Number(used);
+}
+async function noteUse(res, answer) {
+  const used = answer.includes("daily_quota_exceeded") ? FREE_PLAN : Number.parseInt(res.headers.get("x-resend-daily-quota"), 10);
+  if (used >= 0) await store().set(usedKey(), String(used)).catch((err) => log("Mails des Tages nicht notiert", err?.message));
+}
+
 // One mail. Returns true if Resend accepted it. With sender: "tickets" it goes out from MAIL_FROM.
 export async function sendMail(mail, { idempotencyKey, sender } = {}) {
   if (sender === "tickets") {
@@ -198,7 +212,9 @@ export async function sendMail(mail, { idempotencyKey, sender } = {}) {
     headers: resendHeaders(idempotencyKey),
     body: JSON.stringify(payload(mail)),
   });
-  if (!res.ok) log("Resend antwortet", res.status, await res.text().catch(() => ""));
+  const answer = res.ok ? "" : await res.text().catch(() => "");
+  if (!res.ok) log("Resend antwortet", res.status, answer);
+  await noteUse(res, answer);
   return res.ok;
 }
 

@@ -45,7 +45,7 @@ const QUESTIONS = {
   "noticket|charged": ["Geld abgebucht aber kein Ticket"],
   "buy|dates": ["gibt es noch tickets für berlin", "ist berlin ausverkauft", "hamburg tickets", "ticket für köln kaufen"],
   official: ["Ist das hier die echte Seite?", "mir hat jemand auf instagram tickets angeboten", "zaeven hat mir geschrieben", "ist das fake", "gibt es tickets bei eventim", "ebay kleinanzeigen tickets sicher?", "ist die seite seriös", "habe eine dm von zaeven bekommen"],
-  giveaway: ["Wie funktioniert das Gewinnspiel?", "hab ich gewonnen", "Wann ist die Auslosung?", "goldenes ticket", "kann man tickets gewinnen", "gewinspiel", "gibt es ein gewinnspiel", "Wie funktioniert das Gewinnspiel?", "wie bekomme ich das golden ticket", "ich habe gewonnen, wie geht es weiter", "wann ist einsendeschluss", "ich habe beim gewinnspiel keine mail bekommen"],
+  giveaway: ["Wie funktioniert das Gewinnspiel?", "hab ich gewonnen", "Wann ist die Auslosung?", "goldenes ticket", "kann man tickets gewinnen", "gewinspiel", "gibt es ein gewinnspiel", "Wie funktioniert das Gewinnspiel?", "wie bekomme ich das golden ticket", "ich habe gewonnen, wie geht es weiter", "wann ist einsendeschluss", "ich habe beim gewinnspiel keine mail bekommen", "geburtstagsgewinnspiel", "wann kommt das iphone", "gibt es wirklich iphones zu gewinnen", "welche gutscheine kann man gewinnen", "wie bekomme ich die 3000 euro", "wann hat zaeven geburtstag", "wie alt wird zaeven", "ich hab beim heiligabend gewinnspiel gewonnen wo ist mein ticket"],
   special: ["Was ist das Silvester-Special?", "new year 2027 code", "wann gibt es 70%", "silvester angebot", "NEW YEAR 2027", "sylvester rabatt", "Was ist das Silvester-Special?", "hallo wie viel kostet ein vip ticket mit silvester code", "lohnt es sich bis silvester zu warten", "new year 2027"],
   newsletter: ["Wie melde ich mich vom Newsletter ab?", "newsletter anmelden", "Ich habe keine Bestätigungsmail vom Newsletter bekommen", "newsletter", "newslettter abbestellen", "newsletter kommt nicht an", "ich will keine mails mehr", "Wie melde ich mich vom Newsletter ab?"],
   setlist: ["Welche Songs spielt ZAEVEN?", "setlist", "spielst du hardstyle", "welche lieder kommen", "was für musik ist das", "ist spieluhr in der setlist", "spielt zaeven spieluhr auf dem konzert", "kommt leerlauf auf der tour"],
@@ -103,7 +103,7 @@ test("the bot understands what people write, with typos and without commas", () 
 });
 
 // Every question of the table, on days when something changes: sale, special, giveaway, tour.
-const DAYS = ["2026-12-10T12:00:00+01:00", "2026-12-23T12:00:00+01:00", "2026-12-24T09:00:00+01:00", "2026-12-24T12:00:00+01:00", "2026-12-31T12:00:00+01:00", "2027-01-15T12:00:00+01:00",
+const DAYS = ["2026-12-10T12:00:00+01:00", "2026-12-23T12:00:00+01:00", "2026-12-24T09:00:00+01:00", "2026-12-24T12:00:00+01:00", "2026-12-31T12:00:00+01:00", "2027-01-15T12:00:00+01:00", "2027-01-22T09:00:00+01:00", "2027-01-22T12:00:00+01:00",
   "2027-02-01T12:00:00+01:00", "2027-08-07T12:00:00+02:00", "2027-10-23T12:00:00+02:00"].map(at);
 const stock = (state) => Object.fromEntries(TOUR.shows.map((s) => [s.id, { stehplatz: state, vip: state }]));
 const STOCKS = [null, free, stock({ status: "soldout" }), stock({ status: "low", remaining: 4 }), stock({ status: "soon" })];
@@ -175,13 +175,59 @@ test("the bot names today's price, and the special only while it counts", () => 
   assert.doesNotMatch(plainText(ask("hast du einen gutscheincode", { now: at("2027-01-02T00:00:01+01:00") })), /NEW YEAR/);
 });
 
-test("the giveaway: open, closed, drawn, and somebody who is told to have won too early", () => {
+test("the birthday giveaway: open, closed, drawn, and somebody who is told to have won too early", () => {
   const g = (question, now) => plainText(ask(question, { now: at(now) }));
-  assert.match(g("gewinnspiel", "2026-12-23T23:58:00+01:00"), /200 Tickets und 5 Goldene Tickets.*bis 23\.12\.2026, 23:59 Uhr/);
-  assert.match(g("gewinnspiel", "2026-12-24T00:01:00+01:00"), /Die Anmeldung ist zu\. Ausgelost wird am 24\.12\.2026, 10 Uhr/);
-  assert.match(g("gewinnspiel", "2026-12-24T10:05:00+01:00"), /Die Gewinner sind ausgelost/);
-  assert.match(g("ich habe gewonnen", "2026-12-23T12:00:00+01:00"), /Vorher hat niemand gewonnen.*Fake/);
-  assert.match(g("ich habe gewonnen", "2026-12-24T12:00:00+01:00"), /Glückwunsch/);
+  const [OPEN, CLOSED, DRAWN] = ["2027-01-21T23:58:00+01:00", "2027-01-22T00:01:00+01:00", "2027-01-22T10:05:00+01:00"];
+  assert.match(g("gewinnspiel", "2026-12-28T23:58:00+01:00"), /Das Gewinnspiel startet am 29\.12\.2026, 0 Uhr/);
+  assert.match(g("gewinnspiel", OPEN), /21 Jahre alt und verlost 3\s×\s3\.000\s€, 15\sGutscheine und 4\s×\siPhone\s18\. Mitmachen geht kostenlos bis 21\.01\.2027, 23:59 Uhr/);
+  assert.match(g("gewinnspiel", CLOSED), /Die Anmeldung ist zu\. Ausgelost wird am 22\.01\.2027, 10 Uhr/);
+  assert.match(g("gewinnspiel", DRAWN), /Die Gewinner sind ausgelost/);
+  for (const early of ["ich habe gewonnen", "habe eine dm bekommen dass ich 3000 euro gewonnen habe", "mein sohn hat ein iphone gewonnen"]) {
+    assert.match(g(early, OPEN), /Vorher hat niemand gewonnen.*Fake/, early);
+  }
+  assert.match(g("ich habe gewonnen", DRAWN), /Glückwunsch.*bis zum 05\.02\.2027.*Direktnachricht.*Fake/);
+  for (const question of ["hab ich gewonnen?", "woher weiß ich ob ich gewonnen habe", "wer hat gewonnen"]) assert.doesNotMatch(g(question, DRAWN), /Glückwunsch/, question);
+  assert.match(g("wann bekomme ich das iphone", OPEN), /4 × iPhone 18, neu und ohne Vertrag.*sobald es in Deutschland verkauft wird/);
+  assert.match(g("welche gutscheine verlost ihr", OPEN), /15 Gutscheine über je 350 € gibt es zu gewinnen, für Music Production bei Summer Records/);
+});
+
+test("vouchers: the prizes of the giveaway and the codes for the shop are two different things", () => {
+  const PAGE = { page: "/gewinnspiel.html" };
+  const asked = { last: ask("Wie funktioniert das Gewinnspiel?").last };
+  const DRAWN = { now: at("2027-01-25T12:00:00+01:00") };
+  for (const [question, c] of [
+    ["Was für Gutscheine sind das?", PAGE], ["Gutscheine?", PAGE], ["sind das amazon gutscheine", PAGE], ["was ist der gutschein wert", PAGE],
+    ["Was für Gutscheine sind das?", asked], ["gutscheine?", asked],
+    ["Was für Gutscheine sind das?", {}], ["welche gutscheine gibt es", {}], ["15 gutscheine wofür sind die", PAGE],
+    ["wann bekomme ich meinen gutschein", DRAWN], ["wo bleibt mein gutschein", { ...PAGE, ...DRAWN }],
+    // how to use it: by e-mail, never in the cart
+    ["Wo gebe ich den Gutschein ein?", PAGE], ["gutschein einlösen", asked], ["Wo gebe ich den Gutschein ein?", { page: "/music-production.html" }], ["Wie löse ich einen gewonnenen Gutschein ein?", DRAWN], ["wie löse ich meinen gutschein ein", DRAWN],
+    ["kann ich mit dem gutschein tickets kaufen", PAGE], ["Gilt der Gutschein für Music Production?", {}], ["kann ich mit einem gutschein ein musikpaket bezahlen", {}],
+    ["wie lange ist der gutschein gültig", PAGE], ["wie lange ist der gutschein gültig", DRAWN], ["kann ich den gutschein verschenken", DRAWN], ["kann ich mir den gutschein auszahlen lassen", PAGE],
+    ["ich mache keine musik was mache ich mit dem gutschein", {}],
+  ]) {
+    const a = ask(question, { now: at("2027-01-05T12:00:00+01:00"), ...c });
+    assert.deepEqual(a.ids, ["giveaway"], question);
+    assert.match(plainText(a), /15 Gutscheine über je 350 € gibt es zu gewinnen, für Music Production bei Summer Records.*Auszahlen geht nicht, verschenken schon.*bis zum 31\.12\.2027 per E-Mail.*Für Tickets und in der Kasse gilt er nicht/, question);
+  }
+  assert.deepEqual(ask("Was für Gutscheine sind das und wann ist die Auslosung?", { ...PAGE, now: at("2027-01-05T12:00:00+01:00") }).ids, ["giveaway"], "one answer, not two of the same kind");
+  assert.match(plainText(ask("wann bekomme ich meinen gutschein", DRAWN)), /bis zum 05\.02\.2027 auf die Gewinner-Mail.*4 Wochen/);
+  for (const [question, c] of [["gutschein", {}], ["Wo gebe ich den Gutschein ein?", {}], ["gutschein einlösen", DRAWN], ["Wo gebe ich einen Rabattcode ein?", PAGE], ["Wo gebe ich einen Rabattcode ein?", asked], ["wie lange ist der gutschein gültig", {}], ["wie lange gilt mein code", DRAWN], ["hast du einen gutscheincode", PAGE], ["welche gutscheine gibt es", DRAWN], ["welcher gutschein ist gerade aktiv", {}]]) {
+    const a = ask(question, { now: at("2027-01-05T12:00:00+01:00"), ...c });
+    assert.deepEqual(a.ids, ["voucher"], question);
+    assert.match(plainText(a), /im Warenkorb/, question);
+    assert.equal(a.chips.includes("Wie löse ich einen gewonnenen Gutschein ein?"), c.now === DRAWN.now, "after the draw it could be one that somebody has won");
+  }
+  assert.match(plainText(ask("gilt mein rabattcode auch für musikpakete")), /Gutscheincodes gelten nur für Tickets, nicht für Musikpakete/);
+  assert.deepEqual(ask("mein gutschein geht nicht", DRAWN).ids, ["voucherfail"], "somebody with a code that does not work");
+});
+
+test("the Christmas Eve giveaway is over, but its winners still get an answer", () => {
+  for (const question of ["ich habe beim heiligabend gewinnspiel gewonnen", "was ist mit meinem goldenen ticket", "weihnachtsgewinnspiel"]) {
+    const a = ask(question, { now: at("2027-01-05T12:00:00+01:00") });
+    assert.match(plainText(a), /vorbei.*E-Mail vom 24\.12\.2026/, question);
+    assert.ok(a.links.some(([, to]) => to === "/gewinnspiel-bedingungen.html"), "the rules of that giveaway, not of the new one");
+  }
 });
 
 test("the bot says what is left in a city, and does not guess without an answer from the shop", () => {

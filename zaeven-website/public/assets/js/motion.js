@@ -434,6 +434,7 @@ const ring = (x, y, r) => Array.from({ length: 9 }, (_, i) => [x + r * Math.cos(
 const STROKES = {
   Z: [[0, 0, 1.5, 0, 0, 1.4, 1.5, 1.4]],
   0: [[0.5, 0, 0.15, 0.12, 0, 0.45, 0, 0.95, 0.15, 1.28, 0.5, 1.4, 0.85, 1.28, 1, 0.95, 1, 0.45, 0.85, 0.12, 0.5, 0]],
+  1: [[0, 0.36, 0.42, 0, 0.42, 1.48]], // the last spark of a line is left out: this way it still stands on the ground
   2: [[0, 0.38, 0.14, 0.1, 0.5, 0, 0.86, 0.1, 1, 0.4, 0.86, 0.72, 0, 1.4, 1, 1.4]],
   7: [[0, 0, 1, 0, 0.35, 1.4]],
   "%": [[1.08, 0, 0.08, 1.4], ring(0.24, 0.26, 0.24), ring(0.92, 1.14, 0.24)],
@@ -576,7 +577,8 @@ export function show(word) {
   const { launch, wake } = fireworks(night);
   const [w, h] = [innerWidth, innerHeight];
   for (let i = 0; i < 9; i++) launch({ x: rand(0.1, 0.9) * w, y: rand(0.12, 0.5) * h, r: rand(80, 140), after: 0.3 + i * 0.22 });
-  launch({ x: w / 2, y: h * 0.42, r: Math.min(w * 0.41, h * 0.7, 460), text: word, after: 2.2 });
+  const half = Math.max(...writing(word).map((p) => p.y)); // of its height, compared to the width: a short word must not get taller than the window
+  launch({ x: w / 2, y: h * 0.42, r: Math.min(w * 0.41, h * 0.7, 460, (h * 0.25) / half), text: word, after: 2.2 });
   for (let i = 0; i < 14; i++) launch({ x: rand(0.05, 0.95) * w, y: rand(0.1, 0.75) * h, r: rand(80, 150), after: 4.9 + i * 0.12 });
   wake();
   const end = () => { night.remove(); removeEventListener("keydown", onKey); };
@@ -587,11 +589,9 @@ export function show(word) {
 }
 
 // ------------------------------------------------------------------ boxes that open
-// The gift with the Golden Ticket (gewinnspiel.html): the lid flies off, the ticket rises. The fan box (home page): the
-// lid jumps open a little. Both do it as soon as they are in view (site.css). `after` so many milliseconds paper flies
-// out of `from`. A tap closes the box and opens it again.
-const GOLD = ["#f6dc8c", "#d4a23a", "#fff0b3", "#b07f24", "#e9c264"];
-export function gift(el, { from = ".gift__box", after = 1250, n = 80, colors = GOLD } = {}) {
+// The fan box (home page): the lid jumps open a little as soon as it is in view (site.css), and `after` so many
+// milliseconds paper flies out of `from`. A tap closes the box and opens it again.
+export function lid(el, { from, after, n, colors }) {
   let busy = false;
   const open = () => {
     if (busy) return;
@@ -608,6 +608,26 @@ export function gift(el, { from = ".gift__box", after = 1250, n = 80, colors = G
   let waiting = true;
   seen(el, (v) => { if (v && waiting) { waiting = false; open(); } }, { threshold: 0.6 });
   el.addEventListener("click", open);
+}
+
+// The birthday cake (gewinnspiel.html): somebody lights the candles as soon as it is in view. A tap on the cake or on
+// `button` blows them out, with smoke and confetti. A moment later they burn again.
+export function cake(el, button) {
+  let out = false;
+  const blow = () => {
+    if (out || !moving()) return;
+    out = true;
+    el.classList.add("is-in", "is-out");
+    const b = el.getBoundingClientRect();
+    setTimeout(() => confetti({ x: b.left + b.width / 2, y: b.top + b.height * 0.2, n: 110 }), 380);
+    setTimeout(() => {
+      el.classList.remove("is-out");
+      out = false;
+    }, 2700);
+  };
+  seen(el, (v) => v && el.classList.add("is-in"), { threshold: 0.45 });
+  el.addEventListener("click", blow);
+  button.addEventListener("click", blow);
 }
 
 // ------------------------------------------------------------------ confetti

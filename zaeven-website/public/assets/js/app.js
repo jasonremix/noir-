@@ -1,11 +1,11 @@
 // The home page: prices, Silvester special, tour dates, ticket shop, cart, newsletter sign-up.
 // Menu, footer and merch are in site.js. All prices come from pricing.js, which the checkout uses too.
-import { TOUR, showById, categoryById, formatPrice, formatDate, showNotes, giveawayPhase, priceAt, saleAt, saleHeadline, specialPhase, specialTerms, berlinParts, hourText } from "./tour-data.js";
+import { TOUR, showById, categoryById, formatPrice, formatDate, showNotes, giveawayPhase, prizesText, priceAt, saleAt, saleHeadline, specialPhase, specialTerms, berlinParts, hourText } from "./tour-data.js";
 import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./pricing.js";
 import { call } from "./api.js";
 import { local } from "./storage.js";
 import { perkList, sponsorHtml } from "./perks.js";
-import { initMotion, later, reveal, glue, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive, gift } from "./motion.js";
+import { initMotion, later, reveal, glue, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive, lid } from "./motion.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -291,7 +291,7 @@ function initScenes() {
   swing($("[data-pass]"));
   drive($("[data-limo]"));
   $("[data-fanbox]").hidden = !TOUR.fanbox; // it is only announced while it has a name
-  gift($("[data-fanbox-art]"), { from: ".fanbox__glow", after: 950, n: 26, colors: ["#7a2f8e", "#cfb0e2", "#f4eeea", "#4c1a59"] });
+  lid($("[data-fanbox-art]"), { from: ".fanbox__glow", after: 950, n: 26, colors: ["#7a2f8e", "#cfb0e2", "#f4eeea", "#4c1a59"] });
   // they burst where the drawn ones are, as long as no text and no paper is in front of that place at this width
   const night = $("[data-special]");
   const host = $(".special__sky", night);
@@ -309,7 +309,7 @@ function initScenes() {
     },
   });
   season();
-  if (preview === "feuerwerk") setTimeout(() => show("2027"), 1200); // ?vorschau=feuerwerk: the show of the two midnights
+  if (preview === "feuerwerk") setTimeout(() => show("2027"), 1200); // ?vorschau=feuerwerk: the show of the midnights
 }
 
 // ------------------------------------------------------------------ tour dates
@@ -814,15 +814,14 @@ function renderFaq() {
   if (venue) venue.hidden = TOUR.shows.every((s) => s.venue);
 }
 
-// Hint at the Christmas Eve giveaway in the hero, from the start of the sign-up until the draw.
+// Hint at the birthday giveaway in the hero, from the start of the sign-up until the draw.
+const birthday = TOUR.birthday.draw.slice(0, 10); // "2027-01-22"
 function renderGiveawayTeaser() {
   const el = $("[data-gw-teaser]");
-  const g = TOUR.giveaway;
-  if (!el || !g) return;
-  const phase = giveawayPhase(now());
+  const phase = giveawayPhase(now(), TOUR.birthday);
   el.hidden = phase !== "open" && phase !== "closed";
-  $("[data-gw-teaser-prizes]", el).textContent = `${g.tickets} Tickets + ${g.golden} Goldene Tickets`;
-  $("[data-gw-teaser-cta]", el).textContent = phase === "open" ? "Jetzt mitmachen" : "Auslosung am 24.12.";
+  $("[data-gw-teaser-prizes]", el).textContent = prizesText();
+  $("[data-gw-teaser-cta]", el).textContent = phase === "open" ? "Jetzt mitmachen" : `Auslosung am ${formatDate(birthday).short.slice(0, 6)}`;
 }
 
 // ------------------------------------------------------------------ start
@@ -838,11 +837,11 @@ function renderAll() {
 }
 
 // Presale, price campaign, special and giveaway begin and end by themselves, also while the page is open.
-const phases = () => [isOpen(), specialNow(), Boolean(saleAt(now())), TOUR.giveaway && giveawayPhase(now()), christmasNow()].join();
+const phases = () => [isOpen(), specialNow(), Boolean(saleAt(now())), giveawayPhase(now(), TOUR.birthday), christmasNow()].join();
 let shown = "";
 
-// The two midnights: whoever is on the page when the special starts, or when the new year does, sees the sky light up.
-const MIDNIGHTS = [[Date.parse("2027-01-01T00:00:00+01:00"), "2027"]];
+// The midnights: whoever is on the page when the special, the new year or ZAEVEN's birthday starts sees the sky light up.
+const MIDNIGHTS = [[Date.parse("2027-01-01T00:00:00+01:00"), "2027"], [Date.parse(`${birthday}T00:00:00+01:00`), String(TOUR.birthday.age)]];
 if (special) MIDNIGHTS.push([Date.parse(special.start), `${special.percent} %`]);
 let lastTick = Infinity;
 function celebrate() {

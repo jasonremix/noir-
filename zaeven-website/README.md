@@ -12,7 +12,7 @@ Offizielle Website zur ersten ZAEVEN-Tour, gestaltet nach dem Tourposter, mit ei
   - Setlist
   - Tour-Newsletter: jeden Freitag eine neue Info zur Tour, die erste Mail kommt sofort
   - FAQ
-- **Weitere Seiten:** Heiligabend-Gewinnspiel, Music Production (Pakete buchen oder anfragen), „Vertrag widerrufen“, Rechtstexte
+- **Weitere Seiten:** Geburtstagsgewinnspiel (Auslosung am 22.01.2027), Music Production (Pakete buchen oder anfragen), „Vertrag widerrufen“, Rechtstexte
 - **Kasse:** Stripe Checkout. Karte, Apple Pay, Google Pay, PayPal usw., je nachdem, was im Stripe-Konto aktiviert ist.
 - **Tickets:**
   - Nach der Zahlung zeigt die Danke-Seite das E-Ticket mit QR-Code.
@@ -26,13 +26,13 @@ Alles läuft auf **Netlify** (Hosting, Functions, Blobs-Speicher, Forms). Eine e
 ```
 public/                 die Website (HTML, CSS, JS, Bilder, Schriften)
   assets/js/tour-data.js  ← Termine, Preise, VIP-Leistungen, Aktionen, Silvester-Special, Kontingente, Veranstalter: HIER wird gepflegt
-  assets/js/motion.js       alle Animationen: Schnee, Lichterkette, Feuerwerk, Geschenk, VIP-Pass, Limousine, Konfetti
+  assets/js/motion.js       alle Animationen: Schnee, Lichterkette, Feuerwerk, Geburtstagstorte, Fanbox, VIP-Pass, Limousine, Konfetti
 netlify/functions/      Kasse, Stripe-Webhook, Bestellung, Ticket, Einlass, Verfügbarkeit, Newsletter, Gewinnspiel, Widerruf
 netlify/lib/            Shop-Logik, E-Mail, Newsletter, Musikpakete, Hilfen
   newsletter-content.mjs  ← Texte und Reihenfolge der Newsletter-Ausgaben
 tools/                  lokaler Testserver, Bild-Generator, Deploy-Helfer
   seiten.mjs              ← Menü und Fußzeile aller Seiten (danach `npm run seiten`)
-tests/                  automatische Tests von Ticketshop, VIP, Special, Newsletter, Gewinnspiel, Musikpaketen, Animationen und allen Seiten
+tests/                  automatische Tests von Ticketshop, VIP, Special, Newsletter, Gewinnspielen, Musikpaketen, Animationen und allen Seiten
 DESIGN.md               Farben, Schriften, Komponenten, Bewegung
 ```
 
@@ -106,7 +106,7 @@ Netlify → Site configuration → **Environment variables** → „Add a variab
 | `STRIPE_TERMS_CONSENT` | nein | `1` = Käufer müssen in der Stripe-Kasse die AGB bestätigen (dazu in Stripe unter Settings → Public details die AGB-URL eintragen) |
 | `STRIPE_INVOICES` | nein | `1` = Stripe erstellt zu jeder Bestellung eine Rechnung (kostet bei Stripe extra) |
 | `VOUCHERS` | nein | Gutscheincodes, siehe „Gutscheine“ unter „Im Betrieb“. Leer = keine Gutscheine. Der Code vom Silvester-Special gehört nicht hierhin, er steht in `tour-data.js`. |
-| `GIVEAWAY_PIN` | fürs Gewinnspiel | mindestens 8 Zeichen; damit öffnest du `/gewinnspiel-admin.html` (Gewinnerliste). Fehlt sie oder ist sie zu kurz, sagt dir die Seite beim Anmelden, was von beidem es ist. Die Auslosung selbst läuft auch ohne. |
+| `GIVEAWAY_PIN` | für die Gewinnspiele | mindestens 8 Zeichen; damit öffnest du `/gewinnspiel-admin.html` (Gewinnerliste). Fehlt sie oder ist sie zu kurz, sagt dir die Seite beim Anmelden, was von beidem es ist. Die Auslosung selbst läuft auch ohne. |
 
 Nach dem Ändern von Variablen: Deploys → „Trigger deploy“, damit sie wirken.
 
@@ -132,7 +132,7 @@ Neue Stadt: außerdem ihre Koordinaten in `support-words.js` (`PLACES`) und die 
 
 ### 7. Rechtstexte
 
-Impressum, Datenschutz, Ticket-AGB, AGB Musikproduktion und die Teilnahmebedingungen vom Gewinnspiel sind ausgefüllt. Auftragsverarbeitungsverträge (DPA) mit Netlify und Resend schließt du im jeweiligen Konto ab.
+Impressum, Datenschutz, Ticket-AGB, AGB Musikproduktion und die Teilnahmebedingungen beider Gewinnspiele sind ausgefüllt. Auftragsverarbeitungsverträge (DPA) mit Netlify und Resend schließt du im jeweiligen Konto ab.
 
 Die Texte sind eine solide Vorlage, aber **keine Rechtsberatung**. Bitte von einer Anwältin oder einem Anwalt bzw. einem Rechtstext-Dienst prüfen lassen, gerade die Ticket-AGB und die Widerrufsbelehrung. Das amtliche Muster der Belehrung sieht auch eine Telefonnummer vor, auf der Website steht bisher keine.
 
@@ -181,7 +181,7 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Mehrere Handys gleichzeitig sind kein Problem, ein Ticket kommt trotzdem nur einmal rein.
   - Ohne Kamera kann man den Code auch abtippen.
   - Unten steht die Liste: verkauft und eingecheckt, pro Stadt.
-- **Kurze Links für Posts und Stories:** `/tickets`, `/silvester`, `/gewinnspiel`, `/fanbox` und `/support`. Sie stehen in `netlify.toml`.
+- **Kurze Links für Posts und Stories:** `/tickets`, `/silvester`, `/geburtstag`, `/gewinnspiel`, `/fanbox` und `/support`. Sie stehen in `netlify.toml`.
 - **Erstattung:** in Stripe unter Zahlungen → „Erstatten“. Die Tickets der Bestellung werden ungültig, die Plätze gehen zurück in den Verkauf.
 - **Kunde findet sein Ticket nicht** (die häufigste Nachricht aus dem Support-Chat): In Stripe die Zahlung suchen. Die Checkout-Session-ID (`cs_…`) ergibt den Link `https://<domain>/danke.html?session_id=cs_…`. Dort stehen die Tickets wieder.
 - **Verkauf anhalten:** `SHOP_PAUSED=1` setzen und neu deployen.
@@ -204,9 +204,9 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Der VIP-Bereich und die Antwort in den FAQ stehen direkt in `public/index.html`. Passt beides nicht mehr zusammen, meldet das ein Test.
   - `sponsored: true` zeigt „spendiert von“ mit dem kleinen Summer-Records-Logo. In E-Mails ist es ein PNG (`summer-records-mail.png`), weil viele Mailprogramme kein WebP anzeigen.
   - **Wie viele VIP-Tickets es gibt, steht pro Stadt unter `capacity.vip`.** Jedes davon verspricht Meet & Greet, Essen und Fahrt. Gib also nur so viele frei, wie ihr wirklich treffen, verköstigen und abholen könnt.
-- **Weihnachts-Look:** Unter `christmas` in `tour-data.js` steht der Zeitraum, im Moment 01.12. bis 26.12.2026. Dann schneit es auf der Startseite und beim Gewinnspiel, unter dem Menü hängt eine Lichterkette, und die Limousine bringt ein Geschenk mit. Danach verschwindet alles von selbst. `christmas: null` schaltet ihn ab. Außerhalb der Zeit ansehen: `https://<domain>/?vorschau=weihnachten`.
+- **Weihnachts-Look:** Unter `christmas` in `tour-data.js` steht der Zeitraum, im Moment 01.12. bis 26.12.2026. Dann schneit es auf der Startseite, unter dem Menü hängt eine Lichterkette, und die Limousine bringt ein Geschenk mit. Danach verschwindet alles von selbst. `christmas: null` schaltet ihn ab. Außerhalb der Zeit ansehen: `https://<domain>/?vorschau=weihnachten`.
 - **Animationen:** Unter dem Poster und beim Gewinnspiel steht „Animationen anhalten“. Der Browser merkt sich die Wahl. Wer am Gerät „Bewegung reduzieren“ eingestellt hat, sieht erst ein ruhiges Bild. Der Knopf heißt dort „Animationen abspielen“ und schaltet sie ein. Bewegt sich bei dir nichts, liegt es also meistens an dieser Einstellung.
-  - Am 31.12. und am 01.01. um 0:00 Uhr wird die Startseite für alle, die sie gerade offen haben, kurz zur Nacht, und das Feuerwerk schreibt „70 %“ und „2027“ an den Himmel. Ein Tipp beendet die Show. Wer gerade etwas ausfüllt oder den Warenkorb offen hat, wird nicht gestört.
+  - Am 31.12., am 01.01. und am 22.01. um 0:00 Uhr wird die Startseite für alle, die sie gerade offen haben, kurz zur Nacht, und das Feuerwerk schreibt „70 %“, „2027“ und zum Geburtstag „21“ an den Himmel. Ein Tipp beendet die Show. Wer gerade etwas ausfüllt oder den Warenkorb offen hat, wird nicht gestört.
   - Die Show vorher ansehen: `https://<domain>/?vorschau=feuerwerk`.
 - **„Bald kommen neue Tickets dazu“:** Den Satz oben im Ticketshop steuert `ticketNews` in `tour-data.js`. Leer (`""`) blendet ihn aus.
 - **Menü und Fußzeile** sind auf allen Seiten gleich und stehen an einer Stelle: `tools/seiten.mjs`. Dort ändern, dann einmal `npm run seiten`. Das Skript schreibt beides in alle Seiten.
@@ -223,7 +223,7 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Zeig nur Logos, für die du die Erlaubnis des Unternehmens hast. NordVPN verlangt sie schriftlich und erlaubt kein Drehen, Umfärben und keine Effekte ([Regeln](https://nordsecurity.com/trademark-policy)). Deshalb liegen alle Logos gerade, und ein Test achtet darauf.
   - Bekommst du Geld für Klicks oder Käufe (Partner-Link, Rabattcode), muss an der Stelle gut sichtbar „Werbung“ stehen.
 - **Music Production** (`/music-production.html`, im Menü ganz rechts): sieben Produktionspakete von Summer Records. Jedes Paket kann man direkt buchen (Stripe, wie die Tickets) oder erst unverbindlich anfragen. Beide Formulare liegen auf einer Karte, der Schalter darüber wechselt zwischen „Buchen“ (`#buchen`) und „Anfragen“ (`#anfrage`).
-  - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`public/assets/js/packages.js`); Gutscheine und Preisaktion gelten nicht. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
+  - **Buchen:** Formular „Buchen“ → `/api/produktion-checkout` → Stripe Checkout. Den Preis legt der Server fest (`public/assets/js/packages.js`); Gutscheincodes und Preisaktion gelten nicht. Die Gutscheine aus dem Geburtstagsgewinnspiel löst du per E-Mail ein, siehe „Gewinnspiele“. Nur ab 18 (Jüngere fragen an, die Eltern unterschreiben mit). Nach der Zahlung schickt der Webhook der Person die Bestätigung mit Widerrufsbelehrung und dir eine Mail „Neue Buchung (bezahlt)“ an `ANFRAGE_AN`. Es gelten die AGB Musikproduktion (`/agb-produktion.html`, mit Widerrufsbelehrung und Muster-Formular). Preise ändern: in `PACKAGES` **und** auf der Seite, die Tests vergleichen beides.
   - Pakete, Preise und Leistungen stehen direkt in `public/music-production.html`. `tests/production.test.mjs` prüft sie gegen die Liste dort, also beides zusammen ändern.
   - Jede Anfrage kommt sofort per E-Mail (Resend, Absender `MAIL_FROM`) an die Adresse in der Netlify-Variable `ANFRAGE_AN`. Ohne sie geht sie an `MAIL_REPLY_TO`, sonst an info@zaeven.eu. Mit „Antworten“ schreibst du direkt der Person, die angefragt hat. Das erledigt `netlify/functions/submission-created.mjs`, das Netlify bei jeder Formular-Einsendung selbst startet.
   - Zusätzlich liegt jede Anfrage in Netlify unter **Forms** im Formular „musikproduktion“. Eine Netlify-E-Mail-Benachrichtigung brauchst du nicht.
@@ -252,27 +252,44 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Nach dem Ändern der Variable neu deployen (Deploys → „Trigger deploy“).
 - **Ticket-Alarm:** Den gibt es seit dem Vorverkaufsstart nicht mehr. Falls in Netlify unter Forms → `ticket-alarm` noch alte Anmeldungen liegen, dort löschen: So steht es in der Datenschutzerklärung (Abschnitt 4).
 
-## Heiligabend-Gewinnspiel
+## Gewinnspiele
 
-200 Tickets und 5 Goldene Tickets, ausgelost am 24.12.2026. Termine und Gewinne stehen in `public/assets/js/tour-data.js` unter `giveaway`. Wer sie ändert, muss auch die Teilnahmebedingungen (`public/gewinnspiel-bedingungen.html`) anpassen.
+### Geburtstagsgewinnspiel
+
+ZAEVEN wird am 22.01.2027 21 Jahre alt und verlost 3 × 3.000 €, 4 × iPhone 18 und 15 Gutscheine über je 350 € für Music Production. Termine und Gewinne stehen in `public/assets/js/tour-data.js` unter `birthday`. Wer sie ändert, muss auch die Teilnahmebedingungen (`public/geburtstag-bedingungen.html`) und die Beschreibung im Kopf von `gewinnspiel.html` anpassen. `npm test` sagt dir, was nicht mehr passt.
 
 So läuft es für Fans:
 
-1. Auf `https://<domain>/gewinnspiel` (kurz für `/gewinnspiel.html`) Name, E-Mail und Wunschstadt eintragen, Haken setzen. Bis 23.12.2026, 23:59 Uhr.
-2. **Sofort** kommt eine Mail „Bitte bestätigen“. Nur wer bestätigt, ist bei der Auslosung dabei. So kommt der Gewinn auch sicher an.
-3. Am **24.12.2026 ab 10:00 Uhr** lost die Website von selbst aus: zuerst die Goldenen Tickets, dann die Tickets. Niemand gewinnt zweimal.
-4. Die Gewinner bekommen sofort eine Mail mit ihren Tickets (QR-Codes wie beim Kauf): 1 Stehplatz-Ticket, beim Goldenen Ticket 2 VIP-Tickets (für Gewinner und Begleitung). Die Tickets belegen Plätze im Kontingent und gelten am Einlass wie gekaufte.
-5. Die Goldenen-Ticket-Gewinner antworten auf ihre Mail. Abholung, Meet & Greet und Essen plant ihr dann per E-Mail mit ihnen.
+1. Auf `https://<domain>/geburtstag` (kurz für `/gewinnspiel.html`) Namen und E-Mail eintragen, Haken setzen. Vom 29.12.2026 bis 21.01.2027, 23:59 Uhr. Auf der Startseite weist ein Streifen unter der Ticketkarte darauf hin.
+2. **Sofort** kommt eine Mail „Bitte bestätigen“. Nur wer bestätigt, ist bei der Auslosung dabei.
+3. Am **22.01.2027 ab 10:00 Uhr** lost die Website von selbst aus: zuerst das Geld, dann die iPhones, dann die Gutscheine. Niemand gewinnt zweimal.
+4. Alle 22 Gewinner bekommen sofort eine Mail mit ihrer **Gewinn-Nummer** und dem, was sie antworten sollen. Zeit haben sie bis zum 05.02.2027, danach verfällt der Gewinn.
 
 Was du tun musst:
 
-- **Resend:** Der Free-Tarif schickt höchstens 100 Mails pro Tag. Jede Anmeldung braucht eine Bestätigungs-Mail, und am 24.12. gehen 205 Gewinner-Mails raus. Für Dezember brauchst du einen bezahlten Tarif (Resend Pro hat kein Tageslimit), sonst kommen Mails nicht an.
-- **`GIVEAWAY_PIN`** setzen (siehe Tabelle oben). Dann zeigt `/gewinnspiel-admin.html` vor der Auslosung, wie viele mitmachen, danach alle Gewinner mit E-Mail-Adresse und ob ihre Mail raus ist.
-- **Am 24.12.:** nichts. Die Funktion `gewinnspiel-auslosung` läuft im Dezember alle 5 Minuten. Ab 10:00 Uhr lost sie einmal aus und verschickt die Gewinne in Portionen, normalerweise in einer halben Stunde. Im Admin-Bereich gibt es einen Knopf, falls es hängt.
-- **„Kein Platz“** im Admin-Bereich heißt: In der Wunschstadt war kein Ticket mehr frei. Biete der Person ein anderes Konzert an. **„Fehlgeschlagen“** heißt: Die Mail kam nach 5 Versuchen nicht an. Schreib der Person direkt.
-- Nach dem Versand löscht die Website die Anmeldungen aller, die nicht gewonnen haben. Gespeichert bleiben nur die Gewinner.
-- **Anmeldungen seit dem 19.12.2026, 19:31 Uhr:** Seitdem war eine Vorschau live, deshalb liegen sie im Test-Speicher. `netlify/lib/carry-over.mjs` holt sie nach dem Update von selbst zurück, die vom Newsletter auch. Das klappt sogar noch nach der Auslosung: Wer schon gewonnen hat, behält seinen Gewinn, und wer gefehlt hat, bekommt eine Chance auf die übrigen Gewinne.
+- **Resend:** Der Free-Tarif schickt höchstens 100 Mails pro Tag, und jede Anmeldung braucht eine. Sind an einem Tag nur noch 15 frei, nimmt das Formular bis zum nächsten Tag keine neuen Anmeldungen an und sagt das auch. So kommen die Mails mit den gekauften Tickets immer noch an. Mit einem bezahlten Tarif ohne Tageslimit gibt es diese Pause nicht.
+- **Am 22.01.:** nichts. Sobald alle Gewinner ihre Mail haben, bekommst du die **Liste der Gewinner** an `ANFRAGE_AN`. Dieselbe Liste steht unter `/gewinnspiel-admin.html` (PIN: `GIVEAWAY_PIN`).
+- **Bevor du Geld überweist oder etwas verschickst:** Vergleiche die Gewinn-Nummer und die Absender-Adresse der Antwort mit der Liste. Nur wenn beides stimmt, ist die Antwort echt. Bei Gewinnern unter 18 müssen die Eltern zugestimmt haben.
+- **iPhone 18:** Ende Dezember 2026 gab es nur das Pro. Laut Teilnahmebedingungen schickst du das iPhone 18, sobald es in Deutschland verkauft wird, oder ein iPhone 18 Pro. Kann man es bis zum 30.06.2027 nicht kaufen, schuldest du ein anderes neues iPhone, das mindestens gleichwertig ist.
+- **Gutscheine:** Stimmt die Antwort mit der Liste überein, schickst du der Person innerhalb von 4 Wochen den Gutschein per E-Mail. Als Gutschein-Nummer nimmst du ihre Gewinn-Nummer, dann reicht die eine Liste. Eingelöst wird auch per E-Mail: Die Person schreibt bis zum 31.12.2027, welches Musikpaket sie möchte. Kostet es mehr als 350 €, zahlt sie dir den Unterschied, zum Beispiel über einen Zahlungslink aus Stripe. Kostet es weniger, bleibt der Rest bis dahin als Guthaben. Verschenken ist erlaubt (die Person schreibt dir, wer ihn bekommt), Auszahlen nicht. Die Kasse der Website kennt diese Gutscheine nicht. Notier dir, was eingelöst ist.
+- **„Fehlgeschlagen“** im Admin-Bereich heißt: Die Mail kam einen ganzen Tag lang nicht an. Schreib der Person selbst.
+- **Löschen macht die Website von selbst:** Wer nicht gewonnen hat, wird gelöscht, sobald alle Gewinner ihre Mail haben. Die Gewinner löscht sie im Januar 2028 (`forget`), wenn auch die Gutscheine abgelaufen sind.
 - Wir schreiben niemals per DM. Das steht auf der Seite, in den Mails und in den Teilnahmebedingungen. Fake-Accounts unter deinen Posts melden und blockieren.
+
+Schutz vor Betrug: Pro Postfach zählt eine Anmeldung (auch bei Schreibweisen wie `max.muster+2@gmail.com`), pro Internet-Anschluss gehen 25 am Tag. Die Gewinn-Nummer kann niemand erraten.
+
+### Heiligabend-Gewinnspiel (vorbei)
+
+200 Tickets und 5 Goldene Tickets, ausgelost am 24.12.2026. Einstellungen: `giveaway` in `tour-data.js`, Teilnahmebedingungen: `public/gewinnspiel-bedingungen.html`.
+
+- Die Gewinner stehen unter `/gewinnspiel-admin.html`, Knopf „Heiligabend“. Ihre Tickets gelten am Einlass wie gekaufte.
+- **Goldene Tickets:** Die Gewinner antworten bis zum 10.01.2027 auf ihre Mail. Abholung, Meet & Greet und Essen plant ihr dann per E-Mail mit ihnen.
+- **„Kein Platz“** heißt: In der Wunschstadt war kein Ticket mehr frei. Biete der Person ein anderes Konzert an. **„Fehlgeschlagen“** heißt: Die Mail kam nach 5 Versuchen nicht an. Schreib der Person direkt.
+- Anmeldungen, die ab dem 19.12.2026 im Test-Speicher gelandet waren, holt `netlify/lib/carry-over.mjs` von selbst zurück, die vom Newsletter auch.
+
+### Noch ein Gewinnspiel?
+
+Was für alle gleich ist (Anmeldung, Bestätigung, Auslosung), steht in `netlify/lib/giveaway.mjs`. Gewinne und Mails haben je eine eigene Datei: `giveaway-birthday.mjs` und `giveaway-christmas.mjs`. Ein neues kommt in die Liste in `giveaways.mjs`. Die Auslosung läuft alle 5 Minuten, aber nur im Januar und Dezember. Für einen anderen Monat änderst du die letzte Zeile in `netlify/functions/gewinnspiel-auslosung.mjs`.
 
 ## Tour-Newsletter
 
@@ -328,7 +345,7 @@ Der Bereich „Kollabos“ auf der Startseite (`#kollabos`) zeigt, mit wem ZAEVE
 Unten rechts liegt auf jeder Seite eine Sprechblase, nur nicht auf der Ticket-Seite (dort könnte sie auf dem QR-Code liegen). Dahinter antwortet ein Bot. Wer nicht weiterkommt, schreibt von dort aus ans Team. Kurzer Link für Posts: `https://<domain>/support` öffnet den Chat sofort.
 
 - **Nachrichten ans Team** kommen per E-Mail an `ANFRAGE_AN` (sonst `MAIL_REPLY_TO`, sonst info@zaeven.eu), der Betreff beginnt mit „Support:“. Mit „Antworten“ schreibst du direkt der Person. Der Chat verspricht eine Antwort per E-Mail, also bitte regelmäßig ins Postfach schauen. Spätestens 6 Monate nach der letzten Antwort löschen, so steht es in der Datenschutzerklärung (Abschnitt 10).
-- **Der Bot** ist ein Programm mit festen Antworten, keine KI. Er läuft im Browser der Besucher, kostet nichts und gibt keine Fragen weiter. Preise, Termine, Aktionen, Gewinnspiel und Setlist liest er aus `tour-data.js`, die freien Plätze aus dem Ticketshop. Änderst du dort etwas, antwortet er sofort richtig.
+- **Der Bot** ist ein Programm mit festen Antworten, keine KI. Er läuft im Browser der Besucher, kostet nichts und gibt keine Fragen weiter. Preise, Termine, Aktionen, Gewinne und Setlist liest er aus `tour-data.js`, die freien Plätze aus dem Ticketshop. Änderst du dort etwas, antwortet er sofort richtig.
 - **Antworten ändern oder ergänzen:** in `public/assets/js/support-answers.js`. Oben in der Datei steht, wie ein Thema aufgebaut ist. Preise und Termine nie in einen Text schreiben, sonst stimmen sie irgendwann nicht mehr. `npm test` stellt dem Bot viele Fragen und meldet, wenn eine davon woanders landet als vorher.
 - **Schutz vor Spam:** höchstens 4 Nachrichten pro Tag von einer E-Mail-Adresse, 8 von einem Internetanschluss und 25 insgesamt (`netlify/lib/support.mjs`). So bleibt vom Tageslimit bei Resend genug für die Tickets. Ist die Grenze erreicht, nennt der Chat die E-Mail-Adresse.
 
@@ -351,7 +368,7 @@ DEV_CAPACITY=3 VOUCHERS='{"TEST50":{"percent":50,"free":1}}' npm run dev
 npm run seiten           # nach einer Änderung an Menü oder Fußzeile (tools/seiten.mjs)
 ```
 
-Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Newsletter testen: auf der Startseite anmelden, die Bestätigungsmail aus `out/dev-mail/` im Browser öffnen und bestätigen; `http://localhost:8888/__dev/newsletter-versand` löst den Freitagsversand sofort aus. Gewinnspiel testen: unter `/gewinnspiel` mitmachen (der Shop-Testschalter gilt hier nicht: das Formular ist nur vom 12.12. bis 23.12. offen, die Zeiten stehen in `tour-data.js`), bestätigen, dann löst `http://localhost:8888/__dev/gewinnspiel-auslosung` die Auslosung sofort aus. Der Gewinnspiel-Bereich hat lokal die PIN `12345678`. Der Einlass hat die PIN `123456`. Steht der VVK-Start in der Zukunft, zeigt `?vorschau=shop` an der Adresse die Shop-Ansicht trotzdem schon; kaufen geht dann erst ab VVK-Start.
+Lokal ersetzt eine Test-Kasse Stripe. E-Mails landen als HTML-Dateien in `out/dev-mail/`. Newsletter testen: auf der Startseite anmelden, die Bestätigungsmail aus `out/dev-mail/` im Browser öffnen und bestätigen; `http://localhost:8888/__dev/newsletter-versand` löst den Freitagsversand sofort aus. Gewinnspiel testen: unter `/geburtstag` mitmachen, bestätigen, dann löst `http://localhost:8888/__dev/gewinnspiel-auslosung` die Auslosung sofort aus. Das Formular ist nur im Zeitraum aus `tour-data.js` offen; eine andere Uhrzeit bekommst du mit `DEV_NOW=2027-01-05T15:00:00+01:00 npm run dev`. Der Gewinnspiel-Bereich hat lokal die PIN `12345678`. Der Einlass hat die PIN `123456`. Steht der VVK-Start in der Zukunft, zeigt `?vorschau=shop` an der Adresse die Shop-Ansicht trotzdem schon; kaufen geht dann erst ab VVK-Start.
 
 Die Tests prüfen auch die Seiten selbst: ob alle Links, Sprungziele und Bilder existieren, ob Menü und Fußzeile überall gleich sind und ob feste Texte zu `tour-data.js` passen. Schlägt nach einer Textänderung ein Test fehl, steht dabei, welche Stelle nicht mehr stimmt.
 

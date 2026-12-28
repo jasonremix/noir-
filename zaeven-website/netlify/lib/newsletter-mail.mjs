@@ -26,11 +26,11 @@ ${card.sponsored ? `<div style="font-size:14px;margin-top:6px;color:${C.soft}">$
       )
       .join("");
   if (b.button)
-    return `<p style="margin:18px 0 6px"><a href="${esc(abs(origin, b.button.href))}" style="display:inline-block;background:${C.purple};color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 18px;text-transform:uppercase;letter-spacing:1px;font-size:14px">${esc(b.button.label)}</a></p>`;
+    return `<p style="margin:18px 0"><a href="${esc(abs(origin, b.button.href))}" style="display:inline-block;background:${C.purple};color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 18px;text-transform:uppercase;letter-spacing:1px;font-size:14px">${esc(b.button.label)}</a></p>`;
   return "";
 }
 
-function blockText(b, origin) {
+export function blockText(b, origin) {
   if (b.h) return b.h.toUpperCase();
   if (b.p) return b.p;
   if (b.list) return b.list.map((li) => `- ${li}`).join("\n");

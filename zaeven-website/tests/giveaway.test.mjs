@@ -2,7 +2,8 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { TOUR } from "../public/assets/js/tour-data.js";
 import { setDeps } from "../netlify/lib/deps.mjs";
-import * as gw from "../netlify/lib/giveaway.mjs";
+import { ACCEPT_TEXT } from "../netlify/lib/giveaway.mjs";
+import { christmasEve } from "../netlify/lib/giveaway-christmas.mjs";
 import { checkIn, checkPin } from "../netlify/lib/shop.mjs";
 import giveawayFn from "../netlify/functions/gewinnspiel.mjs";
 import adminFn from "../netlify/functions/gewinnspiel-admin.mjs";
@@ -12,6 +13,7 @@ const ORIGIN = "https://zaeven.example";
 const OPEN = Date.parse("2026-12-15T12:00:00+01:00");
 const DRAW = Date.parse(TOUR.giveaway.draw);
 const PIN = "geheim-1234";
+const gw = { ACCEPT_TEXT, enter: christmasEve.enter, confirmEntry: christmasEve.confirm, runGiveaway: christmasEve.run, giveawayStatus: christmasEve.status };
 let clock, tick, store, sent, failMail, envVars;
 
 beforeEach(() => {
@@ -34,6 +36,7 @@ beforeEach(() => {
     store,
     stripe: fakeStripe(),
     now: () => (clock += tick),
+    pause: async () => {},
     log: () => {},
     fetch: async (url, init) => {
       if (failMail) return new Response("nope", { status: 500 });

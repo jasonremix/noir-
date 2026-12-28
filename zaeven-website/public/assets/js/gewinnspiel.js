@@ -1,12 +1,13 @@
-// gewinnspiel.html: the sign-up form, and the confirmation link from the e-mail (?bestaetigen=…).
+// gewinnspiel.html: the birthday giveaway. The sign-up form, and the confirmation link from the e-mail (?bestaetigen=…).
 // The confirmation needs a click on a button, so link scanners in mail programs cannot do it by accident.
-import { TOUR, formatDate, giveawayPhase } from "./tour-data.js";
+import { TOUR, giveawayPhase } from "./tour-data.js";
 import { call } from "./api.js";
-import { initMotion, isChristmas, christmas, gift, confetti } from "./motion.js";
+import { initMotion, reveal, cake, confetti } from "./motion.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const g = TOUR.giveaway;
+const fill = (attr, text) => $$(`[data-gw-${attr}]`).forEach((el) => (el.textContent = text));
+const g = TOUR.birthday;
 const token = new URLSearchParams(location.search).get("bestaetigen");
 const when = (iso, withYear = false) => {
   const p = Object.fromEntries(
@@ -17,14 +18,15 @@ const when = (iso, withYear = false) => {
   return `${p.day}.${p.month}.${withYear ? p.year : ""}, ${p.hour}:${p.minute} Uhr`;
 };
 
-$$("[data-gw-tickets]").forEach((el) => (el.textContent = g.tickets));
-$$("[data-gw-golden]").forEach((el) => (el.textContent = g.golden));
-$$("[data-gw-end]").forEach((el) => (el.textContent = when(g.end)));
-$$("[data-gw-draw]").forEach((el) => (el.textContent = when(g.draw)));
-$$("[data-gw-start]").forEach((el) => (el.textContent = when(g.start, true)));
+fill("end", when(g.end));
+fill("draw", when(g.draw));
+fill("start", when(g.start, true));
+fill("reply", g.replyBy.split("-").reverse().join("."));
+fill("total", g.prizes.reduce((n, p) => n + p.count, 0));
+$$("[data-gw-count]").forEach((el) => (el.textContent = g.prizes.find((p) => p.id === el.dataset.gwCount).count));
 
 // After the draw the page stops advertising the prizes and says that the winners are drawn.
-const phase = giveawayPhase(Date.now());
+const phase = giveawayPhase(Date.now(), g);
 $$("[data-gw-live]").forEach((el) => (el.hidden = phase === "drawn"));
 $$("[data-gw-over]").forEach((el) => (el.hidden = phase !== "drawn"));
 
@@ -32,14 +34,16 @@ function show(state, focus = false) {
   $$("[data-state]").forEach((el) => (el.hidden = el.dataset.state !== state));
   if (focus) $(`[data-state="${state}"] h2`)?.focus();
 }
+function fail(text, focus) {
+  fill("error", text);
+  show("error", focus);
+}
 
 function initForm() {
   const form = $("[data-gw-form]");
   const status = $("[data-gw-status]");
-  const city = $("[data-gw-city]", form);
   const btn = $("button[type=submit]", form);
   btn.disabled = false; // off in the HTML until this script takes over: otherwise name and e-mail would end up in the URL
-  TOUR.shows.forEach((s) => city.add(new Option(`${s.city} · ${formatDate(s.date).short}`, s.id)));
   const say = (text, kind = "error") => {
     status.textContent = text;
     status.className = `form-status form-status--${kind}`;
@@ -47,16 +51,12 @@ function initForm() {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (form.name.value.trim().length < 2) {
-      say("Bitte gib deinen Namen ein. So steht er später auf dem Ticket.");
+      say("Bitte gib deinen Vor- und Nachnamen ein.");
       return form.name.focus();
     }
     if (!form.email.value.trim() || !form.email.validity.valid) {
       say("Bitte gib eine gültige E-Mail-Adresse ein.");
       return form.email.focus();
-    }
-    if (!city.value) {
-      say("Bitte wähl deine Wunschstadt aus.");
-      return city.focus();
     }
     if (!form.accept.checked) {
       say("Bitte setz den Haken bei den Teilnahmebedingungen.");
@@ -65,7 +65,7 @@ function initForm() {
     btn.disabled = true;
     say("", "ok");
     try {
-      await call("/api/gewinnspiel", { action: "enter", name: form.name.value, email: form.email.value, city: city.value, accept: true, website: form.website.value });
+      await call("/api/gewinnspiel", { action: "enter", giveaway: "geburtstag", name: form.name.value, email: form.email.value, accept: true, website: form.website.value });
       form.reset();
       show("sent", true);
     } catch (err) {
@@ -77,27 +77,26 @@ function initForm() {
 }
 
 initMotion();
-if (phase !== "drawn") gift($("[data-gift]"));
-if (isChristmas(Date.now())) christmas($("[data-gw-sky]"), document.body);
+cake($("[data-cake]"), $("[data-cake-blow]"));
+reveal(".prize");
 
 $$("[data-state] h2").forEach((h) => h.setAttribute("tabindex", "-1"));
-if (token) {
+if (token?.startsWith("g.")) {
+  fail("Dieser Link gehört zum Heiligabend-Gewinnspiel, und das ist vorbei. Beim Geburtstagsgewinnspiel kannst du neu mitmachen.");
+} else if (token) {
   show("confirm");
   const btn = $("[data-gw-confirm]");
   btn.addEventListener("click", async () => {
     btn.disabled = true;
-    $("[data-gw-page-status]").textContent = "";
+    fill("page-status", "");
     try {
-      const r = await call("/api/gewinnspiel", { action: "confirm", token });
-      $("[data-gw-confirmed-text]").textContent = `Deine Teilnahme ist bestätigt${r.city ? `, Wunschstadt ${r.city}` : ""}. Am ${when(g.draw)} losen wir aus. Wenn du gewinnst, kommt dein Ticket per E-Mail.`;
+      await call("/api/gewinnspiel", { action: "confirm", token });
       show("confirmed", true);
       confetti();
     } catch (err) {
-      if (err.status && err.status < 500) {
-        $("[data-gw-error]").textContent = err.message;
-        show("error", true);
-      } else {
-        $("[data-gw-page-status]").textContent = err.message;
+      if (err.status && err.status < 500) fail(err.message, true);
+      else {
+        fill("page-status", err.message);
         btn.disabled = false;
       }
     }

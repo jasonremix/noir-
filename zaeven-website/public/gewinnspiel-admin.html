@@ -41,7 +41,12 @@
       </form>
     </section>
     <section data-panel hidden>
+      <div class="gw-choice" role="group" aria-label="Welches Gewinnspiel?">
+        <button class="btn btn--ghost btn--small" type="button" data-giveaway="geburtstag" aria-pressed="false">Geburtstag</button>
+        <button class="btn btn--ghost btn--small" type="button" data-giveaway="heiligabend" aria-pressed="false">Heiligabend</button>
+      </div>
       <div class="page-card">
+        <h2 data-name>Gewinnspiel</h2>
         <p data-summary>Wird geladen …</p>
         <p class="gw-small" data-hint></p>
         <p style="display:flex;flex-wrap:wrap;gap:12px">
@@ -50,20 +55,7 @@
         </p>
         <p class="form-status" role="status" data-panel-status></p>
       </div>
-      <div class="page-card" data-golden-card hidden>
-        <h2>Goldene Tickets</h2>
-        <p class="gw-small">Diese Gewinner antworten auf ihre Gewinn-Mail. Plant mit ihnen Abholung, Meet &amp; Greet und Essen.</p>
-        <div data-golden></div>
-      </div>
-      <div class="page-card" data-problems-card hidden>
-        <h2>Braucht Hilfe</h2>
-        <p class="gw-small">„Kein Platz“: In der Wunschstadt war kein Ticket mehr frei. Bietet ein anderes Konzert an. „Fehlgeschlagen“: Die E-Mail kam nicht an. Schreibt der Person direkt.</p>
-        <div data-problems></div>
-      </div>
-      <details class="page-card" data-all-card hidden>
-        <summary class="field__label">Alle Ticket-Gewinner</summary>
-        <div data-all></div>
-      </details>
+      <div data-lists></div>
     </section>
   </main>
   <footer class="site-footer" style="margin-top:0">

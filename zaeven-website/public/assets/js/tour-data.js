@@ -4,9 +4,10 @@
 //  presaleStart  Start des Vorverkaufs (deutsche Zeit). Vorher steht auf der Seite "Vorverkauf ab …", die Kasse ist zu.
 //  categories    Ticketarten. price ist in Cent: 2990 = 29,90 €. Das ist der normale Preis.
 //                perks ist das, was zusätzlich zum Konzert im Ticket steckt.
-//  christmas     Weihnachts-Look: Schnee, Lichterkette und Geschenke auf der Startseite und beim Gewinnspiel.
+//  christmas     Weihnachts-Look: Schnee, Lichterkette und Geschenke auf der Startseite.
 //  sale          Preisaktion: bis "until" kosten alle Tickets "percent" Prozent weniger. null = keine Aktion.
 //  special       Silvester-Special: ein Gutscheincode, den die Website selbst ankündigt. null = kein Special.
+//  birthday      Geburtstagsgewinnspiel: Termine und Gewinne.
 //  shows         Die 13 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
 //                moved: true   = hochverlegt. Ohne venue steht da "Hochverlegt in eine größere Location", mit venue nur "Hochverlegt".
 //                extra: true   = Zusatzshow.   support: "NAME" = Support Act. Alle drei sind freiwillig.
@@ -40,7 +41,8 @@ export const TOUR = {
   // Hinweis im Ticketshop für die Besucher. "" = kein Hinweis.
   shopNotice: "Zahlung per Lastschrift ist vorübergehend nicht möglich. Bitte wähle an der Kasse eine andere Zahlungsart, zum Beispiel Kreditkarte oder Klarna.",
 
-  // Heiligabend-Gewinnspiel: Seite /gewinnspiel.html, Teilnahmebedingungen /gewinnspiel-bedingungen.html.
+  // Heiligabend-Gewinnspiel (vorbei, ausgelost am 24.12.2026): Teilnahmebedingungen /gewinnspiel-bedingungen.html.
+  // Die Gewinner stehen im Admin-Bereich /gewinnspiel-admin.html.
   //  start / end   Zeitraum, in dem man sich anmelden kann (deutsche Zeit)
   //  draw          ab hier lost die Website von selbst aus und verschickt die Gewinner-Tickets per E-Mail
   //  replyBy       bis dann sollen sich die Goldenen-Ticket-Gewinner melden (steht in der Gewinner-Mail)
@@ -57,6 +59,30 @@ export const TOUR = {
     golden: 5,
     goldenCategory: "vip",
     goldenQty: 2,
+  },
+
+  // Geburtstagsgewinnspiel: ZAEVEN wird am 22.01.2027 21. Seite /gewinnspiel.html (kurz: zaeven.eu/geburtstag),
+  // Teilnahmebedingungen /geburtstag-bedingungen.html.
+  //  start / end   Zeitraum, in dem man sich anmelden kann (deutsche Zeit)
+  //  draw          ab hier lost die Website von selbst aus und schickt allen Gewinnern eine E-Mail
+  //  replyBy       bis dann müssen die Gewinner antworten, sonst verfällt ihr Gewinn
+  //  forget        ab hier löscht die Website von selbst die Daten der Gewinner (steht so im Datenschutz). Erst wenn auch
+  //                die Gutscheine abgelaufen sind, denn beim Einlösen vergleicht ihr die Gewinn-Nummer mit der Liste
+  //  prizes        die Gewinne, in dieser Reihenfolge wird gezogen: count = wie viele, name = was, many = Mehrzahl
+  //                each = was jeder wert ist, detail = wofür der Gutschein gilt, until = bis wann man ihn einlösen kann
+  // Wer hier etwas ändert, muss die Teilnahmebedingungen (public/geburtstag-bedingungen.html) anpassen.
+  birthday: {
+    age: 21,
+    start: "2026-12-29T00:00:00+01:00",
+    end: "2027-01-21T23:59:59+01:00",
+    draw: "2027-01-22T10:00:00+01:00",
+    replyBy: "2027-02-05",
+    forget: "2028-01-01T00:00:00+01:00",
+    prizes: [
+      { id: "geld", count: 3, name: "3.000 €" },
+      { id: "iphone", count: 4, name: "iPhone 18" },
+      { id: "gutschein", count: 15, name: "Gutschein über 350 €", many: "Gutscheine", each: "über je 350 €", detail: "für Music Production bei Summer Records", until: "2027-12-31" },
+    ],
   },
 
   // Preisaktion: Die Kasse berechnet den Aktionspreis, die Website zeigt den normalen Preis durchgestrichen daneben.
@@ -97,7 +123,7 @@ export const TOUR = {
     url: "https://kzfwvp-a0.myshopify.com",
   },
 
-  // Weihnachts-Look: in diesem Zeitraum (deutsche Zeit) schneit es auf der Startseite und beim Gewinnspiel, dazu kommen
+  // Weihnachts-Look: in diesem Zeitraum (deutsche Zeit) schneit es auf der Startseite, dazu kommen
   // Lichterkette und Geschenke. Danach verschwindet alles von selbst. null statt { … } = kein Weihnachts-Look.
   christmas: { start: "2026-12-01T00:00:00+01:00", until: "2026-12-26T23:59:59+01:00" },
 
@@ -229,11 +255,18 @@ export function formatDate(iso) {
   return { day: dd, month: MONTHS[m - 1], year: String(y), weekday: WEEKDAYS[wd], short: `${dd}.${mm}.${y}` };
 }
 
-// Where the Christmas Eve giveaway stands at time t (ms): "before" | "open" | "closed" (sign-up over,
+// Where a giveaway (TOUR.birthday, TOUR.giveaway) stands at time t (ms): "before" | "open" | "closed" (sign-up over,
 // draw not yet) | "drawn" (from the draw time on).
-export function giveawayPhase(t, g = TOUR.giveaway) {
+export function giveawayPhase(t, g) {
   if (t < Date.parse(g.start)) return "before";
   if (t <= Date.parse(g.end)) return "open";
   if (t < Date.parse(g.draw)) return "closed";
   return "drawn";
+}
+
+// "3 × 3.000 €, 15 Gutscheine und 4 × iPhone 18": what ends with a number comes last, "iPhone 18 und 15 …" would be misread.
+// No line break within a prize.
+export function prizesText({ prizes } = TOUR.birthday) {
+  const list = [...prizes].sort((a, b) => /\d$/.test(a.name) - /\d$/.test(b.name)).map((p) => (p.many ? `${p.count} ${p.many}` : `${p.count} × ${p.name}`).replaceAll(" ", "\u00a0"));
+  return `${list.slice(0, -1).join(", ")} und ${list.at(-1)}`;
 }

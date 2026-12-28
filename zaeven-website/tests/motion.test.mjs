@@ -93,7 +93,7 @@ test("animations: nothing starts by itself for people who asked their device for
 });
 
 test("animations: what flies past the edge of the window is cut off there and never widens the page", () => {
-  for (const box of [".hero", ".vip", ".special__sky", ".gw", ".gw-sky"]) {
+  for (const box of [".hero", ".vip", ".special__sky", ".gw"]) {
     assert.ok(RULES.some(([selector, body]) => selector === box && /overflow(-x)?: (clip|hidden)/.test(body)), box);
   }
 });
@@ -105,6 +105,16 @@ test("animations: every one that is used exists, and no selector the browser thr
     for (const [, value] of body.matchAll(/(?:^|[;\s])animation:\s*([^;]+)/g)) {
       for (const one of value.split(/,(?![^(]*\))/)) assert.ok(one.trim() === "none" || one.trim().split(/\s+/).some((w) => known.has(w)), `${selector} { animation: ${value} }`);
     }
+  }
+});
+
+test("the fireworks can write every word of the midnight shows: a sign without strokes would just be missing", async () => {
+  const strokes = motion.slice(motion.indexOf("const STROKES = {"), motion.indexOf("const GAP"));
+  const known = new Set([...strokes.matchAll(/^  "?(.)"?: \[/gm)].map((m) => m[1]));
+  const app = await read("assets/js/app.js");
+  assert.match(app, /"2027"\][\s\S]*String\(TOUR\.birthday\.age\)\][\s\S]*`\$\{special\.percent\} %`/, "the words below are the ones of the shows");
+  for (const word of ["2027", String(TOUR.birthday.age), `${TOUR.special.percent} %`]) {
+    for (const sign of word.replaceAll(" ", "")) assert.ok(known.has(sign), `„${word}“: ${sign}`);
   }
 });
 
