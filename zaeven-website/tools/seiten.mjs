@@ -9,7 +9,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 export const SEITEN = [
-  "index.html", "music-production.html", "gewinnspiel.html", "gewinnspiel-bedingungen.html",
+  "index.html", "music-production.html", "gewinnspiel.html", "geburtstag-bedingungen.html", "gewinnspiel-bedingungen.html",
   "danke.html", "ticket.html", "newsletter.html", "anfrage-danke.html", "buchung-danke.html", "widerruf.html",
   "agb.html", "agb-produktion.html", "datenschutz.html", "impressum.html", "404.html",
 ];

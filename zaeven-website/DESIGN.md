@@ -19,17 +19,15 @@ Die Werte stehen als CSS-Variablen in `public/assets/css/site.css`, Abschnitt `:
 | `--purple-night` | `#22102a` | dunkle Fläche des Ticketshops |
 | `--night` | `#120914` | noch dunkler, fast schwarz: Silvester-Special, Einstieg von Music Production, Footer. So liegen Special und Ticketshop nicht als eine Fläche da |
 | `--lavender` | `#cfb0e2` | Text und Linien auf dunklen Flächen |
-| `--pink` | `#e0569e` | der einzige Akzent: Ransom-„U“, Preisaktion (pinker Papierschnipsel mit ink-Text, 4,9:1), Schatten der gewählten Ticketart, Zähler am Warenkorb, eine Rakete im Feuerwerk. „Nur noch X Tickets“ steht in dunklerem Pink (`#9c1f66`), damit es auf Papier lesbar ist (6,5:1) |
-| `--gold-foil` / `--gold-ink` | Verlauf `#9c6c17` bis `#fff0b3` / `#3d2804` | nur das Goldene Ticket beim Heiligabend-Gewinnspiel (Ticket auf der Gewinnspiel-Seite, Hinweis auf der Startseite), nie für das Silvester-Special. Text darauf in gold-ink |
+| `--pink` | `#e0569e` | der einzige Akzent: Ransom-„U“, Preisaktion (pinker Papierschnipsel mit ink-Text, 4,9:1), Schatten der gewählten Ticketart, Zähler am Warenkorb, eine Rakete im Feuerwerk, die Kerzen der Geburtstagstorte. „Nur noch X Tickets“ steht in dunklerem Pink (`#9c1f66`), damit es auf Papier lesbar ist (6,5:1) |
 | `--ok` / `--warn` / `--error` | `#2c7a4b` / `#9a5b00` / `#b3261e` | Statusmeldungen (Einlass, Formulare) |
 
 Gemessene Kontraste (Ziel: mindestens 4,5:1):
 
 - Text: ink auf paper 13,9:1, ink-soft auf paper 7,8:1.
-- Lila: purple auf paper 6,2:1, Weiß auf purple 8,0:1.
+- Lila: purple auf paper 6,2:1, Weiß auf purple 8,0:1, ink auf lavender 9,4:1 (Hinweisstreifen).
 - Dunkle Flächen: lavender auf purple-night 9,3:1, pink auf purple-night 5,1:1, lavender auf night 10,2:1.
 - Status: ok 4,6:1, warn 4,7:1, error 5,7:1, jeweils auf paper-light.
-- Gold: gold-ink auf der Goldfolie 6,0:1 in der Mitte, wo der Text steht (an den dunklen Rändern 3,0:1, dort steht kein Text).
 
 Die Seite hat keinen Dark Mode. Das Poster ist hell, und die dunklen Flächen (Special, Shop, Footer) sind feste Teile des Layouts.
 
@@ -79,7 +77,7 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Poster** `.poster`: die Collage aus dem Tourposter, `ON TOUR` in Ransom-Buchstaben, darunter das lila Band mit ZAEVEN.
   - Der Pinselschriftzug `.brush-word` ist echter Text mit einer Maske (`drybrush.webp`). Ihre Lücken lassen die Buchstaben gemalt aussehen, wie auf dem gedruckten Poster.
 - **Ticketkarte** `.offer__card`: Papierkarte mit Ink-Rahmen und lila Schatten, beide Preise, ein Knopf, eine Zeile Text. Der pinke Schnipsel der Preisaktion „hält“ die Karte fest, ohne Aktion ist es ein Klebeband.
-- **Hinweisstreifen** `.strip` unter der Ticketkarte: `--night` für das Silvester-Special (mit Rakete), `--gold` für das Gewinnspiel. Höchstens diese zwei.
+- **Hinweisstreifen** `.strip` unter der Ticketkarte: `--night` für das Silvester-Special (mit Rakete), `--party` in Lavendel für das Geburtstagsgewinnspiel (mit Torte). Links die Zeichnung, daneben der Text. Höchstens diese zwei.
 - **Silvester-Special** `.special`: Nachthimmel mit gezeichnetem Feuerwerk (Linien wie mit dem Marker, Inline-SVG). Sie stehen neben dem Text, nie dahinter. Bewegt sich die Seite, steigen an denselben Stellen echte Raketen auf, und „Rakete starten“ oder ein Tipp in den Himmel schickt eine eigene los. Die Zahl „70 %“ in Pinselschrift ist das Größte im Abschnitt.
 - **VIP-Pass** `.pass`: ein Backstage-Pass am Band, lila Papier, Maskenfoto, „VIP“ in Ransom-Buchstaben, unten das Summer-Records-Logo. Seine Schriften sind ein Anteil der Passbreite (`cqi`).
 - **VIP-Leistungen** `.vip__perks`: drei Zeilen mit Marker-Symbol und Pinselstrich darunter, wie bei den Tourdaten.
@@ -118,6 +116,10 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Paketkarte** `.package`: paper-light, Ink-Rahmen, Versatzschatten. Nummer lila und kursiv, Name in Versalien, Preis groß, Leistungen mit kurzem lila Strich, Button unten. „Unsere Empfehlung“ (04): lila Rahmen, Schatten und Etikett. „Premium“ (07): dunkle Karte über die ganze Breite, Etikett in Lavendel, heller Button.
 - **Support-Bubble** `.chat-bubble`: eine ausgeschnittene lila Sprechblase mit Papierrand und hartem Schatten, fest unten rechts. Auf dem Handy 60 px breit, am Computer 76 px. Das Wort „Support“ steht erst ab 1480 px daneben, denn dort verdeckt es nichts.
 - **Support-Chat** `.chat`: oben ein dunkler Kopf mit gerissener Kante, darunter Papier. Fragen stehen rechts auf Lila, Antworten links auf einer Papierkarte mit Ink-Rahmen, Preise und Termine darin als Liste. Vorschläge `.chat__chip` sind Umriss-Knöpfe. Am Computer ist es ein Fenster neben der Seite, auf dem Handy der ganze Bildschirm. Klappt dort die Tastatur auf, passt er in den Platz darüber. Der Bot stellt sich als Bot vor, ohne erfundenen Namen und ohne Foto.
+- **Geburtstagstorte** `.cake` (Gewinnspiel-Seite): gezeichnet, mit Papierrand wie ausgeschnitten. Der Teig ist das lila Papier vom Poster, Guss und Perlen sind weiß, vorn steht das ZAEVEN-Logo. Die beiden Kerzen sind die Zahl „21“, pink-weiß gestreift. Sie ist das Größte auf der Seite.
+- **Wimpelkette** `.bunting`: Wimpel in Lila, Weiß, Pink und Lavendel an einer Schnur, oben über die ganze Fensterbreite. Sie hängt über nichts, was man lesen muss.
+- **Gewinne** `.prizes`: drei verschiedene Zeichnungen statt drei gleicher Karten: ein Scheck, ein Handy mit der Gewinn-Mail, ein Stapel Gutscheine. Daneben die Anzahl in Lila und der Name groß. Das Handy ist selbst gezeichnet, ohne Apple-Logo und ohne Produktfoto. Was noch nicht feststeht (die Gutscheine), zeigt auch die Zeichnung nicht.
+- **Warnung vor Fakes** `.gw-warn`: blasses Pink mit pinkem Balken links. Steht direkt unter dem Formular, weil Betrüger genau mit solchen Gewinnen locken.
 - **Footer**: dunkel, mit gerissener Oberkante, beiden Logos (ZAEVEN und Summer Records, `summer-records.webp`) und drei Spalten: Tour 2027, Summer Records, Rechtliches (mit „Vertrag widerrufen“). Auf der Startseite steht darüber die Publikum-Silhouette.
 
 ## Bewegung
@@ -128,8 +130,9 @@ Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fli
 - **Das Poster wartet auf seine Bilder.** Mit langsamem Internet fliegt jedes Teil erst ein, wenn sein Bild da ist.
 - **Lesen geht vor.** Text, Preise und Formulare stehen still. Schnee und Konfetti ziehen nur kurz darüber.
 - **Das ZAEVEN-Logo wird nie verdeckt.** Der Schnee fällt dahinter vorbei, Feuerwerk bleibt auf Abstand.
-- **Weihnachten** (`.is-xmas`, bis 26.12.): ausgeschnittene Papierflocken, die auf Buchstaben und Karten liegen bleiben, eine gezeichnete Lichterkette, die Krone wird zur Weihnachtsmütze (nie auf einem Foto), beim Gewinnspiel ein Geschenk, aus dem das Goldene Ticket kommt.
-- **Silvester:** Feuerwerk aus Marker-Strichen. Auf Nacht in Weiß, Lavendel, Lila und Pink, auf Papier in Lila-Tönen und Pink. Schrift aus Funken nur dort, wo sie ganz zu sehen ist.
+- **Weihnachten** (`.is-xmas`, bis 26.12.): ausgeschnittene Papierflocken, die auf Buchstaben und Karten liegen bleiben, eine gezeichnete Lichterkette, die Krone wird zur Weihnachtsmütze (nie auf einem Foto), und die Limousine bringt ein Geschenk mit.
+- **Silvester:** Feuerwerk aus Marker-Strichen. Auf Nacht in Weiß, Lavendel, Lila und Pink, auf Papier in Lila-Tönen und Pink. Schrift aus Funken nur dort, wo sie ganz zu sehen ist. Jedes Zeichen braucht seine Striche in `STROKES` (`motion.js`), sonst fehlt es am Himmel.
+- **Geburtstag:** Sobald die Torte zu sehen ist, gehen die Kerzen nacheinander an und flackern. Ein Tipp auf die Torte oder auf „Kerzen auspusten“ bläst sie aus: Die Flammen kippen zur Seite, Rauch steigt auf, Konfetti fliegt, und kurz darauf brennen sie wieder. Die Gewinne werden wie Papier hingelegt, auf dem Handy rutscht die Gewinn-Mail herein. Am 22.01. um 0:00 Uhr schreibt das Feuerwerk auf der Startseite „21“.
 - **Fanbox:** In der Box rumpelt es, dann springt der Deckel einen Spalt auf, und ein paar Papierschnipsel fliegen heraus. Danach steht sie ruhig da. Ein Tipp schließt sie und lässt sie noch einmal aufspringen.
 - **Support-Bubble:** Sie ploppt einmal auf, wenn jemand auf die Website kommt, und kurz darauf bewegen sich ihre drei Punkte. Beim Weiterklicken steht sie still.
 - **Nie beides zugleich:** Der Schnee hört auf, bevor das Feuerwerk beginnt.
@@ -146,4 +149,4 @@ Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fli
 
 ## Bewusst vermieden
 
-Farbverläufe (außer Goldfolie und Lichtschein), Glas-Effekte, drei gleiche Feature-Karten, erfundene Zahlen oder Zitate, Stockfotos. Wenn etwas schief steht, ist es Absicht und bleibt klein: höchstens etwa 4 Grad, nie bei Fließtext, Preisen oder Formularen.
+Farbverläufe (außer Lichtschein), Glas-Effekte, drei gleiche Feature-Karten, erfundene Zahlen oder Zitate, Stockfotos. Wenn etwas schief steht, ist es Absicht und bleibt klein: höchstens etwa 4 Grad, nie bei Fließtext, Preisen oder Formularen.

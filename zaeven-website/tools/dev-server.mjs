@@ -73,7 +73,7 @@ for (const name of (await fs.readdir(FUNCTIONS)).filter((f) => f.endsWith(".mjs"
   for (const route of [mod.config?.path ?? []].flat()) fns[route] = mod.default;
 }
 const { weeklyRun } = await import("../netlify/lib/newsletter.mjs");
-const { runGiveaway } = await import("../netlify/lib/giveaway.mjs");
+const { GIVEAWAYS } = await import("../netlify/lib/giveaways.mjs");
 
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".mjs": "text/javascript",
@@ -143,9 +143,10 @@ const server = http.createServer(async (req, res) => {
       return res.end(JSON.stringify(result, null, 2));
     }
     if (url.pathname === "/__dev/gewinnspiel-auslosung") {
-      // Auslosung sofort, ohne auf den 24.12. zu warten, und alle Gewinne verschicken.
+      // Auslosung sofort, ohne auf den Termin zu warten, und alle Gewinner anschreiben. ?was=heiligabend: das vom 24.12.
+      const { run } = GIVEAWAYS[url.searchParams.get("was")] ?? GIVEAWAYS.geburtstag;
       let result;
-      do result = await runGiveaway({ origin: BASE, force: true }); while (result.status === "partial");
+      do result = await run({ origin: BASE, force: true }); while (result.status === "partial");
       console.log(`  🎁 Gewinnspiel-Testauslosung: ${result.sent} Gewinn(e) verschickt`);
       res.writeHead(200, { "content-type": "application/json; charset=utf-8" });
       return res.end(JSON.stringify(result, null, 2));

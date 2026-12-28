@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { TOUR } from "../public/assets/js/tour-data.js";
 import { setDeps, onSite, onSchedule, storeName } from "../netlify/lib/deps.mjs";
-import { giveawayStatus } from "../netlify/lib/giveaway.mjs";
+import { christmasEve } from "../netlify/lib/giveaway-christmas.mjs";
 import { PACKAGES, CONTRACT_OPTIONS } from "../netlify/lib/production.mjs";
 import checkoutFn from "../netlify/functions/checkout.mjs";
 import musicFn from "../netlify/functions/produktion-checkout.mjs";
@@ -23,6 +23,7 @@ const FIXED = Date.parse("2026-12-22T12:00:00+01:00");
 const DRAW = Date.parse(TOUR.giveaway.draw);
 const MINUTE = 60 * 1000;
 const PUBLISHED = { deploy: { context: "deploy-preview", published: true } };
+const giveawayStatus = christmasEve.status;
 let clock, tick, real, other, stripe, sent, logs;
 
 const key = (k) => setDeps({ env: { ...ENV, STRIPE_SECRET_KEY: k } });
@@ -49,6 +50,7 @@ beforeEach(() => {
     stores: { "zaeven-tickets": real, "zaeven-tickets-test": other },
     stripe,
     now: () => (clock += tick),
+    pause: async () => {},
     log: (...a) => logs.push(a.join(" ")),
     fetch: async (url, init) => {
       const body = JSON.parse(init.body);
@@ -63,7 +65,10 @@ const post = async (fn, address, body) => {
   const res = await fn(new Request(address, { method: "POST", body: JSON.stringify(body) }));
   return { status: res.status, ...(await res.json()) };
 };
-const scheduled = async (fn, context = PUBLISHED) => (await fn(new Request(`${LIVE}/.netlify/functions/x`, { method: "POST" }), context)).json();
+const scheduled = async (fn, context = PUBLISHED) => {
+  const result = await (await fn(new Request(`${LIVE}/.netlify/functions/x`, { method: "POST" }), context)).json();
+  return result.heiligabend ?? result; // the draw function answers for every giveaway
+};
 const keys = async (store, prefix) => (await store.list({ prefix })).blobs.map((b) => b.key);
 const token = (mail) => decodeURIComponent(/bestaetigen=([^"&\s<]+)/.exec(mail.html)[1]);
 

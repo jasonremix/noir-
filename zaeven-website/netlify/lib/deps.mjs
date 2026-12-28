@@ -64,5 +64,6 @@ export function stripe() {
 }
 
 export const now = () => (overrides.now ? overrides.now() : Date.now());
+export const pause = (ms) => (overrides.pause ? overrides.pause(ms) : new Promise((r) => setTimeout(r, ms)));
 export const http = (...args) => (overrides.fetch ?? fetch)(...args);
 export const log = (...args) => (overrides.log ?? console.log)(...args);

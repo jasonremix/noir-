@@ -63,6 +63,12 @@
   to = "/gewinnspiel.html"
   status = 301
 
+# Das Geburtstagsgewinnspiel: zaeven.eu/geburtstag (302, weil auf der Seite später ein anderes Gewinnspiel stehen kann)
+[[redirects]]
+  from = "/geburtstag"
+  to = "/gewinnspiel.html"
+  status = 302
+
 # Der Ticketshop: zaeven.eu/tickets
 [[redirects]]
   from = "/tickets"
