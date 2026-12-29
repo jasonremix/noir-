@@ -75,6 +75,15 @@
   <!-- /kopf -->
 
   <main id="main">
+    <!-- Geburtstagsgewinnspiel: auf dem Handy ganz oben. Am Computer steht derselbe Hinweis unter den Preisen (strip--party).
+         Ohne "hidden", damit beim Laden nichts springt. Außerhalb der Zeit blendet gw-bar.js ihn sofort aus. -->
+    <a class="gw-bar" href="/gewinnspiel.html" data-gw-teaser data-from="2026-12-29T00:00:00+01:00" data-until="2027-01-22T10:00:00+01:00">
+      <svg class="strip__cake" viewBox="0 0 60 64" aria-hidden="true" focusable="false"><path class="strip__flame" d="M22 16q-6-3 0-13 6 10 0 13Z"/><path class="strip__flame" d="M38 16q-6-3 0-13 6 10 0 13Z"/><path d="M22 18v9M38 18v9M15 27h30v13H15ZM7 40h46v19H7ZM3 60h54M7 47q4 6 8 0 4 6 8 0 4 6 8 0 4 6 8 0 4 6 7 0 4 6 7 0"/></svg>
+      <span class="gw-bar__text"><strong>Geburtstags&shy;gewinnspiel</strong> <span data-gw-bar-text>3&nbsp;×&nbsp;3.000&nbsp;€, 15&nbsp;Gutscheine, 4&nbsp;×&nbsp;iPhone&nbsp;18</span></span>
+      <span class="gw-bar__go"><span class="gw-bar__cta" data-gw-bar-cta>Jetzt mitmachen</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12.500C9 11.200 15 11.500 20.500 12M14.400 5.500Q16.500 10.500 20.800 12 16.500 13.800 14.400 18.800"/></svg></span>
+    </a>
+    <script src="/assets/js/gw-bar.js"></script>
+
     <!-- ============================================================ HERO: links das Tourposter, rechts die Tickets -->
     <section class="hero" aria-labelledby="hero-title">
       <img class="hero__side hero__side--l" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">

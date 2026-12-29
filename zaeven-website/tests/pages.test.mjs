@@ -53,7 +53,7 @@ test("pages: the basics on every page", () => {
     assert.deepEqual(all.filter((id, i) => all.indexOf(id) !== i), [], `${f}: every id once`);
     for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) assert.match(tag, /\salt="/, `${f}: ${tag}`);
     // the Content-Security-Policy in netlify.toml only allows script files of our own
-    assert.doesNotMatch(html.replace(/<script type="module" src="\/assets\/js\/[\w-]+\.js"><\/script>/g, ""), /<script/i, `${f}: no inline script`);
+    assert.doesNotMatch(html.replace(/<script (type="module" )?src="\/assets\/js\/[\w-]+\.js"><\/script>/g, ""), /<script/i, `${f}: no inline script`);
     assert.doesNotMatch(html, /<[^>]+\son\w+="/i, `${f}: no inline event handler`);
     for (const [tag] of html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/g)) assert.match(tag, /rel="[^"]*noopener/, `${f}: ${tag}`);
   }

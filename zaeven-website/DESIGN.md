@@ -60,7 +60,7 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 
 ## Aufbau der Startseite
 
-1. **Poster und Ticketkarte:** links das Tourposter, daneben sofort Preise und Kaufknopf. Auf dem Handy steht die Karte direkt unter dem Poster.
+1. **Poster und Ticketkarte:** links das Tourposter, daneben sofort Preise und Kaufknopf. Auf dem Handy steht die Karte direkt unter dem Poster. Läuft das Geburtstagsgewinnspiel, hängt dort über dem Poster der Streifen `.gw-bar`.
 2. **Silvester-Special** (dunkel, nur solange es angekündigt ist oder läuft)
 3. **Tourdaten** (hell)
 4. **VIP-Ticket** (hell): Pass, Leistungen, Knopf; die Limousine fährt auf der gerissenen Kante zum Ticketshop vor
@@ -78,6 +78,7 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
   - Der Pinselschriftzug `.brush-word` ist echter Text mit einer Maske (`drybrush.webp`). Ihre Lücken lassen die Buchstaben gemalt aussehen, wie auf dem gedruckten Poster.
 - **Ticketkarte** `.offer__card`: Papierkarte mit Ink-Rahmen und lila Schatten, beide Preise, ein Knopf, eine Zeile Text. Der pinke Schnipsel der Preisaktion „hält“ die Karte fest, ohne Aktion ist es ein Klebeband.
 - **Hinweisstreifen** `.strip` unter der Ticketkarte: `--night` für das Silvester-Special (mit Rakete), `--party` in Lavendel für das Geburtstagsgewinnspiel (mit Torte). Links die Zeichnung, daneben der Text. Höchstens diese zwei.
+- **Gewinnspiel-Streifen oben** `.gw-bar`: Lavendel-Papier in voller Breite, unten abgerissen, hängt unter der Kopfzeile heraus. Torte, Name, Gewinne in einer Zeile und ein lila Pfeil (ab 600 px mit „Jetzt mitmachen“). Er ersetzt `--party` überall, wo man den Hinweis sonst erst nach dem Scrollen sieht: unter 900 px Breite und in niedrigen Fenstern. Immer nur einer von beiden ist sichtbar. Beim Laden darf durch ihn nichts springen (`gw-bar.js`).
 - **Silvester-Special** `.special`: Nachthimmel mit gezeichnetem Feuerwerk (Linien wie mit dem Marker, Inline-SVG). Sie stehen neben dem Text, nie dahinter. Bewegt sich die Seite, steigen an denselben Stellen echte Raketen auf, und „Rakete starten“ oder ein Tipp in den Himmel schickt eine eigene los. Die Zahl „70 %“ in Pinselschrift ist das Größte im Abschnitt.
 - **VIP-Pass** `.pass`: ein Backstage-Pass am Band, lila Papier, Maskenfoto, „VIP“ in Ransom-Buchstaben, unten das Summer-Records-Logo. Seine Schriften sind ein Anteil der Passbreite (`cqi`).
 - **VIP-Leistungen** `.vip__perks`: drei Zeilen mit Marker-Symbol und Pinselstrich darunter, wie bei den Tourdaten.

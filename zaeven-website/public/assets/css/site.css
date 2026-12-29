@@ -299,6 +299,46 @@ button, input, select { font: inherit; color: inherit; }
 .strip__cake { flex: none; width: 50px; height: 54px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
 .strip__flame { fill: var(--pink); transform-box: fill-box; transform-origin: 50% 100%; }
 
+/* The giveaway at the very top: a strip of the poster's lavender paper that hangs out from under the header.
+   Only where the note below the prices would be out of sight: on phones, on tablets and in low windows. */
+.gw-bar { display: none; }
+@media (max-width: 899px), (max-height: 759px) {
+  .strip--party { display: none; }
+  .gw-bar {
+    position: relative; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 9px var(--s4) 18px;
+    color: var(--ink); text-decoration: none; font: 700 1rem/1.2 var(--f-cond); font-size: clamp(.9375rem, 4.4vw, 1rem); filter: var(--shadow-cutout);
+  }
+  .gw-bar:not([hidden]) ~ .hero { padding-top: 18px; }
+}
+/* the paper, torn off at the bottom, and below it a second, light one: the white edge of the tear */
+.gw-bar::before, .gw-bar::after {
+  content: ""; position: absolute; z-index: -1; inset: -12px 0 0; background: #f6f0ee;
+  -webkit-mask: linear-gradient(#000, #000) top / 100% calc(100% - 14px) no-repeat, url("../img/edge-b.webp") 34% calc(100% + 8px) / 760px 24px repeat-x;
+  mask: linear-gradient(#000, #000) top / 100% calc(100% - 14px) no-repeat, url("../img/edge-b.webp") 34% calc(100% + 8px) / 760px 24px repeat-x;
+}
+.gw-bar::after { bottom: 3px; background: linear-gradient(#d3b5e6a6, #d3b5e6a6), url("../img/lavender-patch.webp") 60% 62% / 150% auto no-repeat var(--lavender); }
+.gw-bar .strip__cake { width: 40px; height: 43px; }
+.gw-bar__text { flex: 1 1 auto; min-width: 0; }
+.gw-bar strong { display: block; font-size: 1.25rem; font-size: clamp(1.1rem, 5.2vw, 1.3rem); line-height: 1.15; letter-spacing: .035em; text-transform: uppercase; }
+.gw-bar__go {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-width: 40px; min-height: 40px;
+  background: var(--purple); color: #fff; border-radius: var(--r); box-shadow: 2px 2px 0 var(--ink); font-size: 1.05rem; line-height: 1; letter-spacing: .06em; text-transform: uppercase;
+}
+.gw-bar__go svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.gw-bar:hover .gw-bar__go { background: var(--purple-deep); }
+.gw-bar:focus-visible { box-shadow: none; }
+.gw-bar:focus-visible .gw-bar__go { box-shadow: var(--focus); }
+@media (max-width: 599px) { .gw-bar__cta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } } /* there the arrow says it */
+@media (max-width: 374px) { .gw-bar { gap: 8px; } .gw-bar .strip__cake { width: 34px; height: 36px; } }
+@media (min-width: 340px) and (max-width: 599px) { .gw-bar.is-loading .gw-bar__text { overflow: hidden; white-space: nowrap; } } /* gw-bar.js */
+@media (min-width: 600px) {
+  .gw-bar { gap: var(--s4); font-size: 1.125rem; }
+  .gw-bar__text { flex: 0 1 auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); }
+  .gw-bar__go { padding: 0 var(--s3) 0 var(--s4); }
+}
+@media (prefers-reduced-motion: no-preference) { html:not(.is-still) .gw-bar { animation: hang-out .5s .35s cubic-bezier(.2, .9, .25, 1.1) backwards; } }
+@keyframes hang-out { from { translate: 0 -100%; } }
+
 /* ------------------------------------------------------------------ Silvester special */
 .special { margin: var(--s6) 0; color: #f3e9f7; background: linear-gradient(rgba(18, 9, 20, .86), rgba(18, 9, 20, .8)), url("../img/purple-bg.jpg") center / cover, var(--night); }
 .special__sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }

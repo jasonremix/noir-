@@ -814,14 +814,18 @@ function renderFaq() {
   if (venue) venue.hidden = TOUR.shows.every((s) => s.venue);
 }
 
-// Hint at the birthday giveaway in the hero, from the start of the sign-up until the draw.
+// Hint at the birthday giveaway, from the start of the sign-up until the draw. It is there twice and site.css shows one:
+// on a phone the strip at the very top (gw-bar), on a computer the note below the prices (strip--party).
 const birthday = TOUR.birthday.draw.slice(0, 10); // "2027-01-22"
 function renderGiveawayTeaser() {
-  const el = $("[data-gw-teaser]");
   const phase = giveawayPhase(now(), TOUR.birthday);
-  el.hidden = phase !== "open" && phase !== "closed";
-  $("[data-gw-teaser-prizes]", el).textContent = prizesText();
-  $("[data-gw-teaser-cta]", el).textContent = phase === "open" ? "Jetzt mitmachen" : `Auslosung am ${formatDate(birthday).short.slice(0, 6)}`;
+  const open = phase === "open";
+  const draw = `Auslosung am ${formatDate(birthday).short.slice(0, 6)}`;
+  for (const el of $$("[data-gw-teaser]")) el.hidden = !open && phase !== "closed";
+  $("[data-gw-teaser-prizes]").textContent = prizesText();
+  $("[data-gw-teaser-cta]").textContent = open ? "Jetzt mitmachen" : draw;
+  $("[data-gw-bar-text]").textContent = open ? prizesText().replace(" und ", ", ") : draw; // one line, also on small phones
+  $("[data-gw-bar-cta]").textContent = open ? "Jetzt mitmachen" : "Ansehen";
 }
 
 // ------------------------------------------------------------------ start
