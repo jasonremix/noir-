@@ -2,7 +2,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { TOUR, prizesText } from "../public/assets/js/tour-data.js";
+import { TOUR, giveawayPhase, prizesText } from "../public/assets/js/tour-data.js";
 import { PACKAGES } from "../public/assets/js/packages.js";
 import { setDeps } from "../netlify/lib/deps.mjs";
 import { birthday, winNumber } from "../netlify/lib/giveaway-birthday.mjs";
@@ -345,6 +345,27 @@ test("terms, giveaway page, privacy page and start page name the dates and prize
   has(privacy, `nach der Auslosung am ${day(B.draw)}`);
   has(privacy, `spätestens im ${new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "Europe/Berlin" }).format(new Date(B.forget))}`);
   assert.doesNotMatch(words(prizesText()), /\d(,| und) \d/, "„iPhone 18 und 15 Gutscheine“ would be misread");
+});
+
+test("start page: outside of the giveaway the strip at the very top is gone before the page below it is painted", async () => {
+  const [start, script] = await Promise.all(["index.html", "assets/js/gw-bar.js"].map((f) => read(`public/${f}`)));
+  // the script stands right behind the strip and without type="module": modules only run when the whole page is there
+  const [, tag, content] = start.match(/<main id="main">\s*(?:<!--(?:(?!-->)[\s\S])*-->\s*)?(<a class="gw-bar"[^>]*>)([\s\S]*?)<\/a>\s*<script src="\/assets\/js\/gw-bar\.js"><\/script>/);
+  assert.doesNotMatch(tag, /\shidden/, "visible without a script: then nothing moves while the giveaway is running");
+  assert.ok(words(content).includes(words(prizesText()).replace(" und ", ", ")), "the prizes");
+  const at = async (t) => {
+    const names = new Set();
+    const bar = { dataset: { from: tag.match(/data-from="([^"]+)"/)[1], until: tag.match(/data-until="([^"]+)"/)[1] }, classList: { add: (c) => names.add(c), remove: (c) => names.delete(c) } };
+    const page = { currentScript: { previousElementSibling: bar }, fonts: { load: () => Promise.reject(new Error("no font")).catch(() => {}) } };
+    new Function("document", "Date", script)(page, { now: () => t, parse: Date.parse });
+    assert.equal(names.size, 1);
+    await new Promise(setImmediate);
+    assert.equal(names.size, 0, "the text may wrap again, even if the font did not come");
+    return bar.hidden;
+  };
+  for (const t of [B.start, B.end, B.draw].flatMap((d) => [-1000, 0, 1000].map((ms) => Date.parse(d) + ms))) {
+    assert.equal(await at(t), !["open", "closed"].includes(giveawayPhase(t, B)), new Date(t).toISOString());
+  }
 });
 
 test("the vouchers: every page says the same about what they are worth, what they are for and until when", async () => {

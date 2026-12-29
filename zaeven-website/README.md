@@ -256,11 +256,11 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
 
 ### Geburtstagsgewinnspiel
 
-ZAEVEN wird am 22.01.2027 21 Jahre alt und verlost 3 × 3.000 €, 4 × iPhone 18 und 15 Gutscheine über je 350 € für Music Production. Termine und Gewinne stehen in `public/assets/js/tour-data.js` unter `birthday`. Wer sie ändert, muss auch die Teilnahmebedingungen (`public/geburtstag-bedingungen.html`) und die Beschreibung im Kopf von `gewinnspiel.html` anpassen. `npm test` sagt dir, was nicht mehr passt.
+ZAEVEN wird am 22.01.2027 21 Jahre alt und verlost 3 × 3.000 €, 4 × iPhone 18 und 15 Gutscheine über je 350 € für Music Production. Termine und Gewinne stehen in `public/assets/js/tour-data.js` unter `birthday`. Wer sie ändert, muss auch die Teilnahmebedingungen (`public/geburtstag-bedingungen.html`), die Beschreibung im Kopf von `gewinnspiel.html` und den Streifen oben in `index.html` (`gw-bar`) anpassen. `npm test` sagt dir, was nicht mehr passt.
 
 So läuft es für Fans:
 
-1. Auf `https://<domain>/geburtstag` (kurz für `/gewinnspiel.html`) Namen und E-Mail eintragen, Haken setzen. Vom 29.12.2026 bis 21.01.2027, 23:59 Uhr. Auf der Startseite weist ein Streifen unter der Ticketkarte darauf hin.
+1. Auf `https://<domain>/geburtstag` (kurz für `/gewinnspiel.html`) Namen und E-Mail eintragen, Haken setzen. Vom 29.12.2026 bis 21.01.2027, 23:59 Uhr. Auf der Startseite weist ein Streifen darauf hin: auf dem Handy ganz oben unter der Kopfzeile, am Computer unter den Preisen.
 2. **Sofort** kommt eine Mail „Bitte bestätigen“. Nur wer bestätigt, ist bei der Auslosung dabei.
 3. Am **22.01.2027 ab 10:00 Uhr** lost die Website von selbst aus: zuerst das Geld, dann die iPhones, dann die Gutscheine. Niemand gewinnt zweimal.
 4. Alle 22 Gewinner bekommen sofort eine Mail mit ihrer **Gewinn-Nummer** und dem, was sie antworten sollen. Zeit haben sie bis zum 05.02.2027, danach verfällt der Gewinn.
