@@ -87,6 +87,12 @@
   to = "/#support"
   status = 302
 
+# Der Countdown ins Jahr 2027 zum Ansehen: zaeven.eu/countdown
+[[redirects]]
+  from = "/countdown"
+  to = "/#countdown"
+  status = 302
+
 # Silvester-Special: zaeven.eu/silvester (302, weil die Adresse nächstes Jahr woanders hinführen kann)
 [[redirects]]
   from = "/silvester"

@@ -28,7 +28,7 @@ const MENUE = [
   ["Music Production", "/music-production.html"],
 ];
 const FUSS = [
-  ["Tour 2027", [["Tourdaten", "#tour"], ["Tickets", "#tickets"], ["Setlist", "#setlist"], ["Kollabos", "#kollabos"], ["Merch", "#merch"], ["Newsletter", "#newsletter"], ["Fragen & Antworten", "#faq"], ["Support-Chat", "#support"], ["Partner", "#partner"]]],
+  ["Tour 2027", [["Tourdaten", "#tour"], ["Tickets", "#tickets"], ["Setlist", "#setlist"], ["Kollabos", "#kollabos"], ["Merch", "#merch"], ["Newsletter", "#newsletter"], ["Fragen & Antworten", "#faq"], ["Silvester-Countdown", "#countdown"], ["Support-Chat", "#support"], ["Partner", "#partner"]]],
   ["Summer Records", [["Music Production", "/music-production.html"], ["Pakete und Preise", "/music-production.html#pakete"], ["Anfrage stellen", "/music-production.html#anfrage"]]],
   ["Rechtliches", [["Impressum", "/impressum.html"], ["Datenschutz", "/datenschutz.html"], ["Ticket-AGB", "/agb.html"], ["AGB Musikproduktion", "/agb-produktion.html"], ["Vertrag widerrufen", "/widerruf.html"]]],
 ];
@@ -39,7 +39,7 @@ function link([text, ziel], seite) {
   const start = seite === "index.html";
   const href = ziel.startsWith("#") && !start ? `/${ziel}` : ziel;
   const aktuell = ziel === `/${seite}` ? ' aria-current="page"' : "";
-  const li = ziel === "#merch" ? "<li data-merch hidden>" : "<li>";
+  const li = { "#merch": "<li data-merch hidden>", "#countdown": "<li data-nye-link hidden>" }[ziel] ?? "<li>"; // erscheinen von selbst (site.js, newyear.js)
   return `${li}<a href="${href}"${aktuell}>${html(text)}</a></li>`;
 }
 

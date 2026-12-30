@@ -7,6 +7,7 @@
 //  christmas     Weihnachts-Look: Schnee, Lichterkette und Geschenke auf der Startseite.
 //  sale          Preisaktion: bis "until" kosten alle Tickets "percent" Prozent weniger. null = keine Aktion.
 //  special       Silvester-Special: ein Gutscheincode, den die Website selbst ankündigt. null = kein Special.
+//  newYear       Silvester: die ganze Website in Gold und der Countdown von 10 bis 0. null = beides aus.
 //  birthday      Geburtstagsgewinnspiel: Termine und Gewinne.
 //  shows         Die 13 Termine. venue / doors / start erscheinen auf der Seite, sobald sie ausgefüllt sind.
 //                moved: true   = hochverlegt. Ohne venue steht da "Hochverlegt in eine größere Location", mit venue nur "Hochverlegt".
@@ -103,6 +104,18 @@ export const TOUR = {
     code: "NEW YEAR 2027",
     percent: 70,
     start: "2026-12-31T00:00:00+01:00",
+    until: "2027-01-01T23:59:59+01:00",
+  },
+
+  // Silvester: Von gold bis until ist die ganze Website golden. Ab countdown zählt sie die letzten zehn Minuten des Jahres
+  // herunter: jede Minute ein Blatt, von 10 bis 1, dann die letzten zehn Sekunden bis 0. Danach kann man sich den Countdown
+  // auf der Startseite und unter zaeven.eu/countdown immer wieder ansehen (null: auch das nicht mehr).
+  // gold und until stehen noch einmal in gold.js, das vor allen anderen Dateien läuft. `npm test` vergleicht beides.
+  newYear: {
+    year: 2027,
+    gold: "2026-12-31T00:00:00+01:00",
+    countdown: "2026-12-31T23:50:00+01:00",
+    midnight: "2027-01-01T00:00:00+01:00",
     until: "2027-01-01T23:59:59+01:00",
   },
 
@@ -218,6 +231,16 @@ export function specialPhase(t, s = TOUR.special) {
 // "31.12.2026, 0 Uhr bis 01.01.2027, 23:59 Uhr"
 export function specialPeriodText(s = TOUR.special) {
   return [s.start, s.until].map(berlinParts).map((p) => `${p.day}.${p.month}.${p.year}, ${hourText(p)}`).join(" bis ");
+}
+
+// New Year's Eve (TOUR.newYear). Is the whole website gold at time t (ms)?
+export const isGoldTime = (t, ny = TOUR.newYear) => Boolean(ny) && t >= Date.parse(ny.gold) && t < Date.parse(ny.until) + 1000;
+
+// And the countdown: "before", "count" (the last ten minutes of the year), "over" (it can be watched again) or "off".
+export function yearPhase(t, ny = TOUR.newYear) {
+  if (!ny) return "off";
+  if (t < Date.parse(ny.countdown)) return "before";
+  return t < Date.parse(ny.midnight) ? "count" : "over";
 }
 
 // The small print of the special, the same everywhere it is announced.

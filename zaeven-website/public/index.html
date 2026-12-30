@@ -26,6 +26,7 @@
   <link rel="preload" href="/assets/fonts/barlow-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/img/photo-selfie.webp" as="image" fetchpriority="high">
   <link rel="preload" href="/assets/img/drybrush.webp" as="image" type="image/webp" crossorigin>
+  <script src="/assets/js/gold.js"></script>
   <link rel="stylesheet" href="/assets/css/site.css">
   <script type="module" src="/assets/js/site.js"></script>
   <script type="module" src="/assets/js/app.js"></script>
@@ -86,8 +87,8 @@
 
     <!-- ============================================================ HERO: links das Tourposter, rechts die Tickets -->
     <section class="hero" aria-labelledby="hero-title">
-      <img class="hero__side hero__side--l" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">
-      <img class="hero__side hero__side--r" src="/assets/img/lavender-patch.webp" alt="" width="713" height="399">
+      <img class="hero__side hero__side--l" src="/assets/img/purple-tall.webp" data-gold="/assets/img/gold-tall.webp" alt="" width="499" height="1040">
+      <img class="hero__side hero__side--r" src="/assets/img/lavender-patch.webp" data-gold="/assets/img/gold-light.webp" alt="" width="713" height="399">
       <div class="hero__sky" aria-hidden="true" data-hero-sky></div>
 
       <div class="hero__grid">
@@ -107,11 +108,11 @@
           </div>
 
           <div class="collage">
-            <img class="piece piece--purple-a" data-depth="3" src="/assets/img/purple-tall.webp" alt="" width="499" height="1040">
-            <img class="piece piece--lav" data-depth="5" src="/assets/img/lavender-patch.webp" alt="" width="713" height="399">
-            <img class="piece piece--purple-b" data-depth="4" src="/assets/img/purple-patch.webp" alt="" width="839" height="720">
+            <img class="piece piece--purple-a" data-depth="3" src="/assets/img/purple-tall.webp" data-gold="/assets/img/gold-tall.webp" alt="" width="499" height="1040">
+            <img class="piece piece--lav" data-depth="5" src="/assets/img/lavender-patch.webp" data-gold="/assets/img/gold-light.webp" alt="" width="713" height="399">
+            <img class="piece piece--purple-b" data-depth="4" src="/assets/img/purple-patch.webp" data-gold="/assets/img/gold-patch.webp" alt="" width="839" height="720">
             <img class="piece piece--mask" data-depth="7" src="/assets/img/photo-mask.webp" alt="ZAEVEN mit Rosenmaske" width="718" height="582">
-            <img class="piece piece--rose" data-depth="11" src="/assets/img/photo-rose.webp" alt="" width="401" height="402">
+            <img class="piece piece--rose" data-depth="11" src="/assets/img/photo-rose.webp" data-gold="/assets/img/gold-rose.webp" alt="" width="401" height="402">
             <img class="piece piece--sweater" data-depth="6" src="/assets/img/photo-sweater.webp" alt="ZAEVEN im hellen Pullover mit Maske" width="302" height="475">
             <img class="piece piece--portrait" data-depth="9" src="/assets/img/photo-portrait.webp" alt="ZAEVEN, Porträt" width="311" height="562">
             <img class="piece piece--selfie" data-depth="12" src="/assets/img/photo-selfie.webp" alt="ZAEVEN macht ein Spiegel-Selfie" width="639" height="769" fetchpriority="high">
@@ -177,6 +178,15 @@
             </div>
           </div>
           <button class="special__rocket" type="button" data-rocket><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V6.5L12 2l3 4.5V12zM12 12v10M8 15l-2.5 2.5M16 15l2.5 2.5"/></svg>Rakete starten</button>
+          <!-- Countdown ins neue Jahr (newYear in tour-data.js, newyear.js): vorher die Ankündigung, danach zum Ansehen -->
+          <div class="nye-note" data-nye hidden>
+            <span class="nye-note__sheet" aria-hidden="true">10</span>
+            <div>
+              <h3 class="nye-note__title">Countdown ins Jahr 2027</h3>
+              <p class="nye-note__when" data-nye-when></p>
+              <button class="btn btn--small" type="button" data-nye-open hidden></button>
+            </div>
+          </div>
         </div>
 
         <div class="coupon">
@@ -345,9 +355,9 @@
     <section class="section story" id="story" aria-labelledby="story-title">
       <div class="section__inner story__grid">
         <div class="story__pics" aria-hidden="true">
-          <img class="story__bg" src="/assets/img/purple-patch.webp" alt="" width="839" height="720" loading="lazy">
+          <img class="story__bg" src="/assets/img/purple-patch.webp" data-gold="/assets/img/gold-patch.webp" alt="" width="839" height="720" loading="lazy">
           <img class="story__mask" src="/assets/img/photo-mask.webp" alt="" width="718" height="582" loading="lazy">
-          <img class="story__rose" src="/assets/img/photo-rose.webp" alt="" width="401" height="402" loading="lazy">
+          <img class="story__rose" src="/assets/img/photo-rose.webp" data-gold="/assets/img/gold-rose.webp" alt="" width="401" height="402" loading="lazy">
           <img class="story__tape" src="/assets/img/tape-1.webp" alt="" width="420" height="120" loading="lazy">
         </div>
         <div class="story__text">
@@ -466,7 +476,7 @@
           <span class="fanbox__rays"></span>
           <svg class="fanbox__box" viewBox="0 58 600 460" focusable="false">
             <defs>
-              <pattern id="fb-paper" width="600" height="600" patternUnits="userSpaceOnUse"><image href="/assets/img/purple-bg.jpg" width="600" height="600" preserveAspectRatio="xMidYMid slice"/></pattern>
+              <pattern id="fb-paper" width="600" height="600" patternUnits="userSpaceOnUse"><image href="/assets/img/purple-bg.jpg" data-gold="/assets/img/gold-bg.jpg" width="600" height="600" preserveAspectRatio="xMidYMid slice"/></pattern>
               <linearGradient id="fb-light" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cfb0e2"/><stop offset=".7" stop-color="#fff"/></linearGradient>
               <radialGradient id="fb-glow"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="#ecd3f8" stop-opacity=".5"/><stop offset="1" stop-color="#cfb0e2" stop-opacity="0"/></radialGradient>
             </defs>
@@ -488,6 +498,28 @@
               <path class="fanbox__crown" transform="matrix(.48 .054 .012 .48 200 186)" d="M8 60L14 14L36 40L58 8L78 40L104 12L110 60ZM10 62Q60 56 112 63"/>
             </g>
           </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SILVESTER-COUNTDOWN (newYear in tour-data.js): vorher die Ankündigung, danach die Erinnerung, die man immer wieder ansehen kann -->
+    <section class="section nye-memory" id="countdown" aria-labelledby="countdown-title" data-nye hidden>
+      <div class="section__inner nye-memory__inner">
+        <div class="nye-photo is-gold" aria-hidden="true" data-nye-photo>
+          <div class="nye-photo__night">
+            <svg class="fw" viewBox="0 0 200 200"><use href="#fw-a"/></svg><svg class="fw" viewBox="0 0 200 200"><use href="#fw-c"/></svg><svg class="fw" viewBox="0 0 200 200"><use href="#fw-b"/></svg>
+            <span class="nye-photo__sheet">10</span>
+            <span class="ransom nye-photo__year"><span class="ransom__l ransom__l--5">2</span><span class="ransom__l ransom__l--2">0</span><span class="ransom__l ransom__l--1">2</span><span class="ransom__l ransom__l--3">7</span></span>
+            <svg class="nye-photo__play" viewBox="0 0 60 60"><path d="M4 9 30 3l25 7 3 24-7 21-24 3L5 50 2 28Z"/><path d="M23 17v26l22-13Z"/></svg>
+          </div>
+          <span class="nye-photo__caption">Silvester 2026</span>
+          <img class="nye-photo__tape" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
+        </div>
+        <div class="nye-memory__text">
+          <h2 class="section-title" id="countdown-title"><span>Countdown 2027</span></h2>
+          <p class="nye-memory__when" data-nye-when></p>
+          <p data-nye-text></p>
+          <button class="btn btn--big" type="button" data-nye-open hidden></button>
         </div>
       </div>
     </section>
@@ -638,6 +670,7 @@
               <li data-merch hidden><a href="#merch">Merch</a></li>
               <li><a href="#newsletter">Newsletter</a></li>
               <li><a href="#faq">Fragen &amp; Antworten</a></li>
+              <li data-nye-link hidden><a href="#countdown">Silvester-Countdown</a></li>
               <li><a href="#support">Support-Chat</a></li>
               <li><a href="#partner">Partner</a></li>
             </ul>

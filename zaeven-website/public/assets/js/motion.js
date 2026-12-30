@@ -52,6 +52,10 @@ export function later(fn) {
   if (document.readyState === "complete") soon(); else addEventListener("load", soon, { once: true });
 }
 
+// Something covers the whole window (the countdown): then only what is inside of it has to move. null: everything again.
+let stage = null;
+export const cover = (el) => { stage = el; if (!el) watchers.forEach((fn) => fn(moving())); };
+
 // frame(dt) runs for every picture while el is on the screen. It returns false when there is nothing left to do;
 // the function that loop() returns wakes it up again. Where the pictures keep coming late, less(1), less(2), … asks for
 // less to draw. 30 a second are not late: an iPhone in low power mode never makes more.
@@ -61,7 +65,7 @@ function loop(el, frame, stop = () => {}, less = () => {}) {
   let visible = false;
   let late = 0;
   let step = 0;
-  const may = () => visible && moving() && !document.hidden;
+  const may = () => visible && moving() && !document.hidden && (!stage?.isConnected || stage.contains(el));
   const run = (t) => {
     id = 0;
     const gap = (t - last) / 1000;
@@ -414,8 +418,13 @@ function lights(host) {
 }
 
 // ------------------------------------------------------------------ fireworks
-const NIGHT_INKS = ["#e0569e", "#cfb0e2", "#ffffff", "#c47fe0"];
-const PAPER_INKS = ["#7a2f8e", "#e0569e", "#a768bd"];
+const INKS = {
+  night: ["#e0569e", "#cfb0e2", "#ffffff", "#c47fe0"],
+  paper: ["#7a2f8e", "#e0569e", "#a768bd"],
+  goldNight: ["#ffc928", "#f2d27c", "#ffffff", "#ffa632"], // New Year's Eve (.is-gold)
+  goldPaper: ["#5c3d00", "#ffffff", "#9a5f00"],
+};
+const isGold = (el = root) => Boolean(el.closest?.(".is-gold"));
 
 // Where the sparks of a burst fly to (1 = its radius) and how long their trails are.
 function sparks(kind, a, b) {
@@ -465,20 +474,31 @@ function writing(text, a, b) {
 // `spots` returns places { x, y, r, z }. Where `z` is true there is room for a Z for ZAEVEN, now and then.
 export function fireworks(host, { spots = () => [], tap, button, paper = false } = {}) {
   const c = canvasIn(host, "sky", 2);
-  const inks = paper ? PAPER_INKS : NIGHT_INKS;
+  const colors = () => INKS[isGold(host) ? (paper ? "goldPaper" : "goldNight") : paper ? "paper" : "night"]; // the look can change while the page is open
+  let inks = colors();
   let shots = [];
   let next = 0.1;
   let pause = 1; // longer between two rockets on slow phones, and in the end only those that someone starts
   let count = 0;
 
-  function launch({ x, y, r, z, text, from, after = 0 }) {
+  // The look has changed while they were in the air (New Year's Eve): the rockets change their colours with it.
+  function recolor() {
+    const now = colors();
+    if (now === inks) return;
+    const other = (ink) => now[inks.indexOf(ink) % now.length] ?? ink;
+    for (const s of shots) { s.a = other(s.a); for (const p of s.sparks) p.ink = other(p.ink); }
+    inks = now;
+  }
+
+  function launch({ x, y, r, z, text, from, after = 0, rise = rand(0.55, 0.85), bold = 1 }) {
     if (z) count++;
     const word = text || (z && count % 3 === 1 && "Z"); // words stay longer, so that everyone can read them
     const kind = word ? "word" : pick(["star", "star", "willow", "ring"]);
+    recolor();
     const a = pick(inks);
     const b = pick(inks.filter((ink) => ink !== a));
     shots.push({
-      x, y, r: text ? r : word ? r * 0.8 : r * rand(0.85, 1.1), a, word: Boolean(word), t: -after, rise: rand(0.55, 0.85), life: word ? 2.9 : kind === "willow" ? 2.5 : 1.9,
+      x, y, r: text ? r : word ? r * 0.8 : r * rand(0.85, 1.1), a, word: Boolean(word), t: -after, rise, bold, life: word ? 2.9 : kind === "willow" ? 2.5 : 1.9,
       fromX: from ? from.x : x + rand(-60, 60), fromY: from ? from.y : Math.max(y + r + 60, Math.min(c.h + 20, y + r * 2.8)),
       sparks: word ? writing(word, paper ? a : "#ffffff", a === "#ffffff" ? b : a) : sparks(kind, a, b),
     });
@@ -529,7 +549,7 @@ export function fireworks(host, { spots = () => [], tap, button, paper = false }
       }
       if (t > 0.12 && !dark) {
         ctx.beginPath();
-        ctx.arc(...at(head), (p.dot ? Math.max(1.9, p.dot * s.r) : 2.7 * size) * (0.35 + 0.65 * end), 0, 7);
+        ctx.arc(...at(head), (p.dot ? Math.max(1.9, p.dot * s.r) * s.bold : 2.7 * size) * (0.35 + 0.65 * end), 0, 7);
         ctx.fill();
       }
     });
@@ -544,6 +564,7 @@ export function fireworks(host, { spots = () => [], tap, button, paper = false }
     }
     c.clear();
     c.ctx.lineCap = "round";
+    recolor();
     shots = shots.filter((s) => (s.t += dt) < s.rise + s.life);
     for (const s of shots) if (s.t > 0) drawShot(s);
     return shots.length > 0 || pause < Infinity;
@@ -632,9 +653,12 @@ export function cake(el, button) {
 
 // ------------------------------------------------------------------ confetti
 // Torn paper from the point (x, y) of the window. `within`: an open dialog, because nothing else can lie on top of it.
+// On New Year's Eve (.is-gold) the paper is golden, whatever `colors` says.
 const PAPERS = ["#7a2f8e", "#cfb0e2", "#e0569e", "#f4eeea", "#d9c9a3", "#4c1a59"];
-export function confetti({ x = innerWidth / 2, y = innerHeight * 0.4, n = 90, colors = PAPERS, within = document.body } = {}) {
+const GOLD_PAPERS = ["#ffc928", "#fff2c9", "#b87d00", "#fffdf3", "#f2d27c", "#5c3d00"];
+export function confetti({ x = innerWidth / 2, y = innerHeight * 0.4, n = 90, within = document.body, colors = PAPERS } = {}) {
   if (!moving()) return;
+  if (isGold(within)) colors = GOLD_PAPERS;
   const canvas = Object.assign(document.createElement("canvas"), { className: "confetti" });
   canvas.setAttribute("aria-hidden", "true");
   within.append(canvas);

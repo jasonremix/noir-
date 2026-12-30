@@ -1,7 +1,9 @@
 // On every public page: the menu button, the links that only exist while something is open (merch), the social links
-// and the year in the footer, the bubble of the support chat. And torn-paper confetti where there is something to celebrate.
+// and the year in the footer, the bubble of the support chat. And torn-paper confetti where there is something to
+// celebrate. On New Year's Eve the golden look and the countdown (newyear.js).
 import { TOUR, merchUrl } from "./tour-data.js";
 import { session } from "./storage.js";
+import { initNewYear } from "./newyear.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -69,6 +71,7 @@ function initSupport() {
 }
 
 $$("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+initNewYear();
 initNav();
 initSocial();
 initMerch();

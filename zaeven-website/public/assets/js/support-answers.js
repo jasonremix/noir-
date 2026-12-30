@@ -11,7 +11,7 @@
 // The topic with the most points answers. `npm test` checks many questions, that every suggestion has an answer and that all links exist.
 import {
   TOUR, categoryById, showNotes, saleAt, saleUntilText, priceAt, formatPrice, formatDate, giveawayPhase, prizesText, specialPhase, specialPeriodText,
-  berlinParts, hourText, merchUrl,
+  berlinParts, hourText, merchUrl, isGoldTime, yearPhase,
 } from "./tour-data.js";
 import { specialPrice } from "./pricing.js";
 import { perksText } from "./perks.js";
@@ -116,6 +116,10 @@ function seats(show, c) {
 const saleText = (sale) => `Bis ${saleUntilText(sale)} ${sale.percent === 50 ? "sind alle Tickets halbiert" : `kosten alle Tickets ${sale.percent} % weniger`}.`;
 const specialOffer = () => `Mit dem Code ${TOUR.special.code} kostet ${and(TOUR.categories.map((k) => `${k.name} ${formatPrice(specialPrice(k))}`))}.`;
 const specialRuns = (c) => ["before", "active"].includes(specialPhase(c.now));
+
+// New Year's Eve: "Warum ist die Seite gold?", "Kann ich die Animation nochmal sehen?"
+const GOLDEN = (q) => !q.has(TICKETS) && says(q, /\b(seite|website|webseite|homepage|alles|farben?|design|look|hintergrund)\b.*\b(gold|goldene?|goldig|gelb)\b|\b(gold|goldene?|gelb)\b.*\b(seite|website|webseite|homepage|farben?|design|look|hintergrund)\b/);
+const AGAIN = (q) => says(q, /\banimation\w*\b.*\b(noch ?mal\w*|noch ?einmal|wieder|anschau\w*|anseh\w*|anguck\w*|sehen|gucken)\b|\b(silvester|neujahr|mitternacht)\w*\b.*\banimation/);
 
 function prices(q, c) {
   const sale = saleAt(c.now);
@@ -313,11 +317,27 @@ export const TOPICS = [
   { id: "special", strong: "*silvester*, sylvester*, neujahr*, new year*, newyear*, special*, jahreswechsel*", when: (q) => (says(q, /\bnew ?year\b|\bs[iy]lvester|\b70\b/) ? 12 : 0),
     answer: (q, c) => {
       const s = TOUR.special;
-      if (!specialRuns(c)) return { text: ["Das Silvester-Special ist vorbei. Was gerade gilt, steht im Ticketshop."], links: [SHOP], chips: ["Was kosten die Tickets?"] };
+      if (!specialRuns(c)) return { text: ["Das Silvester-Special ist vorbei. Was gerade gilt, steht im Ticketshop."], links: yearPhase(c.now) === "over" ? [SHOP, ["Countdown ansehen", "/#countdown"]] : [SHOP], chips: ["Was kosten die Tickets?"] };
       return {
         text: [`${specialPhase(c.now) === "active" ? "Es läuft gerade! " : ""}${specialOffer()} Das sind ${s.percent} % weniger als der normale Preis. Der Code gilt vom ${specialPeriodText()}.`, `Gib ihn im Warenkorb ein.${saleAt(Date.parse(s.start)) ? " Er ersetzt die Halbpreis-Aktion und kommt nicht noch dazu." : ""}`],
         links: [["Zum Silvester-Special", "/#silvester"]], chips: ["Wo gebe ich den Code ein?"],
       };
+    } },
+  { id: "newyear", strong: "*countdown*", some: "feuerwerk*",
+    when: (q) => (says(q, /\bcountdown|\bcount down\b|\b(runter|herunter|rueckwaerts)( ?zu)? ?(ge)?zaehl|\bzaehl\w* .*\b(runter|herunter|rueckwaerts)\b/) || GOLDEN(q) || AGAIN(q) ? 22 : 0),
+    answer: (q, c) => {
+      const ny = TOUR.newYear;
+      const phase = yearPhase(c.now);
+      if (phase === "off") return { text: ["Einen Countdown gibt es gerade nicht."], chips: ["Alle Tourdaten"] };
+      const look = GOLDEN(q) && (isGoldTime(c.now) ? `Zum neuen Jahr ist die ganze Website gold, bis zum ${dayAndTime(ny.until)}. Danach ist sie wieder lila.`
+        : phase === "before" ? `Zum neuen Jahr wird die ganze Website gold, vom ${dayAndTime(ny.gold)} bis zum ${dayAndTime(ny.until)}.`
+          : "Zum neuen Jahr war die ganze Website gold. Jetzt ist sie wieder lila.");
+      const count = {
+        before: `Am ${dayText(ny.countdown)} um ${hourText(berlinParts(ny.countdown))} zählt die Website von 10 bis 0 herunter, live bis Mitternacht. Dann kommt das Feuerwerk. Öffne einfach die Startseite.`,
+        count: "Der Countdown läuft gerade! Die Website zählt von 10 bis 0, um Mitternacht kommt das Feuerwerk.",
+        over: "Den Countdown kannst du dir ansehen, so oft du willst: von 10 bis 0, dann Feuerwerk.",
+      }[phase];
+      return { text: [look, count].filter(Boolean), links: [[phase === "over" ? "Countdown ansehen" : "Zum Countdown", "/#countdown"]], chips: specialRuns(c) ? [`Was ist das ${TOUR.special.name}?`] : ["Alle Tourdaten"] };
     } },
   { id: "howticket", strong: "qr*, *ausdruck*, drucken, *wallet*, pdf*, eticket*, per post, verschickt, versand, zugeschickt, versendet, screenshot*", some: "geschickt, handy*, iphone*",
     when: (q) => (q.has("qr*, *ausdruck*, drucken, *wallet*, pdf*, screenshot*") ? 6 : 0) + (says(q, /\b(wie|wann)\b.*\b(bekomm\w*|krieg\w*|erhalt\w*|kommt|kommen)\b.*\b(mein\w*|die|das|unser\w*) (ticket\w*|karten?)|\b(wie|wann) kommen? (die|meine|das|mein) (ticket\w*|karten?)/) ? 9 : 0) + (says(q, /\b(kommen|kommt|bekomm\w*|krieg\w*|sind|ist|da)\b.*\b(rechtzeitig|puenktlich|sofort|heute noch|noch heute|(vor|bis|zu) (weihnachten|heiligabend|silvester))\b/) && q.has(TICKETS) ? 14 : 0),
@@ -493,6 +513,7 @@ export function suggestions({ now = Date.now(), page = "/" } = {}) {
   if (/danke|ticket/.test(page)) return ["Ich habe mein Ticket nicht bekommen", "Muss ich das Ticket ausdrucken?", "Darf ich mein Ticket weitergeben?", "Kann ich mein Ticket zurückgeben?", TEAM];
   if (/newsletter/.test(page)) return ["Ich habe keine Bestätigungsmail vom Newsletter bekommen", "Wie melde ich mich vom Newsletter ab?", "Alle Tourdaten", TEAM];
   const special = specialRuns({ now }) ? [`Was ist das ${TOUR.special.name}?`] : [];
+  if (isGoldTime(now)) special.push(yearPhase(now) === "over" ? "Kann ich den Countdown noch einmal sehen?" : "Wann ist der Countdown?");
   const phase = giveawayPhase(now, TOUR.birthday);
   const giveaway = phase === "open" ? ["Wie funktioniert das Gewinnspiel?"] : [];
   if (GIVEAWAY_PAGE.test(page)) return [...giveaway, ...(phase === "drawn" ? ["Ich habe gewonnen"] : ["Wann ist die Auslosung?", "Wann bekomme ich das iPhone?"]), "Was kosten die Tickets?", TEAM];

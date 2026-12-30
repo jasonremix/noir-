@@ -6,6 +6,7 @@ Offizielle Website zur ersten ZAEVEN-Tour, gestaltet nach dem Tourposter, mit ei
   - Tourposter, daneben die Preise und der Knopf „Tickets kaufen“
   - Weihnachts-Look mit Schnee und Lichterkette, bis 26.12.
   - Silvester-Special: Gutscheincode mit Countdown und Feuerwerk, erscheint und verschwindet von selbst
+  - Silvester: am 31.12. und 01.01. ist die ganze Website gold. Ab 23:50 Uhr zählt sie von 10 bis 0, danach kann man sich den Countdown immer wieder ansehen
   - 13 Tourdaten, mit Hinweis auf Hochverlegung, Zusatzshow und Support Act
   - VIP-Ticket: Meet & Greet, Essen und Chauffeur, spendiert von Summer Records
   - Ticketshop (Stehplatz 29,90 €, VIP 45,00 €, bis 31.01.2027 zum halben Preis)
@@ -26,13 +27,14 @@ Alles läuft auf **Netlify** (Hosting, Functions, Blobs-Speicher, Forms). Eine e
 ```
 public/                 die Website (HTML, CSS, JS, Bilder, Schriften)
   assets/js/tour-data.js  ← Termine, Preise, VIP-Leistungen, Aktionen, Silvester-Special, Kontingente, Veranstalter: HIER wird gepflegt
-  assets/js/motion.js       alle Animationen: Schnee, Lichterkette, Feuerwerk, Geburtstagstorte, Fanbox, VIP-Pass, Limousine, Konfetti
+  assets/js/newyear.js      Silvester: wann die Website gold ist und wann der Countdown läuft (countdown.js: der Countdown selbst)
+  assets/js/motion.js       alle anderen Animationen: Schnee, Lichterkette, Feuerwerk, Geburtstagstorte, Fanbox, VIP-Pass, Limousine, Konfetti
 netlify/functions/      Kasse, Stripe-Webhook, Bestellung, Ticket, Einlass, Verfügbarkeit, Newsletter, Gewinnspiel, Widerruf
 netlify/lib/            Shop-Logik, E-Mail, Newsletter, Musikpakete, Hilfen
   newsletter-content.mjs  ← Texte und Reihenfolge der Newsletter-Ausgaben
 tools/                  lokaler Testserver, Bild-Generator, Deploy-Helfer
   seiten.mjs              ← Menü und Fußzeile aller Seiten (danach `npm run seiten`)
-tests/                  automatische Tests von Ticketshop, VIP, Special, Newsletter, Gewinnspielen, Musikpaketen, Animationen und allen Seiten
+tests/                  automatische Tests von Ticketshop, VIP, Special, Newsletter, Gewinnspielen, Musikpaketen, Animationen, Silvester und allen Seiten
 DESIGN.md               Farben, Schriften, Komponenten, Bewegung
 ```
 
@@ -181,7 +183,7 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Mehrere Handys gleichzeitig sind kein Problem, ein Ticket kommt trotzdem nur einmal rein.
   - Ohne Kamera kann man den Code auch abtippen.
   - Unten steht die Liste: verkauft und eingecheckt, pro Stadt.
-- **Kurze Links für Posts und Stories:** `/tickets`, `/silvester`, `/geburtstag`, `/gewinnspiel`, `/fanbox` und `/support`. Sie stehen in `netlify.toml`.
+- **Kurze Links für Posts und Stories:** `/tickets`, `/silvester`, `/countdown`, `/geburtstag`, `/gewinnspiel`, `/fanbox` und `/support`. Sie stehen in `netlify.toml`.
 - **Erstattung:** in Stripe unter Zahlungen → „Erstatten“. Die Tickets der Bestellung werden ungültig, die Plätze gehen zurück in den Verkauf.
 - **Kunde findet sein Ticket nicht** (die häufigste Nachricht aus dem Support-Chat): In Stripe die Zahlung suchen. Die Checkout-Session-ID (`cs_…`) ergibt den Link `https://<domain>/danke.html?session_id=cs_…`. Dort stehen die Tickets wieder.
 - **Verkauf anhalten:** `SHOP_PAUSED=1` setzen und neu deployen.
@@ -200,13 +202,22 @@ Der Vorverkauf läuft seit **Freitag, 11.12.2026, 16:00 Uhr** (`presaleStart` in
   - Vorher ansehen: `https://<domain>/?vorschau=silvester` zeigt die Seite so, wie sie am 31.12. aussieht. Einlösen klappt trotzdem erst dann. Kurzer Link für Posts: `https://<domain>/silvester`.
   - In Stripe erkennst du die Käufe unter „Metadaten“ an `voucher: NEW YEAR 2027`.
   - Kein Special: `special: null`. Für ein neues Special Name, Code, Prozent und Zeitraum ändern, die Texte auf der Seite passen sich an.
+- **Silvester in Gold und der Countdown:** In `tour-data.js` stehen unter `newYear` die Zeiten, alle nach deutscher Uhr. Alles schaltet sich von selbst um, auch bei denen, die die Seite gerade offen haben.
+  - **Gold:** 31.12.2026, 0:00 Uhr, bis 01.01.2027, 23:59 Uhr, auf allen Seiten für Besucher. Eintrittskarten (`ticket.html`), Einlass und Gewinnspiel-Bereich bleiben, wie sie sind. Auch die Logos der Partner und die Videos von WELLLO behalten ihre Farben.
+  - **Countdown:** 31.12., 23:50 Uhr, bis Mitternacht. Jede Minute fällt ein Kalenderblatt, von 10 bis 1. Dann zählen die letzten zehn Sekunden bis 0, und das Feuerwerk schreibt „2027“ an den Himmel.
+    - Auf der Startseite öffnet er sich um 23:50 Uhr von selbst, die letzten zehn Sekunden auf jeder Seite. Sonst steht unten links ein kleiner Zähler zum Antippen.
+    - Wer gerade etwas ausfüllt, den Warenkorb oder den Chat offen hat oder ein Video ansieht, wird nicht gestört. Wer Bewegung abgeschaltet hat, öffnet ihn selbst.
+  - **Erinnerung:** Danach gibt es auf der Startseite „Countdown ansehen“, dazu einen Link im Fuß jeder Seite und `https://<domain>/countdown` für Posts. Dann zählt er in zehn Sekunden von 10 bis 0, so oft man will.
+  - **Vorher ansehen**, auf jeder Seite: `?vorschau=gold` (nur der Look), `?vorschau=silvester` (die Startseite am 31.12. mit dem Special), `?vorschau=countdown` (kurz vor 23:50 Uhr) und `?vorschau=mitternacht` (die letzte halbe Minute des Jahres).
+  - **Abschalten:** `newYear: null`. Dann gibt es weder Gold noch Countdown, auch nicht als Erinnerung.
+  - **Nächstes Jahr:** Jahr und Zeiten unter `newYear` ändern. Beginn und Ende von Gold stehen noch einmal in `public/assets/js/gold.js`, weil dieses Skript vor allem anderen läuft. Sonst wäre die Seite kurz lila. `npm test` meldet, wenn beide nicht zusammenpassen.
 - **VIP-Ticket:** Was drin ist, steht in `tour-data.js` bei den Ticketarten unter `perks`. Daraus entstehen die Texte im Ticketshop, in der Kasse, auf dem Ticket, in der Ticket-Mail und im Newsletter.
   - Der VIP-Bereich und die Antwort in den FAQ stehen direkt in `public/index.html`. Passt beides nicht mehr zusammen, meldet das ein Test.
   - `sponsored: true` zeigt „spendiert von“ mit dem kleinen Summer-Records-Logo. In E-Mails ist es ein PNG (`summer-records-mail.png`), weil viele Mailprogramme kein WebP anzeigen.
   - **Wie viele VIP-Tickets es gibt, steht pro Stadt unter `capacity.vip`.** Jedes davon verspricht Meet & Greet, Essen und Fahrt. Gib also nur so viele frei, wie ihr wirklich treffen, verköstigen und abholen könnt.
 - **Weihnachts-Look:** Unter `christmas` in `tour-data.js` steht der Zeitraum, im Moment 01.12. bis 26.12.2026. Dann schneit es auf der Startseite, unter dem Menü hängt eine Lichterkette, und die Limousine bringt ein Geschenk mit. Danach verschwindet alles von selbst. `christmas: null` schaltet ihn ab. Außerhalb der Zeit ansehen: `https://<domain>/?vorschau=weihnachten`.
 - **Animationen:** Unter dem Poster und beim Gewinnspiel steht „Animationen anhalten“. Der Browser merkt sich die Wahl. Wer am Gerät „Bewegung reduzieren“ eingestellt hat, sieht erst ein ruhiges Bild. Der Knopf heißt dort „Animationen abspielen“ und schaltet sie ein. Bewegt sich bei dir nichts, liegt es also meistens an dieser Einstellung.
-  - Am 31.12., am 01.01. und am 22.01. um 0:00 Uhr wird die Startseite für alle, die sie gerade offen haben, kurz zur Nacht, und das Feuerwerk schreibt „70 %“, „2027“ und zum Geburtstag „21“ an den Himmel. Ein Tipp beendet die Show. Wer gerade etwas ausfüllt oder den Warenkorb offen hat, wird nicht gestört.
+  - Am 31.12. und am 22.01. um 0:00 Uhr wird die Startseite für alle, die sie gerade offen haben, kurz zur Nacht, und das Feuerwerk schreibt „70 %“ und zum Geburtstag „21“ an den Himmel. Am 01.01. gehört das Feuerwerk zum Countdown, siehe oben. Ein Tipp beendet die Show. Wer gerade etwas ausfüllt oder den Warenkorb offen hat, wird nicht gestört.
   - Die Show vorher ansehen: `https://<domain>/?vorschau=feuerwerk`.
 - **„Bald kommen neue Tickets dazu“:** Den Satz oben im Ticketshop steuert `ticketNews` in `tour-data.js`. Leer (`""`) blendet ihn aus.
 - **Menü und Fußzeile** sind auf allen Seiten gleich und stehen an einer Stelle: `tools/seiten.mjs`. Dort ändern, dann einmal `npm run seiten`. Das Skript schreibt beides in alle Seiten.
@@ -362,6 +373,9 @@ npm run dev              # http://localhost:8888 – die Website mit Test-Kasse 
 # So tun, als wäre es ein anderer Tag, z. B. mitten im Silvester-Special:
 DEV_NOW=2026-12-31T12:00:00+01:00 npm run dev
 
+# Oder kurz bevor der Silvester-Countdown beginnt:
+DEV_NOW=2026-12-31T23:49:40+01:00 npm run dev
+
 # Nur 3 Tickets pro Stadt und Ticketart, dazu ein Test-Gutschein:
 DEV_CAPACITY=3 VOUCHERS='{"TEST50":{"percent":50,"free":1}}' npm run dev
 
@@ -377,7 +391,7 @@ Alle Seiten sprechen über `public/assets/js/api.js` mit dem Server. So bekommen
 ## Bilder
 
 - Die Fotos sind im Moment aus dem Tourposter ausgeschnitten (`tools/make_assets.py`). Mit den **Originalfotos in hoher Auflösung** werden sie deutlich schärfer: einfach die Dateien `public/assets/img/photo-*.webp` ersetzen (freigestellt, mit Papierrand).
-- `python3 tools/make_assets.py` baut alle Papier-, Klebeband- und Fotobilder neu, immer mit demselben Ergebnis (braucht Pillow, numpy und scipy).
+- `python3 tools/make_assets.py` baut alle Papier-, Klebeband- und Fotobilder neu, immer mit demselben Ergebnis (braucht Pillow, numpy und scipy). `python3 tools/make_assets.py gold` baut nur die goldenen für Silvester (`gold-*`).
 - Das Link-Vorschaubild `public/assets/img/og.jpg` erzeugt `node tools/make-og.cjs` neu. Dafür muss der Dev-Server laufen und Playwright installiert sein. Das Bild bleibt monatelang stehen, deshalb stehen darauf keine Preise und keine Aktionen.
 - Das Website-Icon (Browser-Tab, Lesezeichen, Google, Home-Bildschirm) baut `python3 tools/make_icons.py` (braucht nur Pillow): `favicon.ico`, `icon-192.png` und `apple-touch-icon.png` in `public/`. Die Dateinamen bleiben immer gleich, denn Google will eine feste Adresse. Bei Google dauert es Tage bis Wochen, bis ein neues Icon erscheint.
 - Social-Links (Instagram, TikTok, YouTube, Spotify) in `tour-data.js` unter `social` eintragen. Leere Einträge werden nicht angezeigt.

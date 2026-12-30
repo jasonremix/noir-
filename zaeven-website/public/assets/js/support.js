@@ -4,6 +4,7 @@
 import { greeting, reply } from "./support-answers.js";
 import { call } from "./api.js";
 import { session } from "./storage.js";
+import { previewShift } from "./newyear.js";
 
 const TALK = "zaeven-support"; // what was said
 const OPEN = "zaeven-support-offen"; // the page on which the chat is open, site.js opens it again after a reload
@@ -90,7 +91,7 @@ async function look() {
     stock = { at: Date.now(), shows: data.shows ?? null, shift: Date.parse(data.now) - Date.now() || 0 };
   } catch { /* the next question tries again */ }
 }
-const context = () => ({ now: Date.now() + stock.shift, availability: stock.shows, page: location.pathname, last: talk.last });
+const context = () => ({ now: Date.now() + (previewShift || stock.shift), availability: stock.shows, page: location.pathname, last: talk.last });
 
 function think(question) {
   try { return reply(question, context()); } catch (err) {
