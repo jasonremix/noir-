@@ -414,8 +414,13 @@ function lights(host) {
 }
 
 // ------------------------------------------------------------------ fireworks
-const NIGHT_INKS = ["#e0569e", "#cfb0e2", "#ffffff", "#c47fe0"];
-const PAPER_INKS = ["#7a2f8e", "#e0569e", "#a768bd"];
+const INKS = {
+  night: ["#e0569e", "#cfb0e2", "#ffffff", "#c47fe0"],
+  paper: ["#7a2f8e", "#e0569e", "#a768bd"],
+  goldNight: ["#ffc928", "#f2d27c", "#ffffff", "#ffa632"], // New Year's Eve (.is-gold)
+  goldPaper: ["#5c3d00", "#ffffff", "#9a5f00"],
+};
+const isGold = (el = root) => Boolean(el.closest?.(".is-gold"));
 
 // Where the sparks of a burst fly to (1 = its radius) and how long their trails are.
 function sparks(kind, a, b) {
@@ -465,7 +470,7 @@ function writing(text, a, b) {
 // `spots` returns places { x, y, r, z }. Where `z` is true there is room for a Z for ZAEVEN, now and then.
 export function fireworks(host, { spots = () => [], tap, button, paper = false } = {}) {
   const c = canvasIn(host, "sky", 2);
-  const inks = paper ? PAPER_INKS : NIGHT_INKS;
+  const colors = () => INKS[isGold(host) ? (paper ? "goldPaper" : "goldNight") : paper ? "paper" : "night"]; // the look can change while the page is open
   let shots = [];
   let next = 0.1;
   let pause = 1; // longer between two rockets on slow phones, and in the end only those that someone starts
@@ -475,6 +480,7 @@ export function fireworks(host, { spots = () => [], tap, button, paper = false }
     if (z) count++;
     const word = text || (z && count % 3 === 1 && "Z"); // words stay longer, so that everyone can read them
     const kind = word ? "word" : pick(["star", "star", "willow", "ring"]);
+    const inks = colors();
     const a = pick(inks);
     const b = pick(inks.filter((ink) => ink !== a));
     shots.push({
@@ -633,7 +639,8 @@ export function cake(el, button) {
 // ------------------------------------------------------------------ confetti
 // Torn paper from the point (x, y) of the window. `within`: an open dialog, because nothing else can lie on top of it.
 const PAPERS = ["#7a2f8e", "#cfb0e2", "#e0569e", "#f4eeea", "#d9c9a3", "#4c1a59"];
-export function confetti({ x = innerWidth / 2, y = innerHeight * 0.4, n = 90, colors = PAPERS, within = document.body } = {}) {
+const GOLD_PAPERS = ["#ffc928", "#fff2c9", "#b87d00", "#fffdf3", "#f2d27c", "#5c3d00"];
+export function confetti({ x = innerWidth / 2, y = innerHeight * 0.4, n = 90, within = document.body, colors = isGold(within) ? GOLD_PAPERS : PAPERS } = {}) {
   if (!moving()) return;
   const canvas = Object.assign(document.createElement("canvas"), { className: "confetti" });
   canvas.setAttribute("aria-hidden", "true");

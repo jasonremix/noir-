@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds the website's collage assets from the tour poster.
 
-Run from zaeven-website/:  python3 tools/make_assets.py
+Run from zaeven-website/:  python3 tools/make_assets.py          (everything)
+                           python3 tools/make_assets.py gold     (only the gold ones)
 Needs Pillow, numpy and scipy. Everything is seeded, so the output is the same every run.
 
 Output (public/assets/img/):
@@ -17,14 +18,17 @@ Output (public/assets/img/):
   purple-bg.jpg       purple paper texture for the dark shop section
   logo.svg            the ZAEVEN logo as SVG, from assets-src/logo.json
   edge-a/b.webp       torn paper edge where the page opens onto a dark section
+  gold-*              the same pieces, in the same shapes, made of gold leaf: the look of New Year's Eve (.is-gold in site.css)
 """
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "assets-src"
@@ -195,31 +199,31 @@ PURPLE_DARK = np.array([52, 20, 58], dtype=np.float32)
 LAVENDER = np.array([190, 158, 212], dtype=np.float32)
 
 
-def torn_piece(name, w, h, corners, rng, base, light, dark, rim=(3, 13), amp=5, sigma=7, speck=0.035, scale=1.0):
+def torn_piece(name, w, h, corners, rng, base, light, dark, rim=(3, 13), amp=5, sigma=7, speck=0.035, scale=1.0, texture=None):
     pts = [(x * w, y * h) for x, y in corners]
     outer = jagged(pts, rng, step=4, amp=amp, sigma=sigma, rough=1.0)
     mask = poly_mask(h, w, outer)
     inner, _ = paper_rim(mask, rng, *rim)
-    tex = purple_texture(h, w, rng, base, light, dark, speck)
+    tex = texture(h, w) if texture else purple_texture(h, w, rng, base, light, dark, speck)
     paper = paper_color(h, w, rng)
     rgb = tex * inner[..., None] + paper * (1 - inner[..., None])
     size = save_rgba(rgb, mask, OUT / f"{name}.webp", scale=scale)
     print(name, size)
 
 
-def make_purples():
+def make_purples(names=("purple-strip", "purple-patch", "purple-tall", "lavender-patch"), texture=lambda name: None):
     m = 0.03
-    torn_piece("purple-strip", 1800, 420, [(m, .12), (.35, .05), (.7, .14), (1 - m, .06), (1 - m * .5, .9), (.6, .95),
-                                          (.3, .88), (m * .4, .94)], np.random.default_rng(11), PURPLE, PURPLE_LIGHT,
-               PURPLE_DARK, rim=(3, 16), amp=7, sigma=9, scale=0.8)
-    torn_piece("purple-patch", 900, 760, [(.06, .1), (.5, .03), (.95, .12), (.9, .55), (.97, .93), (.45, .97),
-                                         (.04, .9), (.1, .5)], np.random.default_rng(12), PURPLE, PURPLE_LIGHT,
-               PURPLE_DARK, rim=(3, 14), amp=8, sigma=10)
-    torn_piece("purple-tall", 520, 1100, [(.08, .04), (.9, .08), (.95, .5), (.88, .96), (.12, .93), (.04, .45)],
-               np.random.default_rng(13), PURPLE * 0.92, PURPLE_LIGHT, PURPLE_DARK, rim=(3, 14), amp=8, sigma=10)
-    torn_piece("lavender-patch", 760, 420, [(.04, .15), (.6, .05), (.97, .2), (.92, .9), (.3, .96), (.05, .8)],
+    torn_piece(names[0], 1800, 420, [(m, .12), (.35, .05), (.7, .14), (1 - m, .06), (1 - m * .5, .9), (.6, .95),
+                                    (.3, .88), (m * .4, .94)], np.random.default_rng(11), PURPLE, PURPLE_LIGHT,
+               PURPLE_DARK, rim=(3, 16), amp=7, sigma=9, scale=0.8, texture=texture(names[0]))
+    torn_piece(names[1], 900, 760, [(.06, .1), (.5, .03), (.95, .12), (.9, .55), (.97, .93), (.45, .97),
+                                   (.04, .9), (.1, .5)], np.random.default_rng(12), PURPLE, PURPLE_LIGHT,
+               PURPLE_DARK, rim=(3, 14), amp=8, sigma=10, texture=texture(names[1]))
+    torn_piece(names[2], 520, 1100, [(.08, .04), (.9, .08), (.95, .5), (.88, .96), (.12, .93), (.04, .45)],
+               np.random.default_rng(13), PURPLE * 0.92, PURPLE_LIGHT, PURPLE_DARK, rim=(3, 14), amp=8, sigma=10, texture=texture(names[2]))
+    torn_piece(names[3], 760, 420, [(.04, .15), (.6, .05), (.97, .2), (.92, .9), (.3, .96), (.05, .8)],
                np.random.default_rng(14), LAVENDER, np.array([232, 216, 246.]), np.array([130, 90, 170.]),
-               rim=(2, 10), amp=6, sigma=8, speck=0.02)
+               rim=(2, 10), amp=6, sigma=8, speck=0.02, texture=texture(names[3]))
 
 
 # ---------------------------------------------------------------- ransom scraps, tape
@@ -233,14 +237,17 @@ SCRAPS = [
 ]
 
 
+def scrap_shape(i, w=300, h=340):
+    rng = np.random.default_rng(30 + i)
+    j = lambda: rng.uniform(0.0, 0.05)
+    pts = [(j() * w, j() * h), ((1 - j()) * w, j() * h), ((1 - j()) * w, (1 - j()) * h), (j() * w, (1 - j()) * h)]
+    return poly_mask(h, w, jagged(pts, rng, step=5, amp=1.4, sigma=3, rough=0.5)), rng
+
+
 def make_scraps():
     for i, (name, col, speck) in enumerate(SCRAPS):
-        rng = np.random.default_rng(30 + i)
         w, h = 300, 340
-        j = lambda: rng.uniform(0.0, 0.05)
-        pts = [(j() * w, j() * h), ((1 - j()) * w, j() * h), ((1 - j()) * w, (1 - j()) * h), (j() * w, (1 - j()) * h)]
-        outer = jagged(pts, rng, step=5, amp=1.4, sigma=3, rough=0.5)
-        mask = poly_mask(h, w, outer)
+        mask, rng = scrap_shape(i, w, h)
         base = np.array(col, dtype=np.float32)
         if speck:
             rgb = purple_texture(h, w, rng, base, PURPLE_LIGHT, PURPLE_DARK, speck)
@@ -421,10 +428,10 @@ def make_logo():
 
 
 # ---------------------------------------------------------------- section edges
-def make_edges():
+def make_edges(source="paper.jpg", names=("edge-a", "edge-b"), quality=82):
     """Torn paper edge: page paper on top, transparent below, white tear rim in between."""
-    paper = np.asarray(Image.open(OUT / "paper.jpg").convert("RGB"), dtype=np.float32)
-    for i, name in enumerate(["edge-a", "edge-b"]):
+    paper = np.asarray(Image.open(OUT / source).convert("RGB"), dtype=np.float32)
+    for i, name in enumerate(names):
         rng = np.random.default_rng(80 + i)
         W, H = 2000, 90
         tile = np.tile(paper, (math.ceil(H / paper.shape[0]), math.ceil(W / paper.shape[1]), 1))[:H, :W]
@@ -444,11 +451,95 @@ def make_edges():
         rgb = rgb * (1 - 0.12 * shade)
         a = np.clip(mask * 255, 0, 255).astype(np.uint8)
         Image.fromarray(np.dstack([np.clip(rgb, 0, 255).astype(np.uint8), a]), "RGBA").save(
-            OUT / f"{name}.webp", "WEBP", quality=82, method=6)
+            OUT / f"{name}.webp", "WEBP", quality=quality, method=6)
     print("edges")
 
 
+# ---------------------------------------------------------------- gold leaf
+# From the shadow of a fold to the light on it.
+GOLD = [(0, (38, 22, 2)), (.14, (92, 57, 6)), (.3, (150, 98, 14)), (.46, (196, 140, 30)), (.6, (226, 176, 62)),
+        (.74, (243, 208, 110)), (.87, (253, 235, 172)), (1, (255, 253, 238))]
+
+
+def gold_tone(t):
+    xs = [x for x, _ in GOLD]
+    return np.stack([np.interp(np.clip(t, 0, 1), xs, [c[k] for _, c in GOLD]) for k in range(3)], -1).astype(np.float32)
+
+
+def folds(h, w, rng, size, wrap):
+    """Crumpled leaf, one size of folds: every facet is a plane that catches the light in its own way, with a sharp edge."""
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    n = max(8, int(h * w / size ** 2))
+    pts = rng.uniform(0, 1, (n, 2)) * [h, w]
+    q = np.stack([yy + smooth_noise_2d(h, w, size * .25, rng, wrap) * size * .05,
+                  xx + smooth_noise_2d(h, w, size * .25, rng, wrap) * size * .05], -1).reshape(-1, 2)
+    if wrap:
+        q = np.mod(q, [h, w])
+    dist, near = cKDTree(pts, boxsize=[h, w] if wrap else None).query(q, k=2)
+    first = near[:, 0]
+    rel = q - pts[first]
+    if wrap:
+        rel = (rel + np.array([h, w]) / 2) % [h, w] - np.array([h, w]) / 2
+    turn = rng.uniform(0, 2 * math.pi, n)
+    tilt = np.stack([np.sin(turn), np.cos(turn)], -1) * rng.uniform(.5, 1.6, (n, 1))
+    facet = (rng.standard_normal(n) * .8)[first] + (tilt[first] * rel).sum(1) / size * 1.5
+    edge = np.exp(-((dist[:, 1] - dist[:, 0]) / max(1.6, size * .03)) ** 2)
+    return (facet + edge * np.where((first + near[:, 1]) % 3 == 0, -.56, .8)).reshape(h, w)
+
+
+def leaf(h, w, seed, light, shine, sizes=((150, .4), (74, .45), (38, .4), (18, .22)), wrap=False):
+    """light: how bright it is on average (0..1). shine: how far the folds go up and down from there."""
+    rng = np.random.default_rng(seed)
+    c = ndimage.gaussian_filter(sum(k * folds(h, w, rng, size, wrap) for size, k in sizes), .6, mode="wrap" if wrap else "reflect")
+    c = (c - c.mean()) / c.std()
+    large = smooth_noise_2d(h, w, min(h, w) * .1, rng, wrap)
+    return gold_tone(light + shine * np.tanh(c * .75) + shine * .2 * large + rng.standard_normal((h, w)) * .01)
+
+
+CALM = ((190, .5), (95, .42), (48, .3), (22, .14))
+
+
+def make_gold():
+    img = lambda rgb: Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
+    # the page: quiet, so that every text on it is easy to read
+    img(leaf(640, 640, 3, .70, .055, CALM, wrap=True)).save(OUT / "gold-paper.jpg", quality=74, optimize=True, progressive=True)
+    make_edges("gold-paper.jpg", ("gold-edge-a", "gold-edge-b"), quality=74)
+    # below the dark sections: it always lies under a veil
+    img(leaf(700, 1120, 5, .42, .24)).save(OUT / "gold-bg.jpg", quality=46, optimize=True, progressive=True)
+
+    shine = {"gold-strip": (21, .55, .25), "gold-patch": (22, .5, .26), "gold-tall": (23, .46, .26), "gold-light": (24, .72, .16)}
+    make_purples(tuple(shine), lambda name: lambda h, w: leaf(h, w, *shine[name]))
+
+    small = ((90, .4), (44, .45), (22, .3))
+    for i, name, light, glow in ((0, "gold-scrap-a", .4, .2), (3, "gold-scrap-b", .76, .13), (4, "gold-scrap-c", .6, .2)):
+        mask, _ = scrap_shape(i)
+        save_rgba(leaf(340, 300, 40 + i, light, glow, small), mask, OUT / f"{name}.webp")
+
+    # brush strokes: dark ones for the golden page (golden words on them), bright ones for the dark sections (dark words)
+    for name, seed, size, taper, tones in (("gold-swatch", 60, (360, 130), .12, 2), ("gold-brushline", 61, (1600, 22), .03, 1), ("gold-brush-wide", 62, (1400, 200), .05, 2)):
+        w, h = size
+        _, a = dry_brush(w, h, np.random.default_rng(seed), (0, 0, 0), taper=taper)
+        save_rgba(leaf(h, w, seed, .12, .08, small), a, OUT / f"{name}.webp")
+        if tones == 2:
+            save_rgba(leaf(h, w, seed, .66, .14, small), a, OUT / f"{name}-light.webp")
+
+    # the purple rose and the crowd below the stage lights: their own brightness, in gold
+    for name, new, low, high, gamma in (("photo-rose.webp", "gold-rose.webp", 0, 1, .72), ("crowd.jpg", "gold-crowd.jpg", .02, .98, .8)):
+        im = Image.open(OUT / name)
+        rgb = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
+        t = np.clip((rgb @ np.array([.4, .3, .3], np.float32) - low) / (high - low), 0, 1) ** gamma
+        toned = gold_tone(t)
+        if new.endswith("jpg"):
+            img(toned * np.clip(t * 9, .35, 1)[..., None]).save(OUT / new, quality=50, optimize=True, progressive=True)
+        else:
+            save_rgba(toned, np.asarray(im.convert("RGBA"), dtype=np.float32)[..., 3] / 255, OUT / new, quality=74)
+    print("gold")
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["gold"]:
+        make_gold()
+        sys.exit()
     poster = Image.open(SRC / "tourposter.png").convert("RGB")
     make_logo()
     make_photos(poster)
@@ -460,3 +551,4 @@ if __name__ == "__main__":
     make_crowd()
     make_purple_bg()
     make_edges()
+    make_gold()
