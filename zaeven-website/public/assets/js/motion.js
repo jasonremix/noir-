@@ -642,10 +642,12 @@ export function cake(el, button) {
 
 // ------------------------------------------------------------------ confetti
 // Torn paper from the point (x, y) of the window. `within`: an open dialog, because nothing else can lie on top of it.
+// On New Year's Eve (.is-gold) the paper is golden, whatever `colors` says.
 const PAPERS = ["#7a2f8e", "#cfb0e2", "#e0569e", "#f4eeea", "#d9c9a3", "#4c1a59"];
 const GOLD_PAPERS = ["#ffc928", "#fff2c9", "#b87d00", "#fffdf3", "#f2d27c", "#5c3d00"];
-export function confetti({ x = innerWidth / 2, y = innerHeight * 0.4, n = 90, within = document.body, colors = isGold(within) ? GOLD_PAPERS : PAPERS } = {}) {
+export function confetti({ x = innerWidth / 2, y = innerHeight * 0.4, n = 90, within = document.body, colors = PAPERS } = {}) {
   if (!moving()) return;
+  if (isGold(within)) colors = GOLD_PAPERS;
   const canvas = Object.assign(document.createElement("canvas"), { className: "confetti" });
   canvas.setAttribute("aria-hidden", "true");
   within.append(canvas);

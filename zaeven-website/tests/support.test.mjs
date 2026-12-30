@@ -47,6 +47,7 @@ const QUESTIONS = {
   official: ["Ist das hier die echte Seite?", "mir hat jemand auf instagram tickets angeboten", "zaeven hat mir geschrieben", "ist das fake", "gibt es tickets bei eventim", "ebay kleinanzeigen tickets sicher?", "ist die seite seriös", "habe eine dm von zaeven bekommen"],
   giveaway: ["Wie funktioniert das Gewinnspiel?", "hab ich gewonnen", "Wann ist die Auslosung?", "goldenes ticket", "kann man tickets gewinnen", "gewinspiel", "gibt es ein gewinnspiel", "Wie funktioniert das Gewinnspiel?", "wie bekomme ich das golden ticket", "ich habe gewonnen, wie geht es weiter", "wann ist einsendeschluss", "ich habe beim gewinnspiel keine mail bekommen", "geburtstagsgewinnspiel", "wann kommt das iphone", "gibt es wirklich iphones zu gewinnen", "welche gutscheine kann man gewinnen", "wie bekomme ich die 3000 euro", "wann hat zaeven geburtstag", "wie alt wird zaeven", "ich hab beim heiligabend gewinnspiel gewonnen wo ist mein ticket"],
   special: ["Was ist das Silvester-Special?", "new year 2027 code", "wann gibt es 70%", "silvester angebot", "NEW YEAR 2027", "sylvester rabatt", "Was ist das Silvester-Special?", "hallo wie viel kostet ein vip ticket mit silvester code", "lohnt es sich bis silvester zu warten", "new year 2027"],
+  newyear: ["Wann ist der Countdown?", "wo sehe ich den countdown", "silvester countdown", "warum ist die seite gold", "wie lange bleibt die webseite golden", "warum ist hier alles so gelb", "kann ich die animation nochmal sehen", "wo kann ich mir die silvester animation angucken", "Kann ich den Countdown noch einmal sehen?", "coutndown verpasst", "zählt ihr an silvester runter", "wann wird runtergezählt"],
   newsletter: ["Wie melde ich mich vom Newsletter ab?", "newsletter anmelden", "Ich habe keine Bestätigungsmail vom Newsletter bekommen", "newsletter", "newslettter abbestellen", "newsletter kommt nicht an", "ich will keine mails mehr", "Wie melde ich mich vom Newsletter ab?"],
   setlist: ["Welche Songs spielt ZAEVEN?", "setlist", "spielst du hardstyle", "welche lieder kommen", "was für musik ist das", "ist spieluhr in der setlist", "spielt zaeven spieluhr auf dem konzert", "kommt leerlauf auf der tour"],
   collabs: ["Mit wem hat ZAEVEN schon zusammengearbeitet?", "wer ist welllo", "wello", "gibt es features", "alles fällt lyric video", "wer hat die beats gemacht", "macht ZAEVEN die Beats selbst?", "wer macht die videos", "spieluhr", "von wem ist spieluhr", "wer hat spieluhr produziert", "wer singt spieluhr"],
@@ -103,7 +104,7 @@ test("the bot understands what people write, with typos and without commas", () 
 });
 
 // Every question of the table, on days when something changes: sale, special, giveaway, tour.
-const DAYS = ["2026-12-10T12:00:00+01:00", "2026-12-23T12:00:00+01:00", "2026-12-24T09:00:00+01:00", "2026-12-24T12:00:00+01:00", "2026-12-31T12:00:00+01:00", "2027-01-15T12:00:00+01:00", "2027-01-22T09:00:00+01:00", "2027-01-22T12:00:00+01:00",
+const DAYS = ["2026-12-10T12:00:00+01:00", "2026-12-23T12:00:00+01:00", "2026-12-24T09:00:00+01:00", "2026-12-24T12:00:00+01:00", "2026-12-31T12:00:00+01:00", "2026-12-31T23:55:00+01:00", "2027-01-01T12:00:00+01:00", "2027-01-15T12:00:00+01:00", "2027-01-22T09:00:00+01:00", "2027-01-22T12:00:00+01:00",
   "2027-02-01T12:00:00+01:00", "2027-08-07T12:00:00+02:00", "2027-10-23T12:00:00+02:00"].map(at);
 const stock = (state) => Object.fromEntries(TOUR.shows.map((s) => [s.id, { stehplatz: state, vip: state }]));
 const STOCKS = [null, free, stock({ status: "soldout" }), stock({ status: "low", remaining: 4 }), stock({ status: "soon" })];
@@ -173,6 +174,17 @@ test("the bot names today's price, and the special only while it counts", () => 
   assert.match(special("2027-01-01T23:58:00+01:00"), /Es läuft gerade/);
   assert.doesNotMatch(special("2027-01-02T00:00:01+01:00"), /NEW YEAR|8,97/);
   assert.doesNotMatch(plainText(ask("hast du einen gutscheincode", { now: at("2027-01-02T00:00:01+01:00") })), /NEW YEAR/);
+});
+
+test("the countdown on New Year's Eve: when it is, that it runs, and that it can be watched again", () => {
+  const said = (question, iso) => { const a = ask(question, { now: at(iso) }); assert.deepEqual(a.ids, ["newyear"]); assert.ok(a.links.some((l) => l[1] === "/#countdown")); return plainText(a); };
+  assert.match(said("Wann ist der Countdown?", "2026-12-30T12:00:00+01:00"), /Am 31\.12\.2026 um 23:50 Uhr/);
+  assert.match(said("Wann ist der Countdown?", "2026-12-31T23:55:00+01:00"), /läuft gerade/);
+  assert.match(said("Wann ist der Countdown?", "2027-01-01T00:00:01+01:00"), /so oft du willst/);
+  assert.match(said("Warum ist die Seite gold?", "2026-12-31T12:00:00+01:00"), /bis zum 01\.01\.2027, 23:59 Uhr/);
+  assert.match(said("Warum ist die Seite gold?", "2027-01-05T12:00:00+01:00"), /war die ganze Website gold/);
+  const chips = (iso) => suggestions({ now: at(iso) }).filter((x) => /Countdown/.test(x));
+  assert.deepEqual(["2026-12-30T12:00:00+01:00", "2026-12-31T12:00:00+01:00", "2027-01-01T12:00:00+01:00", "2027-01-02T12:00:00+01:00"].map(chips), [[], ["Wann ist der Countdown?"], ["Kann ich den Countdown noch einmal sehen?"], []]);
 });
 
 test("the birthday giveaway: open, closed, drawn, and somebody who is told to have won too early", () => {

@@ -29,6 +29,26 @@ Gemessene Kontraste (Ziel: mindestens 4,5:1):
 - Dunkle Flächen: lavender auf purple-night 9,3:1, pink auf purple-night 5,1:1, lavender auf night 10,2:1.
 - Status: ok 4,6:1, warn 4,7:1, error 5,7:1, jeweils auf paper-light.
 
+### Silvester in Gold
+
+Am 31.12. und 01.01. tauscht die Klasse `.is-gold` die Farben und Papiere aus, sonst nichts: Aufbau, Schriften und Abstände bleiben gleich. Alles, was die Farbe der Seite ausmacht, ist deshalb eine Variable in `:root` und hat unter `.is-gold` einen zweiten Wert. Eine neue Farbe im CSS bekommt immer beide.
+
+| Token | Gold | Rolle an Silvester |
+|---|---|---|
+| `--paper` | `#eac667` | Goldpapier, aus Blattgold-Stücken gelegt (`gold-paper.jpg`) |
+| `--paper-light` | `#fff2c9` | Karten und Felder: helles Creme, damit man Preise und Formulare gut lesen kann |
+| `--ink` | `#241803` | Text, Linien, Knöpfe auf hellem Grund (mit goldener Schrift) |
+| `--purple` | `#5c3d00` | dunkles Goldbraun für Links, Preise, Nummern |
+| `--night` | `#150e02` | dunkle Abschnitte: Blattgold unter einem braunen Schleier. Knöpfe und Pinselstriche sind dort hellgold mit dunkler Schrift |
+| `--lavender` | `#f2d27c` | Text und Linien auf dunklen Flächen |
+| `--pink` | `#ffc928` | der Akzent: sattes Goldgelb |
+
+- Kontraste: ink auf paper 10,6:1, ink-soft 6,2:1, purple 6,0:1, goldene Schrift auf den Knöpfen 12,7:1, lavender auf night 13,0:1. Fehler und Hinweise mindestens 5,4:1.
+- Gold ist hier Papier und Folie, kein Farbverlauf und kein Glitzer-Effekt auf der Schrift.
+- Goldene Titel auf goldenem Papier bekommen etwas mehr Pinselstrich und einen Rand in seiner Farbe, sonst verschwimmen die Buchstaben dort, wo sie über ihn hinausragen.
+- Bilder aus lila Papier haben einen goldenen Zwilling (`data-gold` am `<img>`, Dateien `gold-*`). Die Fotos bleiben schwarz-weiß.
+- Nicht gold: Eintrittskarten, Einlass, interner Bereich, die Logos der Partner und die Videos von WELLLO.
+
 Die Seite hat keinen Dark Mode. Das Poster ist hell, und die dunklen Flächen (Special, Shop, Footer) sind feste Teile des Layouts.
 
 ## Typografie
@@ -67,7 +87,7 @@ Skala: `--t-xs` 13 · `--t-sm` 15 · `--t-base` 17 (Fließtext, Zeilenhöhe 1,55
 5. **Ticketshop** (dunkel)
 6. Story, Setlist (hell)
 7. **Kollabos** (dunkel): Künstler, mit denen ZAEVEN gearbeitet hat, mit Videos
-8. Fanbox (solange sie angekündigt ist), Merch (sobald offen), Newsletter, FAQ, Partner (hell)
+8. Fanbox (solange sie angekündigt ist), Silvester-Countdown (vorher die Ankündigung, danach die Erinnerung), Merch (sobald offen), Newsletter, FAQ, Partner (hell)
 9. **Footer** (dunkel)
 
 Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
@@ -80,6 +100,9 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Hinweisstreifen** `.strip` unter der Ticketkarte: `--night` für das Silvester-Special (mit Rakete), `--party` in Lavendel für das Geburtstagsgewinnspiel (mit Torte). Links die Zeichnung, daneben der Text. Höchstens diese zwei.
 - **Gewinnspiel-Streifen oben** `.gw-bar`: Lavendel-Papier in voller Breite, unten abgerissen, hängt unter der Kopfzeile heraus. Torte, Name, Gewinne in einer Zeile und ein lila Pfeil (ab 600 px mit „Jetzt mitmachen“). Er ersetzt `--party` überall, wo man den Hinweis sonst erst nach dem Scrollen sieht: unter 900 px Breite und in niedrigen Fenstern. Immer nur einer von beiden ist sichtbar. Beim Laden darf durch ihn nichts springen (`gw-bar.js`).
 - **Silvester-Special** `.special`: Nachthimmel mit gezeichnetem Feuerwerk (Linien wie mit dem Marker, Inline-SVG). Sie stehen neben dem Text, nie dahinter. Bewegt sich die Seite, steigen an denselben Stellen echte Raketen auf, und „Rakete starten“ oder ein Tipp in den Himmel schickt eine eigene los. Die Zahl „70 %“ in Pinselschrift ist das Größte im Abschnitt.
+- **Silvester-Countdown** `.nye`: füllt den ganzen Bildschirm. Die Nacht fällt wie ein Vorhang über die Seite, davor hängt ein Abreißkalender am Nagel. Jede Zahl ist ein anderer Zettel in der Schrift einer Ransom-Letter, um sie brennt ein Kreis aus Wunderkerzen ab: eine Runde ist eine Minute, am Ende eine Sekunde. Unten steht das Publikum. In den letzten zehn Sekunden wächst der Kalender, und der Himmel wird heller. Logo, Titel und „Schließen“ bleiben immer frei.
+- **Kleiner Zähler** `.nye-badge`: ein Kalenderblatt mit Restzeit, unten links, nur in den letzten zehn Minuten des Jahres und kurz danach. Rechts sitzt die Support-Bubble.
+- **Silvester-Foto** `.nye-photo`: ein Sofortbild mit Klebeband in `#countdown`. Vorher zeigt es das Blatt mit der 10, danach „2027“ und ein gelbes Abspielzeichen. Es bleibt auch dann golden, wenn die Seite wieder lila ist, denn es ist die Erinnerung an diese Nacht. Die Ankündigung im Silvester-Special (`.nye-note`) ist nur eine Zeile mit dem Kalenderblatt, kein dritter Hinweisstreifen.
 - **VIP-Pass** `.pass`: ein Backstage-Pass am Band, lila Papier, Maskenfoto, „VIP“ in Ransom-Buchstaben, unten das Summer-Records-Logo. Seine Schriften sind ein Anteil der Passbreite (`cqi`).
 - **VIP-Leistungen** `.vip__perks`: drei Zeilen mit Marker-Symbol und Pinselstrich darunter, wie bei den Tourdaten.
 - **Limousine** `.limo`: gezeichnet, dunkles Lila mit Papierrand, das Summer-Records-Logo auf der Tür. Der Chauffeur zieht die Mütze.
@@ -106,7 +129,7 @@ Dunkle Abschnitte liegen nie direkt aufeinander, dazwischen ist immer Papier.
 - **Preisaktion** `.sale-sticker`: pinker Papierschnipsel, leicht schief, Text in ink und Versalien („Alle Preise bis … halbiert“). Auf der Ticketkarte und oben im Ticketshop. Preise zeigen den Aktionspreis zuerst und den normalen Preis kleiner und durchgestrichen dahinter (`.price-was`).
 - **Setlist** `.setlist__sheet`: ein Zettel wie am Bühnenrand, an zwei Ecken festgeklebt. Oben das Logo, darunter die Songs in fester Reihenfolge: links die Nummer (01, 02 …) in Lila, daneben der Titel in Pinselschrift (jeder dritte in Lila) und darunter Original-Artist und Remix in Barlow Condensed.
 - **Merch** `.merch__board`: Papierkarte wie beim Newsletter (Ink-Rahmen, lila Versatzschatten, oben Klebeband). Links Titel, ein Satz, der Button „Zum Merch-Shop“ und der Hinweis, dass Merch bei Shopify bezahlt wird. Rechts die Produktarten als schief aufgeklebte Papierschnipsel (Lavendel, Lila mit weißer Schrift, Weiß, Kraftpapier), Pinselschrift in Versalien. Kein Pink, das bleibt der Preisaktion. Erscheint erst, wenn der Shop offen ist.
-- **Fanbox** `.fanbox__box`: eine gezeichnete Box, unten fast schwarz, der Deckel aus lila Papier, rundherum Papierrand wie bei der Limousine. Vorn das ZAEVEN-Logo, darunter der Name in Pinselschrift und eine Banderole in Lavendel: „Limitiert auf der Tour“. Auf der Seite klebt ein Zettel „Inhalt: ?“. Der Deckel steht einen Spalt offen, und heraus kommt nur Licht: Was drin ist, zeigt die Zeichnung erst, wenn es feststeht. Dahinter Strahlen in blassem Lila, nie in Gold.
+- **Fanbox** `.fanbox__box`: eine gezeichnete Box, unten fast schwarz, der Deckel aus lila Papier, rundherum Papierrand wie bei der Limousine. Vorn das ZAEVEN-Logo, darunter der Name in Pinselschrift und eine Banderole in Lavendel: „Limitiert auf der Tour“. Auf der Seite klebt ein Zettel „Inhalt: ?“. Der Deckel steht einen Spalt offen, und heraus kommt nur Licht: Was drin ist, zeigt die Zeichnung erst, wenn es feststeht. Dahinter Strahlen in blassem Lila, in Gold nur an Silvester.
 - **Kollabo** `.collab`: dunkel wie im Kino, denn die Videos sind schwarz. Der Name ist der Schriftzug des Künstlers, nicht unsere Pinselschrift. Bei WELLLO ist er aus dem Video nachgezeichnet: Die drei L fallen herunter, und der Fuß des letzten läuft als Linie über die ganze Breite, von Weiß nach Pink. An ihrem Ende steht wie im Abspann eines Films, was ZAEVEN bei allen gezeigten Songs gemacht hat, mit dem ZAEVEN-Schriftzug (`.collab__credit`); er geht an wie ein Leuchtschild, sobald die Linie angekommen ist.
 - **Video** `.clip`: Startbild mit Titel, unten links ein lila Abspielknopf wie unsere Buttons (56 px, harter Schatten). Die ganze Fläche ist der Knopf. Danach übernimmt die Leiste des Browsers. Nichts spielt von allein. Vier Videos stehen am Computer und auf dem Tablet zu zweit, auf dem Handy untereinander.
 - **Partner** `.partner`: jedes Logo auf einem eigenen weißen Papierschnipsel mit Klebeband, der ganze Schnipsel ist der Link. Fremde Logos bleiben genau so, wie sie sind: gerade, in ihren Farben, ohne Schatten oder andere Effekte und nie mit dem ZAEVEN-Logo zusammen auf einer Karte (Regeln von NordVPN). Schief sind nur Papier und Klebeband. Rund um das NordVPN-Logo bleibt mindestens ein Viertel seiner Breite frei, so viel Rand hat auch die Originaldatei. Breite Logos wie pick’em bekommen `.partner__wide`, damit alle etwa gleich groß wirken.
@@ -132,7 +155,9 @@ Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fli
 - **Lesen geht vor.** Text, Preise und Formulare stehen still. Schnee und Konfetti ziehen nur kurz darüber.
 - **Das ZAEVEN-Logo wird nie verdeckt.** Der Schnee fällt dahinter vorbei, Feuerwerk bleibt auf Abstand.
 - **Weihnachten** (`.is-xmas`, bis 26.12.): ausgeschnittene Papierflocken, die auf Buchstaben und Karten liegen bleiben, eine gezeichnete Lichterkette, die Krone wird zur Weihnachtsmütze (nie auf einem Foto), und die Limousine bringt ein Geschenk mit.
-- **Silvester:** Feuerwerk aus Marker-Strichen. Auf Nacht in Weiß, Lavendel, Lila und Pink, auf Papier in Lila-Tönen und Pink. Schrift aus Funken nur dort, wo sie ganz zu sehen ist. Jedes Zeichen braucht seine Striche in `STROKES` (`motion.js`), sonst fehlt es am Himmel.
+- **Silvester:** Feuerwerk aus Marker-Strichen. Auf Nacht in Weiß, Lavendel, Lila und Pink, auf Papier in Lila-Tönen und Pink, im goldenen Look in Gold, Orange und Weiß. Schrift aus Funken nur dort, wo sie ganz zu sehen ist. Jedes Zeichen braucht seine Striche in `STROKES` (`motion.js`), sonst fehlt es am Himmel.
+- **Von Lila zu Gold:** Ist die Seite um 0:00 Uhr offen, zieht jemand einen gerissenen Bogen Goldpapier von oben nach unten über das Fenster, und darunter ist alles golden. In der Nacht zum 02.01. kommt genauso das lila Papier zurück.
+- **Countdown:** Jedes Blatt reißt ab, fällt und dreht sich, als hinge es an einem echten Kalender. Bei 0 fliegen Funken, der Kalender zerreißt, Raketen steigen, und „2027“ steht erst als Papierbuchstaben und dann aus Funken am Himmel. Ohne Bewegung zählt er genauso, nur wechseln die Blätter still. Er spielt keinen Ton.
 - **Geburtstag:** Sobald die Torte zu sehen ist, gehen die Kerzen nacheinander an und flackern. Ein Tipp auf die Torte oder auf „Kerzen auspusten“ bläst sie aus: Die Flammen kippen zur Seite, Rauch steigt auf, Konfetti fliegt, und kurz darauf brennen sie wieder. Die Gewinne werden wie Papier hingelegt, auf dem Handy rutscht die Gewinn-Mail herein. Am 22.01. um 0:00 Uhr schreibt das Feuerwerk auf der Startseite „21“.
 - **Fanbox:** In der Box rumpelt es, dann springt der Deckel einen Spalt auf, und ein paar Papierschnipsel fliegen heraus. Danach steht sie ruhig da. Ein Tipp schließt sie und lässt sie noch einmal aufspringen.
 - **Support-Bubble:** Sie ploppt einmal auf, wenn jemand auf die Website kommt, und kurz darauf bewegen sich ihre drei Punkte. Beim Weiterklicken steht sie still.
@@ -142,7 +167,7 @@ Alles bewegt sich wie Papier, Farbe und Klebeband auf einem Tisch: Schnipsel fli
 ## Bilder und Icons
 
 - Fotos sind schwarz-weiß, freigestellt und mit weißem Papierrand. Sie stammen im Moment aus dem Poster (`tools/make_assets.py`). Mit Originalfotos in hoher Auflösung werden sie schärfer.
-- Papierflächen, Schnipsel, Klebeband und Pinselstriche erzeugt `tools/make_assets.py`. Das Logo kommt als Vektor aus `assets-src/logo.json`.
+- Papierflächen, Schnipsel, Klebeband, Pinselstriche und das Gold erzeugt `tools/make_assets.py`. Das Logo kommt als Vektor aus `assets-src/logo.json`.
 - Die Bilder sind so klein gerechnet, wie es ohne sichtbaren Unterschied geht (WebP, Startseite zusammen rund 1,1 MB). Neue Bilder bitte auch verkleinern, viele Fans kommen mit dem Handy.
 - Icons sind nur Linienzeichnungen im Marker-Stil (Krone, Stern, Feuerwerk, VIP-Leistungen) und wenige UI-Symbole als Inline-SVG. Es gibt keine Emoji und kein Icon-Paket.
 - **Website-Icon**: das „E“ aus dem Logo, also seine drei Striche, weiß auf Schwarz wie das Logo selbst. Quadratisch, das iPhone rundet die Ecken selbst. Der ganze Schriftzug wäre in dieser Größe nicht lesbar.

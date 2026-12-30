@@ -233,6 +233,16 @@ export function specialPeriodText(s = TOUR.special) {
   return [s.start, s.until].map(berlinParts).map((p) => `${p.day}.${p.month}.${p.year}, ${hourText(p)}`).join(" bis ");
 }
 
+// New Year's Eve (TOUR.newYear). Is the whole website gold at time t (ms)?
+export const isGoldTime = (t, ny = TOUR.newYear) => Boolean(ny) && t >= Date.parse(ny.gold) && t < Date.parse(ny.until) + 1000;
+
+// And the countdown: "before", "count" (the last ten minutes of the year), "over" (it can be watched again) or "off".
+export function yearPhase(t, ny = TOUR.newYear) {
+  if (!ny) return "off";
+  if (t < Date.parse(ny.countdown)) return "before";
+  return t < Date.parse(ny.midnight) ? "count" : "over";
+}
+
 // The small print of the special, the same everywhere it is announced.
 export function specialTerms(s = TOUR.special) {
   const normal = TOUR.categories.map((c) => `${c.name} ${formatPrice(c.price)}`).join(", ");

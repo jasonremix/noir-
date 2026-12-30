@@ -8,7 +8,7 @@
 //   ?vorschau=silvester    the start page on 31.12., with the special
 //   ?vorschau=countdown    from shortly before 23:50 Uhr
 //   ?vorschau=mitternacht  the last half minute of the year
-import { TOUR, specialPhase } from "./tour-data.js";
+import { TOUR, specialPhase, isGoldTime, yearPhase } from "./tour-data.js";
 
 const NY = TOUR.newYear;
 const MIN = 6e4;
@@ -16,15 +16,6 @@ const root = document.documentElement;
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
 // ------------------------------------------------------------------ the clock
-export const isGoldTime = (t, ny = NY) => Boolean(ny) && t >= Date.parse(ny.gold) && t < Date.parse(ny.until) + 1000;
-
-// "before", "count" (the last ten minutes of the year) or "over" (it can be watched again)
-export function yearPhase(t, ny = NY) {
-  if (!ny) return "off";
-  if (t < Date.parse(ny.countdown)) return "before";
-  return t < Date.parse(ny.midnight) ? "count" : "over";
-}
-
 // What is on the sheet: the minutes from 10 to 1, then the last ten seconds, then 0. `left` in milliseconds.
 export function numberAt(left) {
   if (left <= 0) return 0;

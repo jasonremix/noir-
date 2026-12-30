@@ -4,11 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
-import { TOUR } from "../public/assets/js/tour-data.js";
+import { TOUR, isGoldTime, yearPhase } from "../public/assets/js/tour-data.js";
 import { SEITEN, PUBLIC } from "../tools/seiten.mjs";
 
 globalThis.document = { documentElement: {} };
-const { isGoldTime, yearPhase, numberAt, clockText } = await import("../public/assets/js/newyear.js");
+const { numberAt, clockText } = await import("../public/assets/js/newyear.js");
 
 const NY = TOUR.newYear;
 const read = (file) => readFile(new URL(file, PUBLIC), "utf8");
@@ -33,7 +33,7 @@ test("gold: from 31.12., 0 Uhr, to 01.01., 23:59 Uhr, German time, and both file
     ["2026-12-30T23:59:59.999+01:00", false], ["2026-12-31T00:00:00+01:00", true], ["2026-12-31T23:50:00+01:00", true],
     ["2027-01-01T00:00:00+01:00", true], ["2027-01-01T23:59:59.999+01:00", true], ["2027-01-02T00:00:00+01:00", false], ["2027-12-31T12:00:00+01:00", false],
   ]) {
-    assert.equal(isGoldTime(Date.parse(iso)), gold, `newyear.js ${iso}`);
+    assert.equal(isGoldTime(Date.parse(iso)), gold, `tour-data.js ${iso}`);
     assert.equal(goldAt(Date.parse(iso)), gold, `gold.js ${iso}`);
   }
   assert.ok(goldJs.includes(`from = "${NY.gold}"`) && goldJs.includes(`until = "${NY.until}"`), "gold.js has the times of the tour data");

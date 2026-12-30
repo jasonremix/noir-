@@ -1518,6 +1518,7 @@ html:not(.is-moving) .nye__hint { display: none; }
 .nye-note .btn { margin-top: var(--s3); }
 .nye-memory__inner { display: grid; gap: var(--s6) var(--s8); justify-items: center; }
 .nye-memory__text { width: 100%; }
+.nye-memory .section-title { font-size: clamp(2.5rem, 4.4vw, 3.5rem); } /* auf dem Computer in einer Zeile */
 .nye-memory__when { margin: var(--s5) 0 var(--s2); font: 700 clamp(1.6rem, 3.4vw, 2.1rem)/1.15 var(--f-cond); }
 .nye-memory__text .btn { margin-top: var(--s4); }
 .nye-photo { position: relative; width: min(100%, 440px); padding: 14px 14px 0; background: var(--white-paper); rotate: -2deg; filter: drop-shadow(0 10px 14px rgba(var(--shade-rgb), .4)); }
@@ -1550,7 +1551,7 @@ html:not(.is-moving) .nye__hint { display: none; }
   --purple-rgb: 122, 80, 0; --purple-night-rgb: 36, 24, 3; --night-rgb: 20, 13, 2; --lavender-rgb: 242, 210, 124; --pink-rgb: 255, 201, 40;
   --shade-rgb: 58, 34, 0; --shade-2-rgb: 58, 34, 0;
   --btn-face: #241803; --btn-face-hover: #4a3206; --btn-ink: #ffd95e; --btn-shadow: #a8770f;
-  --on-dark: #fff8e2; --text-dark: #fdf0cc; --brush-word: #241803; --brush-ink: #ffdf7c;
+  --on-dark: #fff8e2; --text-dark: #fdf0cc; --brush-word: #241803; --brush-ink: #ffdf7c; --brush-rim: #2b1b02;
   --off: #dcc58a; --off-fg: #4f3c12; --off-dark: #4b370f; --off-dark-fg: #f3e2b4;
   --white-paper: #fffdf3; --rim: #fffbea;
   --tex-page: url("../img/gold-paper.jpg");
@@ -1574,12 +1575,15 @@ html:not(.is-moving) .nye__hint { display: none; }
 /* dunkle Abschnitte: helle Knöpfe und helle Pinselstriche mit dunkler Schrift */
 .is-gold .special, .is-gold .shop, .is-gold .collabs, .is-gold .prod-hero, .is-gold .site-footer {
   --btn-face: #ffc928; --btn-face-hover: #ffe38f; --btn-ink: #241803; --btn-shadow: #000;
-  --brush-ink: #241803; --tex-brush: url("../img/gold-brush-wide-light.webp"); --tex-swatch: url("../img/gold-swatch-light.webp");
+  --brush-ink: #241803; --brush-rim: #eebd4a; --tex-brush: url("../img/gold-brush-wide-light.webp"); --tex-swatch: url("../img/gold-swatch-light.webp");
 }
+/* goldene Buchstaben auf goldenem Papier: etwas mehr Strich um die Schrift und ein Rand in seiner Farbe, wo sie über ihn hinausragt */
+.is-gold .section-title span { padding: .3em .55em .26em; text-shadow: 0 0 .05em var(--brush-rim), 0 0 .05em var(--brush-rim), 0 0 .09em var(--brush-rim), 0 0 .09em var(--brush-rim); }
 /* Bilder aus lila Papier haben einen goldenen Zwilling (data-gold). Bis newyear.js ihn eingesetzt hat, fehlt das Bild kurz. */
 .is-gold img[data-gold]:not([src*="gold-"]) { visibility: hidden; }
 /* An den Fotos hängen Reste vom lila Papier des Posters. Die Fotos sind schwarz-weiß: So bleiben sie, und die Reste werden grau. */
-.is-gold .piece--mask, .is-gold .piece--sweater, .is-gold .piece--portrait, .is-gold .piece--selfie { filter: grayscale(1) var(--shadow-cutout); }
+.is-gold .piece--mask, .is-gold .piece--sweater, .is-gold .piece--portrait, .is-gold .piece--selfie, .is-gold .story__mask { filter: grayscale(1) var(--shadow-cutout); }
+.is-gold .ticket-stub__qr { filter: sepia(1); }
 .is-gold .countdown__cell { background-image: var(--tex-scrap-b); color: var(--ink); }
 .is-gold .countdown__unit { color: var(--ink); }
 .is-gold .special { background: linear-gradient(rgba(20, 13, 2, .76), rgba(20, 13, 2, .66)), var(--tex-foil) center / cover, var(--night); }
@@ -1591,6 +1595,8 @@ html:not(.is-moving) .nye__hint { display: none; }
 .is-gold .pass__shine { background: linear-gradient(115deg, #0000 30%, rgba(255, 226, 140, .5) 42%, rgba(255, 255, 255, .8) 50%, rgba(255, 201, 40, .5) 58%, #0000 70%) 50% 0 / 300% 100% no-repeat; }
 .is-gold .stepper__btn:disabled { color: #a3905c; }
 .is-gold .ticket-type__avail--low { color: var(--error); }
+.is-gold .cart::backdrop { background: rgba(20, 13, 2, .66); }
+.is-gold ::placeholder { color: #6b5420; opacity: 1; }
 .is-gold .cart-item--free { box-shadow: 3px 3px 0 #a8770f; }
 .is-gold .clip__play:hover::before { background-color: #8a5f0a; }
 .is-gold .footer-copy { color: #b7a067; }
