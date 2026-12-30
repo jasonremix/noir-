@@ -65,7 +65,7 @@ function loop(el, frame, stop = () => {}, less = () => {}) {
   let visible = false;
   let late = 0;
   let step = 0;
-  const may = () => visible && moving() && !document.hidden && (!stage || stage.contains(el));
+  const may = () => visible && moving() && !document.hidden && (!stage?.isConnected || stage.contains(el));
   const run = (t) => {
     id = 0;
     const gap = (t - last) / 1000;

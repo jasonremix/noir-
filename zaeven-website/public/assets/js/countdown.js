@@ -341,7 +341,7 @@ export function play({ left = null, year, from }) {
       now = () => Math.min(1e4, at - performance.now());
     }
     if (live) pad.animate([{ translate: "0 -90vh", rotate: "-7deg" }, { translate: "0 0", rotate: "5deg", offset: 0.42, easing: "ease-in-out" }, { rotate: "-3deg", offset: 0.62, easing: "ease-in-out" }, { rotate: "1.4deg", offset: 0.8, easing: "ease-in-out" }, { translate: "0 0", rotate: "0deg" }], { duration: 1150, easing: "cubic-bezier(.3,0,.7,1)" });
-    ring?.clear();
+    if (live) ring.clear();
     measure();
     last = performance.now();
     look(last);

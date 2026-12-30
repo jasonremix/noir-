@@ -129,22 +129,24 @@ export const turned = () => { if (NY && joins()) tick(); return turning ?? Promi
 // ------------------------------------------------------------------ the countdown
 let countdown = null; // countdown.js, once it is loaded
 let isOpen = false;
+const canShow = "HTMLDialogElement" in globalThis; // very old iPhones (before iOS 15.4) turn gold, but have no countdown
 const load = () => (countdown ??= import("./countdown.js").catch((err) => { countdown = null; throw err; }));
 
 // live: it counts to midnight. Otherwise it is the memory: 10 to 0 in ten seconds.
 export async function openCountdown({ live = false, from } = {}) {
-  if (isOpen) return;
+  if (isOpen || !canShow) return;
   isOpen = true;
   try {
     const { play } = await load();
     await play({ left: live ? () => Date.parse(NY.midnight) - now() : null, year: NY.year, from });
-  } catch { /* no connection: the page simply goes on */ }
+  } catch { document.querySelector(".nye")?.remove(); } // no connection, or something went wrong: the page simply goes on
   isOpen = false;
   tick();
 }
 
-// Nobody is interrupted who is filling something in, has the cart or the chat open or is watching something else.
-const busy = () => Boolean(document.querySelector("dialog[open], .show") || document.activeElement?.matches("input, select, textarea"));
+// Nobody is interrupted who is filling something in, has the cart or the chat open, or is watching or listening to
+// something. They only see the badge.
+const busy = () => Boolean(document.querySelector("dialog[open], .show") || document.activeElement?.matches("input, select, textarea") || $$("video, audio").some((m) => !m.paused));
 
 let badge = null;
 function showBadge(left) {
@@ -166,7 +168,7 @@ function showBadge(left) {
 
 // The texts on the home page: what is coming, that it is running, or that it can be watched again.
 function renderNotes(t) {
-  const phase = yearPhase(t);
+  const phase = canShow ? yearPhase(t) : "off";
   const today = isGoldTime(t);
   const when = { before: today ? "Heute um 23:50\u00a0Uhr" : "Am 31.12. um 23:50\u00a0Uhr", count: "Läuft gerade", over: "Als Erinnerung, so oft du willst" }[phase];
   for (const el of $$("[data-nye-when]")) el.textContent = when;
@@ -184,7 +186,8 @@ function renderNotes(t) {
 
 let shown = "";
 let opened = ""; // what has already opened by itself: "start", "end"
-let last = Infinity; // time of the last look at the clock
+let last = Infinity; // when somebody last looked at this page
+let tried = 0; // when countdown.js was last asked for
 function tick() {
   const t = now();
   const gold = alwaysGold || isGoldTime(t);
@@ -193,12 +196,13 @@ function tick() {
 
   const phase = `${yearPhase(t)}${isGoldTime(t)}`;
   if (phase !== shown) { shown = phase; renderNotes(t); }
+  if (!canShow) return;
 
   const left = Date.parse(NY.midnight) - t;
   const running = yearPhase(t) === "count";
-  const justOver = left <= 0 && left > -2 * MIN && last < Date.parse(NY.midnight); // the phone was in the pocket at midnight
-  last = t;
-  if (left > 0 && left < 11 * MIN) load().catch(() => {});
+  const justOver = left <= 0 && left > -2 * MIN && last < Date.parse(NY.midnight); // the phone was in the pocket at midnight, or another tab was open
+  if (!document.hidden) last = t;
+  if (left > 0 && left < 11 * MIN && t - tried > 2e4) { tried = t; load().catch(() => {}); } // no connection: once more in 20 seconds
 
   if (!isOpen && !document.hidden && (running || justOver)) {
     const part = left > 12e3 ? "start" : "end"; // at 23:50 Uhr on the home page, for the last ten seconds on every page
@@ -207,8 +211,7 @@ function tick() {
       if (!busy()) import("./motion.js").then(({ moving }) => { if (moving() && !busy()) openCountdown({ live: true }); });
     }
   }
-  if (!isOpen && left > -10 * MIN && left <= 10 * MIN) showBadge(left);
-  else if (badge) { badge.remove(); badge = null; }
+  if (left > -10 * MIN && left <= 10 * MIN) { if (!isOpen) showBadge(left); } else if (badge) { badge.remove(); badge = null; }
 }
 
 export function initNewYear() {
@@ -222,12 +225,13 @@ export function initNewYear() {
     e.preventDefault();
     openCountdown({ live: phase === "count", from: el });
   });
+  // Whoever walks through the website in the last minutes of the year sees the badge, not the countdown on every page.
+  if (yearPhase(now()) === "count" && document.referrer.startsWith(location.origin)) opened = "start";
   tick();
   setInterval(tick, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
-  // zaeven.eu/countdown: afterwards this is the way to watch it again
-  if (globalThis.location?.hash === "#countdown" && yearPhase(now()) === "over") {
-    history.replaceState(null, "", location.pathname + location.search); // once, not again after every reload
+  // zaeven.eu/countdown: afterwards this is the way to watch it again. Not once more after a reload or with the back button.
+  if (location.hash === "#countdown" && yearPhase(now()) === "over" && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
     import("./motion.js").then(({ moving }) => { if (moving() && !busy()) openCountdown(); });
   }
 }
