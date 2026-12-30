@@ -178,6 +178,15 @@
             </div>
           </div>
           <button class="special__rocket" type="button" data-rocket><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12V6.5L12 2l3 4.5V12zM12 12v10M8 15l-2.5 2.5M16 15l2.5 2.5"/></svg>Rakete starten</button>
+          <!-- Countdown ins neue Jahr (newYear in tour-data.js, newyear.js): vorher die Ankündigung, danach zum Ansehen -->
+          <div class="nye-note" data-nye hidden>
+            <span class="nye-note__sheet" aria-hidden="true">10</span>
+            <div>
+              <h3 class="nye-note__title">Countdown ins Jahr 2027</h3>
+              <p class="nye-note__when" data-nye-when></p>
+              <button class="btn btn--small" type="button" data-nye-open hidden></button>
+            </div>
+          </div>
         </div>
 
         <div class="coupon">
@@ -493,6 +502,28 @@
       </div>
     </section>
 
+    <!-- ============================================================ SILVESTER-COUNTDOWN (newYear in tour-data.js): vorher die Ankündigung, danach die Erinnerung, die man immer wieder ansehen kann -->
+    <section class="section nye-memory" id="countdown" aria-labelledby="countdown-title" data-nye hidden>
+      <div class="section__inner nye-memory__inner">
+        <div class="nye-photo is-gold" aria-hidden="true" data-nye-photo>
+          <div class="nye-photo__night">
+            <svg class="fw" viewBox="0 0 200 200"><use href="#fw-a"/></svg><svg class="fw" viewBox="0 0 200 200"><use href="#fw-c"/></svg><svg class="fw" viewBox="0 0 200 200"><use href="#fw-b"/></svg>
+            <span class="nye-photo__sheet">10</span>
+            <span class="ransom nye-photo__year"><span class="ransom__l ransom__l--5">2</span><span class="ransom__l ransom__l--2">0</span><span class="ransom__l ransom__l--1">2</span><span class="ransom__l ransom__l--3">7</span></span>
+            <svg class="nye-photo__play" viewBox="0 0 60 60"><path d="M4 9 30 3l25 7 3 24-7 21-24 3L5 50 2 28Z"/><path d="M23 17v26l22-13Z"/></svg>
+          </div>
+          <span class="nye-photo__caption">Silvester 2026</span>
+          <img class="nye-photo__tape" src="/assets/img/tape-2.webp" alt="" width="420" height="120" loading="lazy">
+        </div>
+        <div class="nye-memory__text">
+          <h2 class="section-title" id="countdown-title"><span>Countdown 2027</span></h2>
+          <p class="nye-memory__when" data-nye-when></p>
+          <p data-nye-text></p>
+          <button class="btn btn--big" type="button" data-nye-open hidden></button>
+        </div>
+      </div>
+    </section>
+
     <!-- ============================================================ MERCH (erscheint erst mit merch.open: true in tour-data.js) -->
     <section class="section merch" id="merch" aria-labelledby="merch-title" data-merch hidden>
       <div class="section__inner">
@@ -639,6 +670,7 @@
               <li data-merch hidden><a href="#merch">Merch</a></li>
               <li><a href="#newsletter">Newsletter</a></li>
               <li><a href="#faq">Fragen &amp; Antworten</a></li>
+              <li data-nye-link hidden><a href="#countdown">Silvester-Countdown</a></li>
               <li><a href="#support">Support-Chat</a></li>
               <li><a href="#partner">Partner</a></li>
             </ul>

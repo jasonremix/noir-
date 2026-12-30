@@ -5,9 +5,10 @@
 //
 // To look at it at any time, also on other pages:
 //   ?vorschau=gold         the golden look
+//   ?vorschau=silvester    the start page on 31.12., with the special
 //   ?vorschau=countdown    from shortly before 23:50 Uhr
 //   ?vorschau=mitternacht  the last half minute of the year
-import { TOUR } from "./tour-data.js";
+import { TOUR, specialPhase } from "./tour-data.js";
 
 const NY = TOUR.newYear;
 const MIN = 6e4;
@@ -36,7 +37,11 @@ export function clockText(left) {
 }
 
 const preview = new URLSearchParams(globalThis.location?.search ?? "").get("vorschau");
-const START = NY && { countdown: Date.parse(NY.countdown) - 7000, mitternacht: Date.parse(NY.midnight) - 28e3 }[preview];
+const START = {
+  silvester: specialPhase(Date.now()) === "before" && Date.parse(TOUR.special.start) + 36e5,
+  countdown: NY && Date.parse(NY.countdown) - 7000,
+  mitternacht: NY && Date.parse(NY.midnight) - 28e3,
+}[preview];
 export const previewShift = START ? START - Date.now() : 0; // the whole page then lives at that time
 const alwaysGold = Boolean(NY) && ["gold", "silvester", "countdown", "mitternacht"].includes(preview);
 
@@ -118,7 +123,8 @@ function turn(on) {
   })().finally(() => (turning = null));
   return turning;
 }
-export const turned = () => turning ?? Promise.resolve(); // app.js lets its fireworks wait for this
+// app.js lets its fireworks wait for this. Its clock may tick a moment before the one below: then the page turns now.
+export const turned = () => { if (NY && joins()) tick(); return turning ?? Promise.resolve(); };
 
 // ------------------------------------------------------------------ the countdown
 let countdown = null; // countdown.js, once it is loaded
@@ -162,16 +168,18 @@ function showBadge(left) {
 function renderNotes(t) {
   const phase = yearPhase(t);
   const today = isGoldTime(t);
-  for (const el of $$("[data-nye-when]")) el.textContent = phase === "over" ? "Zum immer wieder Ansehen" : phase === "count" ? "Er läuft gerade" : today ? "Heute um 23:50 Uhr" : "Am 31.12. um 23:50 Uhr";
+  const when = { before: today ? "Heute um 23:50\u00a0Uhr" : "Am 31.12. um 23:50\u00a0Uhr", count: "Läuft gerade", over: "Als Erinnerung, so oft du willst" }[phase];
+  for (const el of $$("[data-nye-when]")) el.textContent = when;
   for (const el of $$("[data-nye-text]")) {
     el.textContent = phase === "over" ? `So ging es ins Jahr ${NY.year}: von 10 bis 0, dann Feuerwerk.`
-      : "Die Website zählt die letzten zehn Minuten des Jahres herunter, von 10 bis 0.";
+      : "Die Website zählt die letzten zehn Minuten des Jahres herunter, von 10 bis 0. Sei dabei.";
   }
   for (const el of $$("[data-nye-open]")) {
     el.hidden = phase === "before";
     el.textContent = phase === "count" ? "Zum Countdown" : "Countdown ansehen";
   }
-  for (const el of $$("[data-nye]")) el.hidden = phase === "off";
+  for (const el of $$("[data-nye]")) { el.hidden = phase === "off"; el.dataset.phase = phase; }
+  for (const el of $$("[data-nye-link]")) el.hidden = phase !== "over"; // the link in the footer of every page
 }
 
 let shown = "";
@@ -199,15 +207,15 @@ function tick() {
       if (!busy()) import("./motion.js").then(({ moving }) => { if (moving() && !busy()) openCountdown({ live: true }); });
     }
   }
-  if (!isOpen && left > -2 * MIN && left <= 10 * MIN) showBadge(left);
+  if (!isOpen && left > -10 * MIN && left <= 10 * MIN) showBadge(left);
   else if (badge) { badge.remove(); badge = null; }
 }
 
 export function initNewYear() {
-  if (!NY || !joins()) return;
+  if (!joins()) return isGold() && dress(false); // newYear: null, but gold.js still has its own times
   if (isGold()) dress(true); // gold.js has only set the class
   document.addEventListener("click", (e) => {
-    const el = e.target.closest?.("[data-nye-open], a[href$='#countdown']");
+    const el = e.target.closest?.("[data-nye-open], [data-nye-photo], a[href$='#countdown']");
     if (!el || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const phase = yearPhase(now());
     if (phase === "before") return; // the link then leads to the announcement
@@ -219,6 +227,7 @@ export function initNewYear() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
   // zaeven.eu/countdown: afterwards this is the way to watch it again
   if (globalThis.location?.hash === "#countdown" && yearPhase(now()) === "over") {
+    history.replaceState(null, "", location.pathname + location.search); // once, not again after every reload
     import("./motion.js").then(({ moving }) => { if (moving() && !busy()) openCountdown(); });
   }
 }

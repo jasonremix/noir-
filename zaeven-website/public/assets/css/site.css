@@ -1405,6 +1405,138 @@ textarea.field__control--short { min-height: 5em; }
 .prod-guardian p { margin: 0; font-size: var(--t-sm); }
 .prod-form .btn { justify-self: start; }
 
+/* ------------------------------------------------------------------ Silvester-Countdown (countdown.js, newyear.js) */
+/* Ein Abreißkalender vor dem Nachthimmel. --heat steigt in den letzten zehn Sekunden von 0 auf 1. */
+.nye {
+  --pad: min(56vw, 34vh, 460px); --pad: min(56vw, 34dvh, 460px);
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden;
+  color: var(--on-dark); background: radial-gradient(75% 55% at 50% 44%, rgba(196, 132, 20, calc(.2 + var(--heat, 0) * .42)), #0000), #0b0601;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: #0000;
+}
+.nye::backdrop { background: none; } /* die Seite ist zu sehen, während die Nacht fällt */
+html:has(.nye[open]) { overflow: hidden; }
+html:has(.nye.is-full) body > :not(.nye) { visibility: hidden; } /* dahinter muss nichts gezeichnet werden */
+.nye__crowd { position: absolute; inset: auto 0 0; height: 36%; background: var(--tex-crowd) center bottom / auto 100% repeat-x #cf9b34; background-blend-mode: multiply; -webkit-mask: linear-gradient(#0000, #000 62%); mask: linear-gradient(#0000, #000 62%); }
+@media (orientation: landscape) { .nye__crowd { height: 27%; } }
+.nye__crowd::after { content: ""; position: absolute; inset: 0; background: var(--tex-crowd) center bottom / auto 100% repeat-x; opacity: var(--heat, 0); }
+.nye__sky { position: absolute; inset: 0; }
+.nye__spark { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.nye__count { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 44px var(--s4) 9vh; text-align: center; }
+.nye__title { margin: 0 0 calc(var(--pad) * .34); font: 400 clamp(1.7rem, 7.4vw, 3.2rem)/1.1 var(--f-brush); color: #ffdf7c; }
+.nye__title:focus, .nye__title:focus-visible { outline: none; box-shadow: none; }
+.nye__pad { position: relative; flex: none; width: var(--pad); height: calc(var(--pad) * 1.16); transform-origin: 50% -6%; color: #241803; }
+.nye__pad::before { content: ""; position: absolute; left: 46.5%; top: -9%; width: 7%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #c9a24a 45%, #5c3d00); z-index: 3; }
+.nye__stack { position: absolute; inset: 0; isolation: isolate; }
+.nye__stack::before, .nye__stack::after { content: ""; position: absolute; z-index: -1; inset: 2% 0 -1.6%; background: #d9b45c; rotate: 1.2deg; } /* die Blätter darunter */
+.nye__stack::before { inset: 2% 0 -2.6%; background: #a8770f; rotate: -1.1deg; }
+.nye__bind {
+  position: absolute; z-index: 2; left: -2.5%; right: -2.5%; top: -5%; height: 16%; display: grid; place-items: center; background: #1a1003; color: #ffd95e;
+  border-bottom: 2px solid #a8770f; font: 700 calc(var(--pad) * .1)/1 var(--f-cond); letter-spacing: .08em;
+}
+.nye__sheet, .nye__half, .nye__half > *, .nye__face, .nye__tear { position: absolute; inset: 0; }
+.nye__half > i { background: #fffbea; } /* die weiße Faser an der Risskante */
+.nye__sheet:not(.is-torn) .nye__half, .is-torn > .nye__face, .is-torn .nye__tear { display: none; }
+.nye__tear { width: 100%; height: 100%; overflow: visible; }
+.nye__tear path { fill: #0b0601; stroke: #fffbea; stroke-width: 2.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.nye__face { background: var(--tex-card) var(--paper-light); }
+.nye__sheet--foil .nye__face { background: var(--tex-foil) 40% 70% / 210% auto; }
+.nye__sheet--leaf .nye__face { background: url("../img/gold-paper.jpg") center / cover; }
+.nye__sheet--white .nye__face { background: linear-gradient(#fffdf6e6, #fffdf6e6), url("../img/gold-paper.jpg") center / cover; }
+.nye__sheet--night .nye__face { background: linear-gradient(#1a1003e8, #1a1003e8), var(--tex-foil) center / cover; color: #ffd95e; }
+.nye__num { position: absolute; left: 0; right: 0; top: 14%; font-size: calc(var(--pad) * .82); line-height: 1; font-weight: 400; font-variant-numeric: lining-nums; }
+.nye__sheet--night .nye__num { background: var(--tex-foil) 30% 30% / 170% auto; -webkit-background-clip: text; background-clip: text; color: #0000; }
+.nye__num--abril { font-family: "Abril Fatface", serif; }
+.nye__num--dm { font-family: "DM Serif Display", serif; }
+.nye__num--playfair { font-family: "Playfair Display", serif; font-weight: 900; }
+.nye__num--cond { font-family: var(--f-cond); font-weight: 700; font-size: calc(var(--pad) * .98); top: 6%; }
+.nye__num--slant { font-family: var(--f-cond); font-weight: 700; font-style: italic; font-size: calc(var(--pad) * .96); top: 7%; }
+.nye__num--brush { font-family: var(--f-brush); font-size: calc(var(--pad) * .92); top: 12%; }
+.nye__num--two { font-size: calc(var(--pad) * .72); top: 19%; letter-spacing: -.03em; }
+.nye__unit { position: absolute; left: 0; right: 0; bottom: 5.5%; font: 700 calc(var(--pad) * .115)/1 var(--f-cond); letter-spacing: .05em; }
+.nye__clock { margin: calc(var(--pad) * .36) 0 0; font: 700 clamp(2.6rem, 12vw, 4.2rem)/1 var(--f-cond); font-variant-numeric: tabular-nums; }
+.nye__hint { position: absolute; left: var(--s4); right: var(--s4); bottom: max(3vh, env(safe-area-inset-bottom)); margin: 0; font: 600 1.125rem/1.3 var(--f-cond); letter-spacing: .02em; color: var(--lavender); }
+html:not(.is-moving) .nye__hint { display: none; }
+.has-tapped .nye__hint, .is-last .nye__hint, .is-last .nye__clock, .is-over .nye__count { visibility: hidden; }
+.is-moving .is-over .nye__pad { visibility: visible; animation: nye-gone .7s cubic-bezier(.5, 0, .9, .5) forwards; }
+.nye__close { position: absolute; z-index: 3; top: max(var(--s2), env(safe-area-inset-top)); right: var(--s2); width: 52px; height: 52px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #ffdf7c; cursor: pointer; }
+.nye__close svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.nye__close:hover { color: #fff; }
+.nye .btn, .nye__close { --btn-face: #ffc928; --btn-face-hover: #ffe38f; --btn-ink: #241803; --btn-shadow: #000; --focus: 0 0 0 3px #0b0601, 0 0 0 6px #ffd95e; }
+
+/* das Bild, das bleibt */
+.nye__end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--s7) var(--s4) 7vh; text-align: center; }
+.nye__year { margin: 0; font-size: clamp(4.6rem, min(23.5vw, 34vh), 15rem); }
+.nye__wish { margin: .28em 0 0; padding: 0 .1em; font: 400 clamp(3rem, min(11vw, 17vh), 7rem)/1.05 var(--f-brush); color: #ffdf7c; }
+@media (max-width: 599px) and (min-height: 481px) { .nye__wish { font-size: min(17.5vw, 5rem); line-height: .95; } .nye__wish span { display: block; } } /* auf dem Handy in zwei Zeilen, dafür groß */
+@media (max-height: 480px) { /* Handy quer */
+  .nye__end { padding: var(--s4) var(--s4) var(--s3); }
+  .nye__year { font-size: 27vh; }
+  .nye__wish { margin-top: .16em; font-size: 14.5vh; }
+  .nye__tour { margin-top: var(--s2); font-size: 1.125rem; }
+  .nye__buttons { margin-top: var(--s3); }
+  .nye__count { padding: 0 var(--s4) 2vh; }
+  .nye__title { margin-bottom: calc(var(--pad) * .28); font-size: 1.5rem; }
+  .nye__clock { margin-top: calc(var(--pad) * .2); font-size: 2rem; }
+  .nye__hint { display: none; }
+}
+.nye__tour { margin: var(--s4) 0 0; font: 600 clamp(1.2rem, 4.6vw, 1.6rem)/1.3 var(--f-cond); }
+.nye__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s4); margin-top: var(--s6); }
+.nye:not(.is-new) :is(.nye__year, .nye__wish), .nye:not(.is-done) :is(.nye__tour, .nye__buttons) { visibility: hidden; }
+.is-moving .nye.is-new .ransom__l { animation: nye-slam .36s cubic-bezier(.3, 0, .5, 1) backwards; }
+.is-moving .nye.is-new .ransom__l:nth-child(3) { animation-delay: .15s; } .is-moving .nye.is-new .ransom__l:nth-child(4) { animation-delay: .3s; } .is-moving .nye.is-new .ransom__l:nth-child(5) { animation-delay: .45s; }
+.is-moving .nye.is-new .nye__wish { animation: paint .9s .8s linear backwards; }
+.is-moving .nye.is-done .nye__buttons { animation: nye-up .4s cubic-bezier(.2, .8, .3, 1) backwards; }
+@media (prefers-reduced-motion: no-preference) { html:not(.is-still) .nye[open] { animation: nye-open .42s cubic-bezier(.5, 0, .3, 1); } } /* die Nacht fällt wie ein Vorhang */
+@keyframes nye-open { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes nye-gone { to { translate: 0 120vh; rotate: 24deg; } }
+@keyframes nye-slam { from { opacity: 0; translate: 0 -30vh; scale: 2.6; } 70% { opacity: 1; translate: 0 0; scale: .93; } }
+@keyframes nye-up { from { translate: 0 60px; opacity: 0; } }
+
+/* der kleine Kalender unten links: Er zeigt die Zeit und öffnet den Countdown */
+.nye-badge {
+  position: fixed; z-index: 30; left: var(--s3); bottom: var(--s3); display: flex; align-items: center; gap: var(--s3); min-height: 60px; padding: 6px var(--s4) 6px 6px; border: 0; cursor: pointer;
+  background: #1a1003; color: #fff8e2; text-align: left; box-shadow: 3px 3px 0 #a8770f;
+}
+.nye-badge:hover { translate: -1px -1px; box-shadow: 4px 4px 0 #a8770f; }
+.nye-badge:active { translate: 2px 2px; box-shadow: 1px 1px 0 #a8770f; }
+.nye-badge__n { min-width: 48px; padding: 4px 4px 2px; background: var(--tex-card) var(--paper-light); color: #241803; border-top: 7px solid #a8770f; text-align: center; font: 400 2rem/1.1 "Abril Fatface", serif; font-variant-numeric: lining-nums; }
+.nye-badge small { display: block; font: 600 .95rem/1.1 var(--f-cond); color: var(--lavender); }
+.nye-badge strong { display: block; font: 700 1.5rem/1.05 var(--f-cond); font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { .nye-badge { left: var(--s5); bottom: var(--s5); } }
+
+/* um Mitternacht wird ein Blatt über die Seite gezogen: Blattgold, später wieder lila Papier */
+.turn { position: fixed; z-index: 58; left: 0; right: 0; top: -9vh; height: 118vh; pointer-events: none; transform: translateY(-100%); }
+.turn span { position: absolute; inset: 0; background: #f6f0ee; }
+.turn span + span { background: url("../img/purple-bg.jpg") center / cover; }
+.turn.is-gold span + span { background: url("../img/gold-bg.jpg") center / cover; }
+
+/* Startseite: die Ankündigung im Silvester-Special und weiter unten die Erinnerung, die bleibt */
+.nye-note { display: flex; align-items: center; gap: var(--s4); margin: var(--s5) 0 0; }
+.nye-note__sheet { flex: none; width: 84px; height: 96px; display: grid; place-items: center; background: var(--tex-card) var(--paper-light); border-top: 12px solid var(--pink); color: var(--ink); rotate: -2.5deg; filter: var(--shadow-cutout); font: 400 3.4rem/1 "Abril Fatface", serif; font-variant-numeric: lining-nums; }
+.nye-note__title { margin: 0; font: 700 1.6rem/1.1 var(--f-cond); color: var(--on-dark); }
+.nye-note__when { margin: var(--s1) 0 0; font-size: var(--t-base); color: var(--lavender); }
+.nye-note .btn { margin-top: var(--s3); }
+.nye-memory__inner { display: grid; gap: var(--s6) var(--s8); justify-items: center; }
+.nye-memory__text { width: 100%; }
+.nye-memory__when { margin: var(--s5) 0 var(--s2); font: 700 clamp(1.6rem, 3.4vw, 2.1rem)/1.15 var(--f-cond); }
+.nye-memory__text .btn { margin-top: var(--s4); }
+.nye-photo { position: relative; width: min(100%, 440px); padding: 14px 14px 0; background: var(--white-paper); rotate: -2deg; filter: drop-shadow(0 10px 14px rgba(var(--shade-rgb), .4)); }
+.nye-photo__night { position: relative; aspect-ratio: 4 / 3; overflow: hidden; container-type: inline-size; background: linear-gradient(#150c02 38%, #150c0200 70%), var(--tex-crowd) center bottom / auto 62% repeat-x, #150c02; }
+.nye-photo__night .fw { visibility: visible; }
+.nye-photo__night .fw:nth-of-type(1) { left: 2%; top: -6%; width: 40%; color: #ffc928; }
+.nye-photo__night .fw:nth-of-type(2) { right: 0; top: -4%; width: 34%; color: #fff8e2; }
+.nye-photo__night .fw:nth-of-type(3) { left: 38%; top: -14%; width: 28%; color: #ffa632; }
+.nye-photo__year { position: absolute; left: 0; right: 0; top: 33%; justify-content: center; margin: 0; font-size: 5rem; font-size: 23cqi; }
+.nye-photo__sheet { position: absolute; left: 34%; top: 17%; width: 32%; aspect-ratio: 1 / 1.16; display: grid; place-items: center; background: var(--tex-card) var(--paper-light); border-top: 1rem solid #1a1003; color: #241803; rotate: 2deg; box-shadow: 0 0 0 .5rem #ffc92822, 0 0 3rem .6rem #ffc92877; font: 400 5rem/1 "Abril Fatface", serif; font-size: 21cqi; font-variant-numeric: lining-nums; }
+.nye-photo__play { position: absolute; right: 5%; bottom: 7%; width: 17%; fill: #ffc928; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .6)); }
+.nye-photo__play path + path { fill: #241803; }
+.nye-photo__caption { display: block; padding: .5rem 0 .7rem; text-align: center; font: 400 1.9rem/1 var(--f-brush); color: var(--ink); }
+.nye-photo__tape { position: absolute; left: 32%; top: -24px; width: 36%; height: auto; rotate: 3deg; }
+[data-phase="over"] .nye-photo { cursor: pointer; }
+[data-phase="over"] .nye-photo:hover .nye-photo__play { scale: 1.08; }
+[data-nye]:not([data-phase="over"]) :is(.nye-photo__year, .nye-photo__play), [data-phase="over"] .nye-photo__sheet { display: none; }
+@media (min-width: 900px) { .nye-memory__inner { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; } }
+
 /* ------------------------------------------------------------------ Silvester: die ganze Website in Gold */
 /* Vom 31.12., 0 Uhr, bis zum 01.01., 23:59 Uhr (newYear in tour-data.js). gold.js setzt die Klasse auf <html>, bevor
    etwas zu sehen ist. Auch ein einzelnes Stück kann sie tragen und ist dann immer golden: der Countdown, die Erinnerung.
@@ -1444,6 +1576,8 @@ textarea.field__control--short { min-height: 5em; }
   --btn-face: #ffc928; --btn-face-hover: #ffe38f; --btn-ink: #241803; --btn-shadow: #000;
   --brush-ink: #241803; --tex-brush: url("../img/gold-brush-wide-light.webp"); --tex-swatch: url("../img/gold-swatch-light.webp");
 }
+/* Bilder aus lila Papier haben einen goldenen Zwilling (data-gold). Bis newyear.js ihn eingesetzt hat, fehlt das Bild kurz. */
+.is-gold img[data-gold]:not([src*="gold-"]) { visibility: hidden; }
 /* An den Fotos hängen Reste vom lila Papier des Posters. Die Fotos sind schwarz-weiß: So bleiben sie, und die Reste werden grau. */
 .is-gold .piece--mask, .is-gold .piece--sweater, .is-gold .piece--portrait, .is-gold .piece--selfie { filter: grayscale(1) var(--shadow-cutout); }
 .is-gold .countdown__cell { background-image: var(--tex-scrap-b); color: var(--ink); }

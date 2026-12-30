@@ -5,6 +5,7 @@ import { priceCart, describeVoucher, normalizeCode, specialPrice } from "./prici
 import { call } from "./api.js";
 import { local } from "./storage.js";
 import { perkList, sponsorHtml } from "./perks.js";
+import { now, setClock, previewShift, turned } from "./newyear.js";
 import { initMotion, later, reveal, glue, isChristmas, christmas, fireworks, show, confetti, depth, swing, drive, lid } from "./motion.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -22,14 +23,11 @@ const preview = new URLSearchParams(location.search).get("vorschau"); // "silves
 // so a wrong clock on a fan's phone does not open or close anything.
 const state = {
   presaleStart: Date.parse(TOUR.presaleStart),
-  clockOffset: 0,
   availability: null, // { [showId]: { [catId]: { status, remaining } } }
 };
 const special = TOUR.special;
 // zaeven.eu/?vorschau=silvester shows the page as it looks during the special. Only the look: the server has its
 // own clock, so the code still works only in its period. ?vorschau=shop does the same for the shop before the presale.
-const previewShift = preview === "silvester" && specialPhase(Date.now()) === "before" ? Date.parse(special.start) + 36e5 - Date.now() : 0;
-const now = () => Date.now() + state.clockOffset + previewShift;
 const isOpen = () => preview === "shop" || now() >= state.presaleStart;
 const specialNow = () => specialPhase(now());
 const christmasNow = () => isChristmas(now());
@@ -40,7 +38,7 @@ async function loadAvailability() {
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
     state.presaleStart = Date.parse(data.presaleStart);
-    state.clockOffset = Date.parse(data.now) - Date.now();
+    setClock(Date.parse(data.now) - Date.now());
     state.availability = data.shows;
   } catch {
     state.availability = null; // static preview without functions: fall back to the tour data
@@ -844,15 +842,16 @@ function renderAll() {
 const phases = () => [isOpen(), specialNow(), Boolean(saleAt(now())), giveawayPhase(now(), TOUR.birthday), christmasNow()].join();
 let shown = "";
 
-// The midnights: whoever is on the page when the special, the new year or ZAEVEN's birthday starts sees the sky light up.
-const MIDNIGHTS = [[Date.parse("2027-01-01T00:00:00+01:00"), "2027"], [Date.parse(`${birthday}T00:00:00+01:00`), String(TOUR.birthday.age)]];
+// The midnights: whoever is on the page when the special or ZAEVEN's birthday starts sees the sky light up. The new year
+// has its own show, the countdown (newyear.js).
+const MIDNIGHTS = [[Date.parse(`${birthday}T00:00:00+01:00`), String(TOUR.birthday.age)]];
 if (special) MIDNIGHTS.push([Date.parse(special.start), `${special.percent} %`]);
 let lastTick = Infinity;
 function celebrate() {
   const t = now();
   const hit = MIDNIGHTS.find(([at]) => lastTick < at && t >= at && t - lastTick < 12e4);
   lastTick = t;
-  if (hit) show(hit[1]);
+  if (hit) setTimeout(() => turned().then(() => show(hit[1])), 50); // after the page has turned gold
 }
 
 function tick() {

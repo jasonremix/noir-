@@ -93,7 +93,7 @@ test("animations: nothing starts by itself for people who asked their device for
 });
 
 test("animations: what flies past the edge of the window is cut off there and never widens the page", () => {
-  for (const box of [".hero", ".vip", ".special__sky", ".gw"]) {
+  for (const box of [".hero", ".vip", ".special__sky", ".gw", ".nye"]) {
     assert.ok(RULES.some(([selector, body]) => selector === box && /overflow(-x)?: (clip|hidden)/.test(body)), box);
   }
 });
@@ -112,8 +112,9 @@ test("the fireworks can write every word of the midnight shows: a sign without s
   const strokes = motion.slice(motion.indexOf("const STROKES = {"), motion.indexOf("const GAP"));
   const known = new Set([...strokes.matchAll(/^  "?(.)"?: \[/gm)].map((m) => m[1]));
   const app = await read("assets/js/app.js");
-  assert.match(app, /"2027"\][\s\S]*String\(TOUR\.birthday\.age\)\][\s\S]*`\$\{special\.percent\} %`/, "the words below are the ones of the shows");
-  for (const word of ["2027", String(TOUR.birthday.age), `${TOUR.special.percent} %`]) {
+  assert.match(app, /String\(TOUR\.birthday\.age\)\][\s\S]*`\$\{special\.percent\} %`/, "the words below are the ones of the shows");
+  assert.match(await read("assets/js/countdown.js"), /text: String\(year\)/, "and the one of the countdown");
+  for (const word of [String(TOUR.newYear.year), String(TOUR.birthday.age), `${TOUR.special.percent} %`]) {
     for (const sign of word.replaceAll(" ", "")) assert.ok(known.has(sign), `„${word}“: ${sign}`);
   }
 });
