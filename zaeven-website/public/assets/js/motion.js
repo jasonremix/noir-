@@ -475,16 +475,26 @@ function writing(text, a, b) {
 export function fireworks(host, { spots = () => [], tap, button, paper = false } = {}) {
   const c = canvasIn(host, "sky", 2);
   const colors = () => INKS[isGold(host) ? (paper ? "goldPaper" : "goldNight") : paper ? "paper" : "night"]; // the look can change while the page is open
+  let inks = colors();
   let shots = [];
   let next = 0.1;
   let pause = 1; // longer between two rockets on slow phones, and in the end only those that someone starts
   let count = 0;
 
+  // The look has changed while they were in the air (New Year's Eve): the rockets change their colours with it.
+  function recolor() {
+    const now = colors();
+    if (now === inks) return;
+    const other = (ink) => now[inks.indexOf(ink) % now.length] ?? ink;
+    for (const s of shots) { s.a = other(s.a); for (const p of s.sparks) p.ink = other(p.ink); }
+    inks = now;
+  }
+
   function launch({ x, y, r, z, text, from, after = 0, rise = rand(0.55, 0.85), bold = 1 }) {
     if (z) count++;
     const word = text || (z && count % 3 === 1 && "Z"); // words stay longer, so that everyone can read them
     const kind = word ? "word" : pick(["star", "star", "willow", "ring"]);
-    const inks = colors();
+    recolor();
     const a = pick(inks);
     const b = pick(inks.filter((ink) => ink !== a));
     shots.push({
@@ -554,6 +564,7 @@ export function fireworks(host, { spots = () => [], tap, button, paper = false }
     }
     c.clear();
     c.ctx.lineCap = "round";
+    recolor();
     shots = shots.filter((s) => (s.t += dt) < s.rise + s.life);
     for (const s of shots) if (s.t > 0) drawShot(s);
     return shots.length > 0 || pause < Infinity;
