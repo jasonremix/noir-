@@ -114,6 +114,14 @@ test("countdown: there is a sheet for every number, and each has its look in the
   assert.equal(new Set(sheets.map(String)).size, 11, "no two are the same");
 });
 
+test("countdown and chat: the page behind them stands still, and its header stays at the top", () => {
+  // The body has overflow-x: hidden. If the html element gets an overflow of its own, the body turns into a scroll area of
+  // its own, and the sticky header lets go: on a scrolled page it is gone. So the body is what gets locked.
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const locked = rules.filter(([, , body]) => /overflow:\s*hidden/.test(body)).map(([, sel]) => sel.trim());
+  assert.deepEqual(locked.filter((sel) => /^(html|:root|body|\.has-chat|\.is-gold$)/.test(sel)), [".has-chat body", "body:has(> .nye[open])"]);
+});
+
 test("countdown: announced before, and afterwards every page leads to it", async () => {
   const home = await read("index.html");
   for (const part of ["data-nye-when", "data-nye-text", "data-nye-open", "data-nye-photo"]) assert.ok(home.includes(part), part);

@@ -980,7 +980,7 @@ select.field__control { appearance: none; padding-right: 44px; background: var(-
 }
 .chat[open] { display: flex; }
 .chat--full { inset: var(--top, 0px) 0 auto; width: 100%; height: var(--height, 100dvh); border: 0; }
-.has-chat { overflow: hidden; }
+.has-chat body { overflow: hidden; }
 @media (prefers-reduced-motion: no-preference) { html:not(.is-still) .chat[open]:not(.chat--full) { animation: chat-in .2s ease-out; } }
 @keyframes chat-in { from { translate: 0 24px; opacity: 0; } }
 
@@ -1414,7 +1414,7 @@ textarea.field__control--short { min-height: 5em; }
   touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: #0000;
 }
 .nye::backdrop { background: none; } /* die Seite ist zu sehen, während die Nacht fällt */
-html:has(.nye[open]) { overflow: hidden; }
+body:has(> .nye[open]) { overflow: hidden; } /* nicht am html: dann löst sich die Kopfzeile, die oben stehen bleibt */
 html:has(.nye.is-full) body > :not(.nye) { visibility: hidden; } /* dahinter muss nichts gezeichnet werden */
 .nye__crowd { position: absolute; inset: auto 0 0; height: 36%; background: var(--tex-crowd) center bottom / auto 100% repeat-x #cf9b34; background-blend-mode: multiply; -webkit-mask: linear-gradient(#0000, #000 62%); mask: linear-gradient(#0000, #000 62%); }
 @media (orientation: landscape) { .nye__crowd { height: 27%; } }
